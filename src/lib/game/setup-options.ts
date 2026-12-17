@@ -11,14 +11,14 @@ export function formatDuration(cardCount: number): string {
   const totalSeconds = cardCount * SECONDS_PER_CARD;
   const minutes = Math.round(totalSeconds / 60);
   if (minutes < 60) {
-    return `~${minutes} min`;
+    return `${minutes} min`;
   }
   const hours = Math.floor(minutes / 60);
   const remainingMinutes = minutes % 60;
   if (remainingMinutes === 0) {
-    return `~${hours} hr`;
+    return `${hours} hr`;
   }
-  return `~${hours} hr ${remainingMinutes} min`;
+  return `${hours} hr ${remainingMinutes} min`;
 }
 
 export type DrinkRuleTemplateId = 'Classic' | 'Chaos' | 'Soft_Mode' | 'Points_Based';

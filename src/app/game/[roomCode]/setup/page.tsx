@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { DeckArt } from '@/components/ui/DeckArt';
@@ -16,7 +16,7 @@ import { MAX_CARDS, MIN_OWN_CARDS, allAgreed, roomPlan, startGame } from '@/lib/
 import { availableSources } from '@/lib/data/game-source';
 import { picksHaveAdult, picksPool } from '@/lib/data/game-pool';
 import { DECKS, DECK_GROUPS, DECK_BY_ID, deckPool, type DeckId } from '@/lib/game/decks';
-import { PRESET_TOPICS } from '@/lib/game/comfort-filters';
+import { PRESET_TOPICS, topicLabel } from '@/lib/game/comfort-filters';
 import { formatDuration, DRINK_RULE_TEMPLATES, MAX_CUSTOM_RULES } from '@/lib/game/setup-options';
 import { useProfileStore } from '@/stores/profile-store';
 import { buildLibrary } from '@/lib/data/start-game';
@@ -26,6 +26,7 @@ import { haptic } from '@/lib/haptics';
 
 type StepKey = 'basket' | 'pot' | 'seats' | 'drinks' | 'house';
 const STEPS: StepKey[] = ['basket', 'pot', 'seats', 'house'];
+const POT_PRESETS = [10, 20, 30, 50, 100];
 const TOTAL = STEPS.length;
 const TITLES: Record<StepKey, string> = { basket: 'Pick your decks', pot: 'The pot', seats: 'Who sits where', drinks: 'Drink rules', house: 'House rules' };
 
@@ -53,6 +54,7 @@ export default function SetupPage() {
   const [seatOrder, setSeatOrder] = useState<string[]>([]);
   const [word, setWord] = useState('');
   const [rule, setRule] = useState('');
+  const [otherPot, setOtherPot] = useState(false);
   const [adultOk, setAdultOk] = useState(false);
   const starting = useRef(false);
   const [busy, setBusy] = useState(false);
@@ -60,12 +62,6 @@ export default function SetupPage() {
   const [phone, setPhone] = useState('');
   const library = useMemo(() => buildLibrary(), []);
   const pools = useMemo(() => Object.fromEntries(DECKS.map((d) => [d.id, deckPool(d, library).length])) as Record<DeckId, number>, [library]);
-
-  useEffect(() => {
-    if (room && room.hostId === profile?.id && !room.config.drinkRuleTemplate) {
-      rooms.update(code, (r) => ({ ...r, config: { ...r.config, drinkRuleTemplate: 'Classic' } }));
-    }
-  }, [room, profile, code]);
 
   if (!ready || !profile || status === 'loading') return <Splash />;
   if (status === 'missing' || !room) { router.replace('/'); return <Splash />; }
@@ -82,7 +78,6 @@ export default function SetupPage() {
 
   const view = isHost ? step : TOTAL;
   const key = STEPS[view - 1];
-  const template = DRINK_RULE_TEMPLATES.find((t) => t.id === cfg.drinkRuleTemplate);
   const pending = room.players.filter((p) => !room.agreedPlayers.includes(p.userId)).length;
 
   // Online, everyone keeps their own list on the server and the game skips all of them. Offline there is one list.
@@ -164,12 +159,9 @@ export default function SetupPage() {
   const input = 'h-tap min-w-0 flex-1 rounded-xl border-2 border-line bg-transparent px-4 text-lg placeholder:text-muted/60 focus:border-accent';
 
   return (
-    <Screen mode={accentDeck?.mode} back={isHost && step > 1 ? undefined : `/game/${code}`} title={TITLES[key]} footer={footer}>
+    <Screen mode={accentDeck?.mode} back={isHost && step > 1 ? undefined : `/game/${code}`} onBack={isHost && step > 1 ? () => setStep(step - 1) : undefined} title={TITLES[key]} footer={footer}>
       {isHost && (
-        <div className="mb-6 flex items-center gap-3">
-          {step > 1 && <button onClick={() => setStep(step - 1)} aria-label="Previous step" className="flex h-tap w-tap shrink-0 items-center justify-center rounded-xl border-2 border-line"><Icon name="back" /></button>}
-          <div className="flex-1"><Stepper step={step} total={TOTAL} /></div>
-        </div>
+        <div className="mb-6"><Stepper step={step} total={TOTAL} /></div>
       )}
 
       {key === 'basket' && (
@@ -255,14 +247,17 @@ export default function SetupPage() {
             <PotPanel room={room} myId={profile.id} wallet={wallet} isHost={isHost} />
           ) : (
             <section className="rounded-2xl border-2 border-line p-4">
-              <div className="flex items-center justify-center gap-4">
-                <button aria-label="Fewer coins" disabled={cards <= MIN_POT} onClick={() => setPot(cards - 5)} className="flex h-14 w-14 items-center justify-center rounded-xl border-2 border-line text-3xl font-extrabold disabled:opacity-40">-</button>
+              <p className="text-center text-base font-bold text-muted">Coins in the pot, 1 coin a card</p>
+              <div className="mt-3 flex flex-wrap justify-center gap-2">
+                {POT_PRESETS.map((n) => <Chip key={n} selected={cards === n && !otherPot} onClick={() => { setOtherPot(false); setPot(n); }}>{n}</Chip>)}
+                <Chip selected={otherPot || !POT_PRESETS.includes(cards)} onClick={() => setOtherPot(true)}>Other</Chip>
+              </div>
+              {(otherPot || !POT_PRESETS.includes(cards)) && <div className="mt-4 flex items-center justify-center gap-4">
+                <button aria-label="Fewer coins" disabled={cards <= MIN_POT} onClick={() => setPot(cards - 5)} className="flex h-14 w-14 items-center justify-center rounded-xl border-2 border-line disabled:opacity-40"><Icon name="minus" /></button>
                 <div className="min-w-[7rem] text-center"><span className="display block text-6xl leading-none tabular-nums"><RollNumber value={cards} format={formatPot} /></span><span className="text-base font-semibold text-muted">coins, {cards} cards</span></div>
-                <button aria-label="More coins" disabled={cards >= MAX_CARDS} onClick={() => setPot(cards + 5)} className="flex h-14 w-14 items-center justify-center rounded-xl border-2 border-line text-3xl font-extrabold disabled:opacity-40">+</button>
-              </div>
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
-                {[10, 20, 30, 50, 100].map((n) => <Chip key={n} selected={cards === n} onClick={() => setPot(n)}>{n}</Chip>)}
-              </div>
+                <button aria-label="More coins" disabled={cards >= MAX_CARDS} onClick={() => setPot(cards + 5)} className="flex h-14 w-14 items-center justify-center rounded-xl border-2 border-line disabled:opacity-40"><Icon name="plus" /></button>
+              </div>}
+              {!(otherPot || !POT_PRESETS.includes(cards)) && <p className="display mt-4 text-center text-6xl leading-none tabular-nums"><RollNumber value={cards} format={formatPot} /><span className="ml-2 align-middle text-xl text-muted">cards</span></p>}
               {cards > 0 && <p className="mt-4 text-center text-lg font-bold">About {formatDuration(cards)} of play.</p>}
               <p className="mt-3 rounded-xl bg-raised px-3 py-2 text-base font-semibold">Coins in the pot are not refunded. Cards you do not get to play are lost, so pick the pot you really want.</p>
               <p className="mt-4 text-lg">You have <b>{formatPot(wallet)} coins</b>. When the cards run out you can add more.</p>
@@ -327,7 +322,7 @@ export default function SetupPage() {
             {picks.decks.includes('chaos') && <p className="text-base font-bold">Every deck is in</p>}
           </section>
           <ul className="mt-5 space-y-2 text-lg">
-            <li><b>{template?.name ?? 'Classic'}.</b> <span className="text-muted">{template?.summary}</span></li>
+            <li className="text-muted">Every card says what happens if you fail or refuse it.</li>
             <li><b>Pot:</b> <span className="text-muted">{formatPot(total)} coins for {cards} cards, plus free wild cards{online ? '. Paid by everyone.' : ''}</span></li>
             {cfg.customDrinkRules.map((r, i) => <li key={i}>{r}</li>)}
             <li className="text-muted">Anyone can skip a card. Nobody has to answer. Nobody drives.</li>
@@ -343,30 +338,30 @@ export default function SetupPage() {
             </button>
           ) : cfg.nonDrinkingMode && <p className="mt-5 text-lg"><b>Non-drinking mode</b> <span className="text-muted">is on. Cards ask for forfeits instead of drinks.</span></p>}
 
-          <section className="mt-7" aria-label="Play order">
-            <h3 className="text-3xl">Who plays when</h3>
-            <ol className="mt-3 flex flex-wrap gap-3">
-              {[...room.players].sort((a, b) => a.turnOrder - b.turnOrder).map((p, i) => (
-                <li key={p.userId} className="flex w-16 flex-col items-center gap-1">
-                  <span className="relative"><Avatar value={p.avatarUrl} name={p.displayName} size={48} /><span className="sign absolute -left-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-xs text-onaccent">{i + 1}</span></span>
-                  <span className="w-full truncate text-center text-sm font-bold">{p.userId === profile.id ? 'You' : p.displayName}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
+          {(() => {
+            const first = [...room.players].sort((a, b) => a.turnOrder - b.turnOrder)[0];
+            if (!first) return null;
+            return (
+              <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-lg" aria-label="Play order">
+                <Avatar value={first.avatarUrl} name={first.displayName} size={32} />
+                <span><b>{first.userId === profile.id ? 'You go' : `${first.displayName} goes`} first,</b> <span className="text-muted">then clockwise.</span></span>
+                {isHost && <button onClick={() => setStep(STEPS.indexOf('seats') + 1)} className="h-tap font-extrabold text-accent underline underline-offset-4">Change seats</button>}
+              </p>
+            );
+          })()}
 
           <section className="mt-7" aria-label="Skip these topics">
             <h3 className="text-3xl">Skip these topics</h3>
             <p className="mb-3 mt-1 text-base text-muted">Cards about these are left out for everyone. Nobody has to explain why.{online ? ' Everyone picks on their own phone.' : ''}</p>
             <div className="flex flex-wrap gap-2">
-              {PRESET_TOPICS.map((t) => <Chip key={t} selected={myTopics.includes(t)} onClick={() => toggleTopic(t)}>{t}</Chip>)}
+              {PRESET_TOPICS.map((t) => <Chip key={t} selected={myTopics.includes(t)} onClick={() => toggleTopic(t)}>{topicLabel(t)}</Chip>)}
               {customTopics.map((w) => <Chip key={w} selected onClick={() => toggleTopic(w)}>{w}<Icon name="close" size={16} /></Chip>)}
             </div>
             <form className="mt-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); addWord(); }}>
               <input value={word} onChange={(e) => setWord(e.target.value)} maxLength={24} placeholder="Add a word, like ex" aria-label="Custom word" className={input} />
               <Button type="submit" variant="secondary" disabled={!word.trim()}>Add</Button>
             </form>
-            {online && allTopics.length > 0 && <p className="mt-3 text-base"><b>Left out in this game:</b> <span className="text-muted">{allTopics.join(', ')}</span></p>}
+            {online && allTopics.length > 0 && <p className="mt-3 text-base"><b>Left out in this game:</b> <span className="text-muted">{allTopics.map(topicLabel).join(', ')}</span></p>}
           </section>
 
           {online && !isHost && <div className="mt-7"><PotPanel room={room} myId={profile.id} wallet={wallet} isHost={false} /></div>}
