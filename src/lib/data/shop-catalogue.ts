@@ -14,7 +14,7 @@ export interface ShopItem { id: string; kind: Exclude<ShopKind, 'coins'>; name: 
 /** Beta prices. The database holds the same numbers (coin_packages, migration 015): change both together. */
 export const COIN_PACKAGES: CoinPackage[] = [
   { id: 'starter', name: 'Starter', price: 10, coins: 50 },
-  { id: 'night-out', name: 'Night Out', price: 20, coins: 110, badge: 'Most picked' },
+  { id: 'night-out', name: 'Night Out', price: 20, coins: 110 },
   { id: 'party-pack', name: 'Party Pack', price: 50, coins: 300 },
   { id: 'treasurer', name: 'Treasurer', price: 100, coins: 650 },
 ];

@@ -3,7 +3,7 @@ import { fillDrink } from '@/lib/game/card-kinds';
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Avatar, Badge, Button, CoinCount, CoinStack, PAINT, Screen, SegmentedControl, Sheet, toast } from '@/components/ui';
+import { Avatar, Badge, Button, CoinStack, PAINT, Screen, SegmentedControl, Sheet, toast } from '@/components/ui';
 import { PayBySheet, PendingPayments } from '@/components/shop/PayBySheet';
 import { useAccountStore } from '@/stores/account-store';
 import type { PaymentRequest } from '@/lib/supabase/account';
@@ -56,12 +56,12 @@ function ShopInner() {
   };
 
   return (
-    <Screen title="Shop" wide action={<span className="shrink-0 rounded-lg border-2 border-line px-3 py-1.5 text-base font-extrabold"><CoinCount value={Number(formatPot(coins))} /></span>}>
+    <Screen title="Shop" wide>
       <div className="mb-5 mt-1 max-w-md"><SegmentedControl<Seg> label="Shop sections" options={SEGS} value={seg} onChange={setSeg} /></div>
 
       {seg === 'coins' && (
         <>
-          <p className="mb-3 text-base text-muted">Coins pay for the cards in a game. Wild cards are free. Buying coins is still being built, so for now you pay by QR and we add the coins by hand, usually within minutes.</p>
+          <p className="mb-3 text-base text-muted"><b className="text-text">You have {formatPot(coins)} coins.</b> 1 coin plays 1 card. Wild cards are free. Pay by GCash or bank transfer QR and we add your coins within 15 minutes.</p>
           {signedIn && <PendingPayments version={payVersion} onOpen={setExisting} />}
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
             {COIN_PACKAGES.map((p, idx) => (
@@ -71,7 +71,7 @@ function ShopInner() {
                 <CoinStack count={idx + 2} size={56} />
                 <p className="display mt-2 text-[2.2rem] leading-none tabular-nums">{p.coins}</p>
                 <p className="text-sm font-bold text-muted">{p.bonus ? `coins, ${p.bonus} bonus` : 'coins'}</p>
-                <Button className="mt-3 w-full px-3" onClick={() => setPkg(p)}>P{p.price}</Button>
+                <Button className="mt-3 w-full px-3" onClick={() => setPkg(p)}>₱{p.price}</Button>
               </motion.li>
             ))}
           </ul>
@@ -134,7 +134,7 @@ function ShopInner() {
         <Sheet open={!!pkg} onClose={() => setPkg(null)} title={pkg ? `${pkg.name}, P${pkg.price}` : undefined}>
           {pkg && (
             <div className="space-y-3 pb-2">
-              <p className="-mt-2 text-lg text-muted">{pkg.coins} coins for P{pkg.price}.</p>
+              <p className="-mt-2 text-lg text-muted">{pkg.coins} coins for ₱{pkg.price}.</p>
               {test ? (
                 <Button size="lg" full onClick={() => { shop.testBuyCoins(pkg.id); toast(`Added ${pkg.coins} test coins`, { tone: 'ok' }); setPkg(null); }}>Add {pkg.coins} test coins</Button>
               ) : (
