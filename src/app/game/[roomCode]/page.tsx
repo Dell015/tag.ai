@@ -113,7 +113,6 @@ export default function LobbyPage() {
             avatar={p.avatarUrl}
             isHost={p.userId === room.hostId}
             isGuest={p.isGuest}
-            viewerIsHost={isHost}
             isYou={p.userId === profile.id}
             onRemove={isHost && p.userId !== room.hostId ? () => rooms.update(code, (r) => withoutPlayer(r, p.userId)) : undefined}
           />
