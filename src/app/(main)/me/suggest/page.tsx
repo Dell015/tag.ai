@@ -28,8 +28,8 @@ export default function SuggestPage() {
   if (!signedIn) {
     return (
       <Screen title="Suggest a card" back="/me">
-        <EmptyState art={<Spot name="bubble" />} title="Sign in to suggest cards." body="Every suggested card is read by a person before it reaches a deck." />
-        <Link href="/welcome?next=/me/suggest" className="mt-4 block"><Button full>Sign in</Button></Link>
+        <EmptyState art={<Spot name="pencil" />} title="Sign in to suggest cards." body="Every suggested card is read by a person before it reaches a deck."
+          action={<Link href="/welcome?next=/me/suggest" className="block"><Button size="lg" full>Sign in</Button></Link>} />
       </Screen>
     );
   }

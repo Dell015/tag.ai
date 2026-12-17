@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Avatar, EmptyState, Screen, SegmentedControl, Spot } from '@/components/ui';
+import { Avatar, Button, EmptyState, Screen, SegmentedControl, Spot } from '@/components/ui';
 import { fetchFeed, type FeedPost } from '@/lib/supabase/account';
 import { useAccountStore } from '@/stores/account-store';
 
@@ -33,7 +33,8 @@ export default function LeaderboardPage() {
   if (!signedIn) {
     return (
       <Screen title="Leaderboard" back="/me">
-        <EmptyState art={<Spot name="bubble" />} title="Sign in to see rankings." body="Rankings come from cards players post and cheer in the Cards tab." />
+        <EmptyState art={<Spot name="trophy" />} title="Sign in to see rankings." body="Rankings come from cards players post and cheer in the Cards tab."
+          action={<Link href="/welcome?next=/me/leaderboard" className="block"><Button size="lg" full>Sign in</Button></Link>} />
       </Screen>
     );
   }

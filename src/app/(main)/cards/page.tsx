@@ -116,8 +116,8 @@ export default function CardsPage() {
   if (!supabaseConfigured || !signedIn) {
     return (
       <Screen title="Cards">
-        <EmptyState art={<Spot name="bubble" />} title="Sign in to see cards." body="Cards posted by other players show up here once you are signed in with your email."
-          action={<Link href="/me/suggest" className="block"><Button size="lg" full variant="secondary">Suggest a card</Button></Link>} />
+        <EmptyState art={<Spot name="cards" />} title="Sign in to see cards." body="Cards posted by other players show up here once you are signed in."
+          action={<Link href="/welcome?next=/cards" className="block"><Button size="lg" full>Sign in</Button></Link>} />
       </Screen>
     );
   }
@@ -131,7 +131,7 @@ export default function CardsPage() {
           {active > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs font-extrabold text-onaccent">{active}</span>}
         </button>
       </div>
-      <p className="mt-2 text-sm text-muted">{summary}</p>
+      <p className="mt-2 flex flex-wrap items-center justify-between gap-x-4 text-sm text-muted">{summary}<Link href="/me/leaderboard" className="flex h-tap items-center gap-1 font-extrabold text-accent">Top card makers<Icon name="chevron" size={16} /></Link></p>
 
       {error && <p role="alert" className="mt-4 text-base font-bold text-danger">{error}</p>}
       {posts && posts.length === 0 && !error && (

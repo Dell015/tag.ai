@@ -27,8 +27,8 @@ export default function FriendsPage() {
   if (!signedIn) {
     return (
       <Screen title="Friends" back="/me">
-        <EmptyState art={<Spot name="bubble" />} title="Friends need an account." body="Sign in to add friends, see who is online and invite them to a room." />
-        <Link href="/welcome?next=/me/friends" className="mt-4 block"><Button full>Sign in</Button></Link>
+        <EmptyState art={<Spot name="friends" />} title="Friends need an account." body="Sign in to add friends, see who is online and invite them to a room."
+          action={<Link href="/welcome?next=/me/friends" className="block"><Button size="lg" full>Sign in</Button></Link>} />
       </Screen>
     );
   }

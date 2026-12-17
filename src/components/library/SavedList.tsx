@@ -23,7 +23,7 @@ export function SavedList() {
 
   if (all.length === 0) {
     return (
-      <EmptyState art={<Spot name="cards" />} title="Nothing saved yet." body="Tap Save on a card during a game and it shows up here."
+      <EmptyState art={<Spot name="cards" />} title="No liked cards yet." body="Tap Like on a card during a game and it shows up here."
         action={<Link href="/" className="block"><Button size="lg" full>Start a game</Button></Link>} />
     );
   }
