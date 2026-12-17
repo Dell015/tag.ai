@@ -2,9 +2,10 @@
 import { useEffect, useState } from 'react';
 import { Button, SegmentedControl, Sheet, toast } from '@/components/ui';
 import { PAY, PAY_METHODS, PAY_WAIT_MINUTES, type PayMethod } from '@/lib/pay-config';
+import { CONTACT_EMAIL } from '@/lib/contact';
 import { receiptJpeg } from '@/lib/avatar-photo';
 import { useAccountStore } from '@/stores/account-store';
-import { cancelPaymentRequest, createPaymentRequest, myPaymentRequests, uploadReceipt, type PaymentRequest } from '@/lib/supabase/account';
+import { cancelPaymentRequest, claimPayment, createPaymentRequest, myPaymentRequests, uploadReceipt, type PaymentRequest } from '@/lib/supabase/account';
 import type { CoinPackage } from '@/lib/data/shop-catalogue';
 
 /** The QR cut out of the screenshot and zoomed to fill its box. Tap it to see it bigger. */
@@ -36,7 +37,7 @@ function Qr({ method, php }: { method: PayMethod; php: number }) {
       {big && !bad && (
         <button type="button" aria-label="Close" onClick={() => setBig(false)} className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-4 bg-black/85 p-4">
           <span className="block w-full max-w-[28rem]"><QrPicture method={method} php={php} onError={() => setBad(true)} /></span>
-          <span className="text-lg font-bold text-white">{cfg.label}, P{php}. Tap anywhere to close.</span>
+          <span className="text-lg font-bold text-white">{cfg.label}, ₱{php}. Tap anywhere to close.</span>
         </button>
       )}
     </div>
@@ -50,6 +51,7 @@ export function PayBySheet({ pkg, existing, onClose }: { pkg: CoinPackage | null
   const [method, setMethod] = useState<PayMethod>('gcash');
   const [error, setError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<'none' | 'busy' | 'done'>('none');
+  const [thanks, setThanks] = useState<PaymentRequest | null>(null);
   const userId = useAccountStore((st) => st.userId);
 
   useEffect(() => { if (existing) setReq(existing); else if (!pkg) { setReq(null); setError(null); setReceipt('none'); } }, [pkg, existing]);
@@ -76,11 +78,10 @@ export function PayBySheet({ pkg, existing, onClose }: { pkg: CoinPackage | null
   };
 
   return (
-    <Sheet open={!!pkg || !!existing} onClose={onClose} title={req ? `${req.coins} coins for P${req.price_php}` : pkg ? `${pkg.coins} coins for P${pkg.price}` : undefined}>
-      {pkg && !req && (
+    <Sheet open={!!pkg || !!existing || !!thanks} onClose={() => { setThanks(null); onClose(); }} title={thanks ? 'Payment sent' : req ? `${req.coins} coins for P${req.price_php}` : pkg ? `${pkg.coins} coins for P${pkg.price}` : undefined}>
+      {pkg && !req && !thanks && (
         <div className="pb-2">
-          <p className="rounded-xl bg-raised px-4 py-3 text-lg font-semibold">This part of TagAi is still being built.</p>
-          <p className="mt-3 text-lg text-muted">For now you can pay with a QR code. Your coins are added within {PAY_WAIT_MINUTES} minutes, usually much faster.</p>
+          <p className="text-lg text-muted">Pay with GCash or a bank transfer by QR. We check every payment by hand and add your coins within {PAY_WAIT_MINUTES} minutes, usually faster.</p>
           {error && <p role="alert" className="mt-3 text-base font-bold text-danger">{error}</p>}
           <div className="mt-6 space-y-3">
             <Button size="lg" full disabled={busy} onClick={() => void start()}>{busy ? 'One moment' : 'Show me how to pay'}</Button>
@@ -88,10 +89,22 @@ export function PayBySheet({ pkg, existing, onClose }: { pkg: CoinPackage | null
           </div>
         </div>
       )}
-      {req && (
+      {thanks && (
+        <div className="pb-2">
+          <p className="display text-4xl">Thanks, we got it.</p>
+          <p className="mt-3 text-lg text-muted">We will check your payment and add <b className="text-text">{thanks.coins} coins</b> within {PAY_WAIT_MINUTES} minutes. The bell at the top lights up when they are in.</p>
+          <div className="mt-5 rounded-xl border-2 border-line px-4 py-3">
+            <p className="text-sm font-bold text-muted">Your code</p>
+            <p className="display text-3xl tracking-wider">{thanks.ref}</p>
+            <p className="mt-1 text-base text-muted">Keep it until your coins arrive. If they do not, email {CONTACT_EMAIL} with this code.</p>
+          </div>
+          <div className="mt-6"><Button size="lg" full onClick={() => { setThanks(null); onClose(); }}>Done</Button></div>
+        </div>
+      )}
+      {req && !thanks && (
         <div className="pb-2">
           <ol className="space-y-3 text-lg">
-            <li><b>1.</b> Pay exactly <b>P{req.price_php}</b> to the QR below.</li>
+            <li><b>1.</b> Pay exactly <b>₱{req.price_php}</b> to the QR below.</li>
             <li><b>2.</b> Type this code in the payment message, or upload your receipt, so we know it is you:
               <button onClick={() => void copy()} className="mt-2 flex w-full items-center justify-between rounded-xl border-2 border-accent bg-accent/10 px-4 py-3">
                 <span className="display text-3xl tracking-wider">{req.ref}</span><span className="text-base font-bold text-muted">Copy</span>
@@ -103,13 +116,13 @@ export function PayBySheet({ pkg, existing, onClose }: { pkg: CoinPackage | null
                 <input type="file" accept="image/*" className="sr-only" disabled={receipt === 'busy'} onChange={(e) => { void sendReceipt(e.target.files?.[0]); e.target.value = ''; }} />
               </label>
             </li>
-            <li><b>3.</b> Wait for a message in <b>Me, Inbox</b>. It says Coins added, and your coins are in your wallet.</li>
+            <li><b>3.</b> Tap I have paid. You get a notification (the bell at the top) when your coins are in.</li>
           </ol>
           <div className="mb-4 mt-5 max-w-md"><SegmentedControl<PayMethod> label="Pay with" value={method} onChange={setMethod} options={PAY_METHODS.map((m) => ({ id: m, label: PAY[m].label }))} /></div>
           <Qr method={method} php={req.price_php} />
-          <p className="mt-4 text-base text-muted">Paid the wrong amount or forgot the code? Message the admin with your payment screenshot.</p>
+          <p className="mt-4 text-base text-muted">Paid the wrong amount or forgot the code? Email {CONTACT_EMAIL} with your payment screenshot.</p>
           <div className="mt-5 space-y-3">
-            <Button size="lg" full onClick={() => { toast('Thanks. Your coins are coming.', { tone: 'ok' }); onClose(); }}>I have paid</Button>
+            <Button size="lg" full onClick={() => { void claimPayment(req.id); setThanks(req); }}>I have paid</Button>
             <Button full variant="secondary" onClick={() => { void cancelPaymentRequest(req.id); onClose(); }}>Cancel this request</Button>
           </div>
         </div>
@@ -129,7 +142,7 @@ export function PendingPayments({ version, onOpen }: { version: number; onOpen: 
       <ul className="mt-2 divide-y divide-line/60">
         {rows.map((r) => (
           <li key={r.id} className="flex items-center justify-between gap-3 py-2">
-            <span className="text-base"><b>{r.ref}</b>, {r.coins} coins for P{r.price_php}</span>
+            <span className="text-base"><b>{r.ref}</b>, {r.coins} coins for ₱{r.price_php}</span>
             <button className="shrink-0 text-base font-bold underline" onClick={() => onOpen(r)}>Details</button>
           </li>
         ))}

@@ -566,7 +566,15 @@ export async function adminRestorePost(id: string): Promise<Result> {
 }
 
 export interface PaymentRequest { id: string; ref: string; price_php: number; coins: number; status: 'pending' | 'paid' | 'rejected' | 'cancelled'; created_at: string }
-export interface AdminPaymentRequest extends PaymentRequest { email: string; username: string | null; receipt_path: string | null }
+export interface AdminPaymentRequest extends PaymentRequest { email: string; username: string | null; receipt_path: string | null; claimed_at?: string | null }
+
+/** The player says they paid (I have paid). Marks the request so the admin sees it first. */
+export async function claimPayment(id: string): Promise<Result> {
+  const sb = getBrowserClient();
+  if (!sb) return noClient;
+  const { error } = await sb.rpc('claim_payment' as never, { p_id: id } as never);
+  return error ? { ok: false, error: friendly(msg(error)) } : { ok: true };
+}
 
 /** Asks for a coin package. The price and coins are decided by the database, not by this screen. */
 export async function createPaymentRequest(packageId: string): Promise<Result<PaymentRequest>> {
