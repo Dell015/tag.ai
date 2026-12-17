@@ -4,15 +4,15 @@ import { signOutServer } from '@/lib/supabase/account';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { Button, Chip, ConfirmSheet, ListRow, Plate, Screen, Section, SegmentedControl, Sheet, TextField, Toggle } from '@/components/ui';
-import { PRESET_TOPICS, normalizeTopic } from '@/lib/game/comfort-filters';
-import { DRINK_RULE_TEMPLATES, MAX_CUSTOM_RULES } from '@/lib/game/setup-options';
+import { PRESET_TOPICS, topicLabel, normalizeTopic } from '@/lib/game/comfort-filters';
+import { MAX_CUSTOM_RULES } from '@/lib/game/setup-options';
 import { useSettingsStore, type MotionPref, type TextSize } from '@/stores/settings-store';
 import { useProfileStore } from '@/stores/profile-store';
 import { useWalletStore } from '@/stores/wallet-store';
 
 const BUILD = 'a1';
 /** Where feedback emails go. Change this when the TagAi domain has a mailbox. */
-const FEEDBACK_EMAIL = 'randelserafica1505@gmail.com';
+import { CONTACT_EMAIL as FEEDBACK_EMAIL } from '@/lib/contact';
 
 function Group({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return <Section title={title} hint={hint}><Plate>{children}</Plate></Section>;
@@ -52,11 +52,6 @@ export default function SettingsPage() {
     <Screen title="Settings" back="/me">
       <Group title="Game defaults" hint="Used every time you start a game.">
         <ListRow label="Topics to skip" hint="Cards about these are left out of your games." value={s.skipTopics.length ? `${s.skipTopics.length} skipped` : 'None'} onClick={() => setSheet('topics')} />
-        <Block label="Drink rules" hint="How the table drinks. Everyone sees these before the game starts.">
-          <div className="flex flex-wrap gap-2">
-            {DRINK_RULE_TEMPLATES.map((t) => <Chip key={t.id} selected={s.defaultDrinkRule === t.id} onClick={() => s.set('defaultDrinkRule', t.id)}>{t.name}</Chip>)}
-          </div>
-        </Block>
         <ToggleRow k="nonDrinkingDefault" label="Non-drinking by default" hint="Cards ask for forfeits instead of drinks. You can also switch it on when you set up a game." />
         <ListRow label="My custom rules" hint={`Your own table rules, up to ${MAX_CUSTOM_RULES}. Shown to everyone before each game you host.`} value={s.customRules.length} onClick={() => setSheet('rules')} />
       </Group>
@@ -74,9 +69,9 @@ export default function SettingsPage() {
         <Block label="Undo time" hint="How long the Undo button stays on screen.">
           <SegmentedControl<'3' | '5' | '8'> label="Undo time" value={String(s.undoSeconds) as '3' | '5' | '8'} onChange={(v) => s.set('undoSeconds', Number(v) as 3 | 5 | 8)} options={[{ id: '3', label: '3 s' }, { id: '5', label: '5 s' }, { id: '8', label: '8 s' }]} />
         </Block>
-        <ToggleRow k="confirmTrash" label="Confirm before trashing" hint="Ask first. A trashed card is gone until you restore it under Cards, Trashed." />
+        <ToggleRow k="confirmTrash" label="Confirm before trashing" hint="Ask first. A trashed card is gone until you restore it in Settings, Trashed cards." />
         <ToggleRow k="showPips" label="Show intensity squares" hint="Five small squares on each card. More filled means a harder card." />
-        <ToggleRow k="showRules" label="Show rules line" hint="Shows the drink rules next to the card count." />
+        <ToggleRow k="showRules" label="Show non-drinking label" hint="Shows Non-drinking next to the card count when the table plays without drinks." />
         <ToggleRow k="leftHanded" label="Left-handed layout" hint="Mirrors the order of the action buttons." />
       </Group>
 
@@ -90,11 +85,8 @@ export default function SettingsPage() {
         <ToggleRow k="highContrast" label="High contrast" hint="Stronger borders and lighter secondary text." />
       </Group>
 
-      <Group title="Cards">
+      <Group title="Your cards and account">
         <ListRow icon="trash" tone="orange" label="Trashed cards" hint="Cards you will not see again. Undo them here." value={trashedCount} href="/me/settings/trashed" />
-      </Group>
-
-      <Group title="Account">
         <ListRow label={connected ? 'Sign out' : 'Reset profile'} hint={connected ? 'Your coins and cards stay in your account.' : 'Removes your name and coins from this phone.'} danger onClick={() => setAsk('profile')} />
       </Group>
 
@@ -109,7 +101,7 @@ export default function SettingsPage() {
       <Sheet open={sheet === 'topics'} onClose={() => setSheet(null)} title="Topics to skip">
         <p className="-mt-3 mb-4 text-base text-muted">Cards on these topics never show up.</p>
         <div className="flex flex-wrap gap-2">
-            {PRESET_TOPICS.map((t) => <Chip key={t} selected={s.skipTopics.includes(t)} onClick={() => toggleTopic(t)}>{t}</Chip>)}
+            {PRESET_TOPICS.map((t) => <Chip key={t} selected={s.skipTopics.includes(t)} onClick={() => toggleTopic(t)}>{topicLabel(t)}</Chip>)}
             {customTopics.map((t) => <Chip key={t} selected onClick={() => toggleTopic(t)}>{t}</Chip>)}
           </div>
           <form className="mt-3 flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); const w = normalizeTopic(word); if (w && !s.skipTopics.includes(w)) s.set('skipTopics', [...s.skipTopics, w]); setWord(''); }}>
