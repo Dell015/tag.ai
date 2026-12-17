@@ -16,9 +16,7 @@ import { itemById } from '@/lib/data/shop-catalogue';
 export default function MePage() {
   const profile = useProfileStore((s) => s.profile)!;
   const update = useProfileStore((s) => s.updateProfile);
-  const saved = useProfileStore((s) => s.savedCardIds.length);
   const frameId = useShopStore((st) => st.equipped.frame);
-  const unread = useInboxStore((i) => i.unread);
   const { requests } = useNotifications();
   const loadInbox = useInboxStore((i) => i.load);
   useEffect(() => { if (supabaseConfigured) void loadInbox(); }, [loadInbox]);
@@ -57,7 +55,8 @@ export default function MePage() {
   };
 
   return (
-    <Screen title="Me">
+    <Screen>
+      <h1 className="sr-only">Me</h1>
       <div className="flex items-center gap-4">
         <button onClick={() => fileRef.current?.click()} disabled={busy} aria-label="Change your photo" className="relative shrink-0 active:scale-95">
           <Avatar value={profile.avatar} name={profile.username} size={80} frame={frameId ? itemById(frameId)?.value : undefined} className={busy ? 'opacity-50' : undefined} />
@@ -70,7 +69,7 @@ export default function MePage() {
           className="h-cta min-w-0 flex-1 rounded-xl border-2 border-line bg-transparent px-4 text-3xl font-extrabold focus:border-accent"
         />
       </div>
-      <button onClick={() => setEditing((v) => !v)} className="mt-4 h-tap text-base font-extrabold text-accent">{editing ? 'Done' : 'Use a colour instead of a photo'}</button>
+      <button onClick={() => setEditing((v) => !v)} className="mt-4 h-tap text-base font-extrabold text-accent">{editing ? 'Done' : /^[pd]:/.test(profile.avatar) ? 'Use a colour instead of a photo' : 'Change colour'}</button>
       {editing && <div className="mb-2"><AvatarPicker value={profile.avatar} onChange={(a) => void save({ avatar: a })} /></div>}
 
       <p className="mt-1 text-sm text-muted">This is the name and photo your friends see.</p>
@@ -85,11 +84,7 @@ export default function MePage() {
 
       <Section className="mt-6" title="Your stuff">
         <Plate>
-          <ListRow icon="mail" tone="blue" label="Notifications" hint={unread ? `${unread} new` : 'Invites, updates and gifts'} value={unread || undefined} href="/me/inbox" />
-          <ListRow icon="wallet" tone="yellow" label="Wallet" hint="Balance and history" href="/me/wallet" />
-          <ListRow icon="heart" tone="pink" label="Saved cards" hint="Cards you hearted in a game" value={saved} href="/me/saved" />
           <ListRow icon="plus" tone="green" label="Suggest a card" hint="Write a card for the game" href="/me/suggest" />
-          <ListRow icon="up" tone="orange" label="Leaderboard" hint="Top cards and card makers from the Cards tab" href="/me/leaderboard" />
           {connected && <ListRow icon="users" tone="green" label="Friends" hint={requests ? `${requests} new ${requests === 1 ? 'request' : 'requests'}` : 'See who is online, invite them to a room'} value={requests || undefined} href="/me/friends" />}
           <ListRow icon="users" tone="blue" label="Invite friends" hint="You and a friend each get 30 coins" href="/me/referral" />
           <ListRow icon="plus" tone="yellow" label="Redeem a code" hint="Voucher or friend code" href="/me/redeem" />
