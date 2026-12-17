@@ -67,7 +67,7 @@ export function CoinStack({ count = 3, size = 64, className }: { count?: number;
   );
 }
 
-type SpotName = 'cards' | 'bottle' | 'shot' | 'bubble';
+type SpotName = 'cards' | 'bottle' | 'shot' | 'bubble' | 'friends' | 'bell' | 'pencil' | 'trophy' | 'ticket' | 'gift';
 /** Small illustrations for empty states. */
 export function Spot({ name, size = 96, className }: { name: SpotName; size?: number; className?: string }) {
   const common = { 'aria-hidden': true as const, width: size, height: size, viewBox: '0 0 96 96', fill: 'none', strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const, className };
@@ -86,6 +86,48 @@ export function Spot({ name, size = 96, className }: { name: SpotName; size?: nu
         <rect x="35" y="50" width="26" height="22" rx="3" fill="#F4F1EC" stroke={INK} strokeWidth="3" />
         <path d="M42 8h12v6H42z" fill={PAINT.yellow} stroke={INK} strokeWidth="3" />
       </g>
+    </svg>
+  );
+  if (name === 'friends') return (
+    <svg {...common}>
+      <circle cx="62" cy="34" r="13" fill={PAINT.pink} stroke={INK} strokeWidth="3" />
+      <path d="M40 80c0-14 10-24 22-24s22 10 22 24z" fill={PAINT.pink} stroke={INK} strokeWidth="3" />
+      <circle cx="36" cy="38" r="14" fill={PAINT.blue} stroke={INK} strokeWidth="3" />
+      <path d="M12 84c0-15 11-26 24-26s24 11 24 26z" fill={PAINT.blue} stroke={INK} strokeWidth="3" />
+    </svg>
+  );
+  if (name === 'bell') return (
+    <svg {...common}>
+      <path d="M48 12c-14 0-24 11-24 25v17l-8 12h64l-8-12V37c0-14-10-25-24-25z" fill={PAINT.yellow} stroke={INK} strokeWidth="3" />
+      <path d="M38 72a10 10 0 0 0 20 0" fill={PAINT.yellow} stroke={INK} strokeWidth="3" />
+      <circle cx="72" cy="22" r="9" fill={PAINT.red} stroke={INK} strokeWidth="3" />
+    </svg>
+  );
+  if (name === 'pencil') return (
+    <svg {...common}>
+      <g transform="rotate(-8 44 50)"><rect x="16" y="16" width="46" height="62" rx="8" fill={PAINT.green} stroke={INK} strokeWidth="3" /><path d="M27 36h24M27 47h16" stroke={INK} strokeWidth="4" /></g>
+      <g transform="rotate(38 66 56)"><rect x="60" y="22" width="12" height="52" rx="2" fill={PAINT.yellow} stroke={INK} strokeWidth="3" /><path d="M60 74h12l-6 12z" fill="#F4F1EC" stroke={INK} strokeWidth="3" /><rect x="60" y="16" width="12" height="8" rx="2" fill={PAINT.pink} stroke={INK} strokeWidth="3" /></g>
+    </svg>
+  );
+  if (name === 'trophy') return (
+    <svg {...common}>
+      <path d="M28 14h40v20a20 20 0 0 1-40 0z" fill={PAINT.yellow} stroke={INK} strokeWidth="3" />
+      <path d="M28 20H16a12 12 0 0 0 14 16M68 20h12a12 12 0 0 1-14 16" stroke={INK} strokeWidth="3" />
+      <path d="M42 54h12v12H42z" fill={PAINT.yellow} stroke={INK} strokeWidth="3" />
+      <rect x="28" y="66" width="40" height="14" rx="3" fill={PAINT.orange} stroke={INK} strokeWidth="3" />
+    </svg>
+  );
+  if (name === 'ticket') return (
+    <svg {...common}>
+      <g transform="rotate(-10 48 48)"><path d="M12 30h72v10a8 8 0 0 0 0 16v10H12V56a8 8 0 0 0 0-16z" fill={PAINT.yellow} stroke={INK} strokeWidth="3" /><path d="M58 32v32" stroke={INK} strokeWidth="3" strokeDasharray="4 5" /><path d="M24 44h22M24 52h14" stroke={INK} strokeWidth="4" /></g>
+    </svg>
+  );
+  if (name === 'gift') return (
+    <svg {...common}>
+      <rect x="18" y="40" width="60" height="40" rx="4" fill={PAINT.red} stroke={INK} strokeWidth="3" />
+      <rect x="14" y="28" width="68" height="14" rx="3" fill={PAINT.red} stroke={INK} strokeWidth="3" />
+      <path d="M48 28v52" stroke={PAINT.yellow} strokeWidth="8" /><path d="M44 28v52M52 28v52" stroke={INK} strokeWidth="2" />
+      <path d="M48 28c-6-14-24-14-20-2 2 5 12 3 20 2zM48 28c6-14 24-14 20-2-2 5-12 3-20 2z" fill={PAINT.yellow} stroke={INK} strokeWidth="3" />
     </svg>
   );
   if (name === 'shot') return (
