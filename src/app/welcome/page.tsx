@@ -72,7 +72,7 @@ function WelcomeInner() {
         <h1 className="mt-12 text-[3rem] leading-[0.95]">
           Pass the phone.<br />Answer the card.<br />Take the shot.
         </h1>
-        <p className="mt-4 max-w-[18rem] text-lg text-muted">A drinking game for the barkada. One phone, no setup.</p>
+        <p className="mt-4 max-w-[18rem] text-lg text-muted">A drinking game for the barkada. Pass one phone, or everyone joins on theirs.</p>
         <div className="mt-auto space-y-3 pt-8">
           <Button size="lg" full onClick={() => setStep(1)}>Get started</Button>
           {supabaseConfigured && <Button full variant="secondary" onClick={() => { setError(''); setCreating(false); setStep(6); }}>I already have an account</Button>}

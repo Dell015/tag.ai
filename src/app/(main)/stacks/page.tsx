@@ -64,12 +64,12 @@ export default function StacksPage() {
         </div>
       </Section>
 
-      <Section title="In-game decks" hint="The decks that come with the game. Tap one to see its cards.">
+      <Section title="TagAi decks" hint="The decks that come with the game. Tap one to see its cards.">
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6 lg:gap-4">
           {decks.map((d, i) => (
             <motion.div key={d.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 28, delay: Math.min(i, 9) * 0.035 }}>
               <Link href={`/stacks/in-game/${d.id}`} data-deck={d.id} aria-label={`${d.name}, ${counts[d.id]} cards`} className={cn(card, 'bg-accent text-onaccent')}>
-                <span className="sign text-[0.6rem] opacity-70">TagAi</span>
+                <span aria-hidden />
                 <DeckArt id={d.id} size={52} className="pointer-events-none absolute right-1 top-1 opacity-95" />
                 <span><span className="sign block break-words text-[0.74rem] leading-tight">{d.name}</span><span className="mt-1 block text-xs font-extrabold opacity-80">{counts[d.id]} cards</span></span>
               </Link>

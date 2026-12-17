@@ -9,7 +9,7 @@ import { useSettingsStore } from '@/stores/settings-store';
 import { useWalletStore } from '@/stores/wallet-store';
 import { useTalkStore } from '@/stores/talk-store';
 import { TALK_GROUPS, type TalkGroupId } from '@/lib/data/talk-topics';
-import { PRESET_TOPICS } from '@/lib/game/comfort-filters';
+import { PRESET_TOPICS, topicLabel } from '@/lib/game/comfort-filters';
 import { MAX_NAME, MAX_PLAYERS, TALK_MAX, TALK_MIN, TALK_PRICE, TALK_STEP, buildTalkQueue, cleanNames, talkCost, talkPool } from '@/lib/game/talk';
 import { formatPot, formatPrice } from '@/lib/game/pot';
 
@@ -91,14 +91,14 @@ export default function TalkSetupPage() {
 
       <h2 className="sign mt-8 text-3xl">How many topics</h2>
       <div className="mt-3 flex items-center justify-between gap-3">
-        <p className="text-base font-bold">{formatPrice(TALK_PRICE)} coins a topic<span className="block font-semibold text-muted">{pool.length} in the deck</span></p>
+        <p className="text-base font-bold">{formatPrice(TALK_PRICE)} {TALK_PRICE === 1 ? 'coin' : 'coins'} a topic<span className="block font-semibold text-muted">{pool.length} in the deck</span></p>
         <NumberStepper label="topics" value={n} min={Math.min(TALK_MIN, max)} max={max} step={TALK_STEP} onChange={setCount} />
       </div>
 
       <h2 className="sign mt-8 text-3xl">Skip these topics</h2>
       <p className="mb-3 mt-1 text-base text-muted">Topics about these are left out. Nobody has to explain why.</p>
       <div className="flex flex-wrap gap-2">
-        {PRESET_TOPICS.map((t) => <Chip key={t} selected={filters.includes(t)} onClick={() => toggleFilter(t)}>{t}</Chip>)}
+        {PRESET_TOPICS.map((t) => <Chip key={t} selected={filters.includes(t)} onClick={() => toggleFilter(t)}>{topicLabel(t)}</Chip>)}
         {custom.map((w) => <Chip key={w} selected onClick={() => toggleFilter(w)}>{w}<Icon name="close" size={16} /></Chip>)}
       </div>
       <form className="mt-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); addWord(); }}>

@@ -1,12 +1,14 @@
 'use client';
+import { CONTACT_EMAIL } from '@/lib/contact';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Screen } from '@/components/ui';
 import { cn } from '@/lib/cn';
 
 const STEPS = [
-  ['Host a game', 'Tap Drinking game on the home screen and add your friends by name. They do not need the app.'],
-  ['Pick a deck', 'Choose a deck, how many cards, the topics to skip and how many coins go in the pot.'],
+  ['Host a game', 'Tap Drinking game on the home screen. Add friends by name to play on your phone, or tap Invite friends so they join on theirs.'],
+  ['Set it up', 'Pick your decks, put coins in the pot (1 coin is 1 card), tap names in the order you sit, then everyone agrees to the house rules and picks topics to skip.'],
   ['Pass the phone', 'The phone shows whose turn it is. Tap the card to reveal it, then answer or take the dare.'],
   ['Next or skip', 'Tap Next, or swipe the card, when it is played. Skip gives the same player a new card. Every card shows what happens if you fail or refuse it.'],
 ];
@@ -80,6 +82,10 @@ export default function HelpPage() {
         <li>Plan your ride home before you start. Never drive after drinking.</li>
         <li>Stop the game if someone is not okay.</li>
       </ul>
+
+      <h2 className="mb-2 mt-10 text-3xl">Contact us</h2>
+      <p className="text-lg text-muted">Coins missing, a card that should not be there, or an idea? Email <a href={`mailto:${CONTACT_EMAIL}?subject=TagAi`} className="font-bold text-text underline decoration-2 underline-offset-4">{CONTACT_EMAIL}</a>. We reply within a day. For a payment, add your code (it starts with TG-).</p>
+      <p className="mt-3 flex gap-5 text-base text-muted"><Link href="/legal/privacy" className="underline underline-offset-4">Privacy policy</Link><Link href="/legal/terms" className="underline underline-offset-4">Terms of use</Link></p>
     </Screen>
   );
 }

@@ -30,7 +30,7 @@ export function Dealt({ className }: { className?: string }) {
       ))}
       <motion.span initial={{ opacity: 0, scale: 0.6, rotate: 0 }} animate={{ opacity: 1, scale: 1, rotate: 4 }} transition={{ delay: 0.9, type: 'spring', stiffness: 260, damping: 16 }}
         className="absolute -right-1 top-0 rounded-lg bg-[#f4f1ec] px-3 py-1.5 text-sm font-extrabold text-[#181310] shadow-[0_4px_0_rgba(0,0,0,0.4)]">
-        one phone, one table
+        your table, your rules
       </motion.span>
     </div>
   );

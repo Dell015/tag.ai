@@ -55,7 +55,7 @@ export default function JoinPage() {
   if (!supabaseConfigured || status === 'off') {
     return (
       <Screen title="Join a room" back="/">
-        <p className="text-lg text-muted">Joining a room needs an account. This copy of the app is running without one.</p>
+        <p className="text-lg text-muted">Joining a room needs an internet connection. Check your connection and try again.</p>
       </Screen>
     );
   }
