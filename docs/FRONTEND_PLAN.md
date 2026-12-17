@@ -227,7 +227,7 @@ Purpose: decide who pays for the session's cards.
 | Button | Result | Heat | Turn | Pot |
 |---|---|---|---|---|
 | Done (or swipe right) | Card played | +0.3 | Advances | Charges card cost |
-| Skip (or swipe left) | Card skipped | -0.2, three in a row -1.0 | Advances | Charges card cost |
+| Skip (or swipe left) | Card skipped | -0.1, every third in a row -0.5 | Advances | Charges card cost |
 | Save | Card saved to Saved cards, button fills | +0.5 | Stays | None |
 | Trash | Card removed from your pool forever, buffer card fills in | as Done | Advances | Charges card cost |
 | Pause | Opens pause sheet | none | none | none |

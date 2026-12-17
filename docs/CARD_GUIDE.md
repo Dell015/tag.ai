@@ -79,7 +79,7 @@ Decks pick cards by filter (`has` in `decks.ts`), so a new card reaches the righ
 
 | Deck | Takes |
 |---|---|
-| Icebreaker | Intensity 1 to 3 in hot takes, hypotheticals, memories, dares |
+| Icebreaker | Intensity 1 to 3 in hot takes, hypotheticals, memories, dares, plus every intensity 1 card |
 | Family | Intensity 1 to 2, no risky topics, not roasts, confessions or relationships |
 | Life | Intensity up to 4 in memories, hypotheticals, deep |
 | Deep | Intensity 2+ in deep, confessions, memories |
@@ -267,9 +267,57 @@ A rule card:
 ## 12. Things the app does with cards that you should know
 
 - **Heat decides the order.** The heat meter (1 to 5) picks what is drawn next. At heat 1 the draw prefers the easiest cards (intensity 1, Icebreaker and Family first), and it climbs: at heat 4 it prefers the hardest cards (intensity 4 to 5, Adult last). Cards between wild cards are reordered this way each draw; wild cards keep their places. A card of the same category or deck as the one before is pushed down so there are no runs. When the meter is full (4.95 or more) the draw is completely random from everything left, and the heat bar says "Anything goes". If skips bring the heat back down, the draw goes back to climbing.
-- **Heat pace.** In games of about 20 cards or fewer, heat moves in full steps (dismiss +0.3, wild +0.5, heart +0.5, skip -0.2). In longer games the steps shrink (`heatPace`: 20.5 divided by the number of cards, never below 0.15), so the meter fills about two thirds of the way through the game and the climb from easy to hard is slow enough to feel. Family mode is capped at heat 2.0 and never goes random.
+- **Heat pace.** In games of about 20 cards or fewer, heat moves in full steps (dismiss +0.3, wild +0.5, heart +0.5, skip -0.1, every third skip in a row -0.5). Short games (under 20 cards) heat up faster, but skips never cool them faster than in a 20-card game. In longer games the steps shrink (`heatPace`: 20.5 divided by the number of cards, never below 0.15), so the meter fills about two thirds of the way through the game and the climb from easy to hard is slow enough to feel. Family mode is capped at heat 2.0 and never goes random.
 - **Shuffle.** After buying, all cards are mixed so the table does not get runs of one deck, kind or category (`spreadOut`), then the heat draw takes over. Wild cards are added after.
 - **Skip** gives the same player a new card. It lowers heat a little, uses a card from the pot and does not pass the phone.
 - **Pot.** Each card costs its deck's price. Wild cards are free.
 - **Saved and trashed cards** are remembered by id.
 - **Non-drinking tables** see forfeits wherever drinks were written with tokens.
+
+## 13. Rules every card must pass (enforced by `card-quality.test.ts`)
+
+Run `npm test` before you add a card. These fail the build:
+
+- **Unique id.** No two cards share an id.
+- **150 characters at most.** A card is read aloud by someone who has been drinking.
+- **At least one deck besides Shuffle everything.** If the test names your card, its category and intensity match no deck filter (section 5). Intensity 1 always lands in Icebreaker, so lower the heat or change the category.
+- **No near copies.** Two cards whose words overlap 80 percent or more fail. Similar templates are fine ("Never have I ever...", "Who here is the best at...") as long as the part that matters differs. A dice card that only says "Roll the die. Your number decides." is a copy of every other one: say what the number decides.
+
+When you write many cards, read the failing pairs, rewrite the weaker card and keep the stronger.
+
+## 14. Writing cards from what people ask online (the Social media recipe)
+
+The 108 cards in `social-cards.ts` came from the questions people ask each other on social media. They have no deck of their own: each lands in the decks its category and heat fit, and carries the `social_media` topic so a table can skip them. Write more the same way.
+
+Six kinds of question work:
+
+1. **Asking yourself.** "Anong never again purchase niyo?", "Kinakausap mo ba ang sarili mo kapag nagluluto?"
+2. **Imagine.** A made-up situation: "Naging billionaire ka bigla. Ano ang una mong bibilhin?"
+3. **Best or worst.** "Ano ang pinakamasamang date na napuntahan mo?"
+4. **What is most inconvenient.** "Ano ang pinakanakakainis sa pagsakay sa jeep o MRT?"
+5. **Gossip.** "Ano ang pinakabaliw na chika tungkol sa isang celebrity? Walang pangalan."
+6. **Confessing.** "Ano ang pinakamalaking pinagsisisihan mo ngayong taon?"
+
+How to write them:
+- Taglish, the way the question would be asked online. Do not translate it stiffly.
+- One question, one sentence. No "and" chains.
+- Heat by how personal it is: opinions and purchases are 1 to 2, exes and regrets 3 to 4, a secret never told 5.
+- Gossip never names a real person, and no card needs anyone outside the table.
+- Keep alcohol out of heat 1 and 2 so the Family deck stays clean.
+- Add `social_media` to `topics` so the comfort filter can skip it.
+
+## 15. A new card for each deck, at a glance
+
+| Deck | The card should feel like | Example |
+|---|---|---|
+| Icebreaker | Easy, answered in one breath by a stranger | Ano ang weirdest na first name na nakilala mo? |
+| Family | Safe with a lola at the table | Anong pagkain ang mas masarap kinabukasan? |
+| Life | Work, money, growing up | Ano ang brutal truth sa paghahanap ng trabaho? |
+| Deep | Slow, honest, a little uncomfortable | Anong sorry ang hindi mo pa nasasabi? |
+| Barkada | Banter, a roast the squad can take | Sino ang pinaka-marites sa grupo ninyo? |
+| Lovers | Love, trust, what was never said | Saan ka nagkulang sa huling relationship mo? |
+| Spicy | High heat from the first card | Ano ang pinakamasamang nagawa mo na hindi mo pa nasasabi? |
+
+## 16. New cards go live safely
+
+A card added to the database starts `pending` unless the running app already understands it. Pending cards are hidden from players. A trigger only lets approved cards into `card_decks`, so a migration inserts the cards approved and flips them to pending in the same transaction when they must wait. Approve with `update public.cards set status='approved' where id like '...'`.
