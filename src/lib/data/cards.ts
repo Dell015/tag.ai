@@ -1477,5 +1477,1124 @@ export const CURATED_CARDS: QueuedCard[] = [
       "honesty",
       "trust"
     ]
+  },
+  {
+    "id": "card-132",
+    "text": "If you didn't need to earn money, what would you do every day?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "deep_philosophical",
+    "topics": [
+      "career",
+      "self_awareness"
+    ]
+  },
+  {
+    "id": "card-133",
+    "text": "If you knew you couldn't fail, what would you try?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "deep_philosophical",
+    "topics": [
+      "self_awareness"
+    ]
+  },
+  {
+    "id": "card-134",
+    "text": "If you could redo college or your first job, what would you change?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "deep_philosophical",
+    "topics": [
+      "career",
+      "school"
+    ]
+  },
+  {
+    "id": "card-135",
+    "text": "When did you last change your mind about something big?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "deep_philosophical",
+    "topics": [
+      "self_awareness",
+      "growth"
+    ]
+  },
+  {
+    "id": "card-136",
+    "text": "If your life were a book, what chapter are you on right now?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "deep_philosophical",
+    "topics": [
+      "self_awareness"
+    ]
+  },
+  {
+    "id": "card-137",
+    "text": "Would you rather be right, or be at peace?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "deep_philosophical",
+    "topics": [
+      "self_awareness",
+      "values"
+    ]
+  },
+  {
+    "id": "card-138",
+    "text": "What kind of tito or tita do you want to be someday? Papunta ka na ba doon?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "deep_philosophical",
+    "topics": [
+      "future",
+      "self_awareness"
+    ]
+  },
+  {
+    "id": "card-139",
+    "text": "When was the last time you did something for the first time?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "deep_philosophical",
+    "topics": [
+      "growth"
+    ]
+  },
+  {
+    "id": "card-140",
+    "text": "If all your social media disappeared tomorrow, what would you actually lose?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "deep_philosophical",
+    "topics": [
+      "social_media",
+      "identity"
+    ]
+  },
+  {
+    "id": "card-141",
+    "text": "Are you actually happy, or sanay ka na lang?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "self_awareness",
+      "purpose"
+    ]
+  },
+  {
+    "id": "card-142",
+    "text": "If your life stays exactly like this for 10 more years, okay ka lang ba doon?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "future",
+      "purpose"
+    ]
+  },
+  {
+    "id": "card-143",
+    "text": "What dream did you quietly give up on, and when?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "dreams",
+      "regret"
+    ]
+  },
+  {
+    "id": "card-144",
+    "text": "What are you most scared will happen to you by 40?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "future",
+      "fears"
+    ]
+  },
+  {
+    "id": "card-145",
+    "text": "If 10-year-old you saw you today, would they be proud?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "identity",
+      "childhood"
+    ]
+  },
+  {
+    "id": "card-146",
+    "text": "Do you love your job, or just the sahod?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "work",
+      "career",
+      "money"
+    ]
+  },
+  {
+    "id": "card-147",
+    "text": "Who are you without your job, course or title?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "identity",
+      "career"
+    ]
+  },
+  {
+    "id": "card-148",
+    "text": "What decision have you been putting off for way too long?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "self_awareness"
+    ]
+  },
+  {
+    "id": "card-149",
+    "text": "When were you last actually happy, not just busy?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "self_awareness",
+      "work"
+    ]
+  },
+  {
+    "id": "card-150",
+    "text": "Whose life do you secretly envy, and why?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "honesty",
+      "envy"
+    ]
+  },
+  {
+    "id": "card-151",
+    "text": "What do you believe only because you were taught it?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "values",
+      "beliefs"
+    ]
+  },
+  {
+    "id": "card-152",
+    "text": "If AI takes your job in 5 years, what's your plan?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "career",
+      "future"
+    ]
+  },
+  {
+    "id": "card-153",
+    "text": "Which of your parents' habits are you scared of picking up?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "family",
+      "self_awareness"
+    ]
+  },
+  {
+    "id": "card-154",
+    "text": "What scares you more: failing, or succeeding and still not being happy?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "fears",
+      "purpose"
+    ]
+  },
+  {
+    "id": "card-155",
+    "text": "At what age did you think your life would be \"ayos na\"? Ayos na ba?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "future",
+      "purpose"
+    ]
+  },
+  {
+    "id": "card-156",
+    "text": "What do you keep telling yourself is fine, pero hindi naman?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "honesty",
+      "self_awareness"
+    ]
+  },
+  {
+    "id": "card-157",
+    "text": "Are you a better person now than you were five years ago?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "growth",
+      "self_awareness"
+    ]
+  },
+  {
+    "id": "card-158",
+    "text": "What dream did your parents have for you that you won't fulfill?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "family",
+      "dreams"
+    ]
+  },
+  {
+    "id": "card-159",
+    "text": "What do you do only because you're scared of being judged?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "self_awareness",
+      "fears"
+    ]
+  },
+  {
+    "id": "card-160",
+    "text": "If someone heard every thought you had yesterday, how embarrassed would you be?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "honesty",
+      "embarrassment"
+    ]
+  },
+  {
+    "id": "card-161",
+    "text": "If you had one year to fix your life, where would you start?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "purpose",
+      "future"
+    ]
+  },
+  {
+    "id": "card-162",
+    "text": "What's your biggest fear for the Philippines in the next 20 years?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "politics",
+      "future"
+    ]
+  },
+  {
+    "id": "card-163",
+    "text": "Who's the hardest person for you to deal with, and what does that say about you?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "self_awareness",
+      "relationships"
+    ]
+  },
+  {
+    "id": "card-164",
+    "text": "What kind of friend are you, honestly? What answer would you hate to hear from your barkada?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "friends",
+      "honesty"
+    ]
+  },
+  {
+    "id": "card-165",
+    "text": "Which version of yourself are you showing tonight?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "identity",
+      "honesty"
+    ]
+  },
+  {
+    "id": "card-166",
+    "text": "What \"safe\" decision do you quietly regret?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "regret",
+      "career"
+    ]
+  },
+  {
+    "id": "card-167",
+    "text": "At work, what are you putting up with that you shouldn't be?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "work",
+      "career"
+    ]
+  },
+  {
+    "id": "card-168",
+    "text": "Where will this barkada be in 10 years? Magkakasama pa ba tayo?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "friends",
+      "future"
+    ]
+  },
+  {
+    "id": "card-169",
+    "text": "What do you believe right now that you might be wrong about?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "deep_philosophical",
+    "topics": [
+      "beliefs",
+      "growth"
+    ]
+  },
+  {
+    "id": "card-170",
+    "text": "Who's going to take care of you when you're old?",
+    "cardType": "question",
+    "intensity": 4,
+    "category": "deep_philosophical",
+    "topics": [
+      "future",
+      "family"
+    ]
+  },
+  {
+    "id": "card-171",
+    "text": "What do you do every day that you know is slowly ruining you?",
+    "cardType": "question",
+    "intensity": 4,
+    "category": "deep_philosophical",
+    "topics": [
+      "habits",
+      "mental_health"
+    ]
+  },
+  {
+    "id": "card-172",
+    "text": "What are you most afraid to find out about yourself?",
+    "cardType": "question",
+    "intensity": 4,
+    "category": "deep_philosophical",
+    "topics": [
+      "fears",
+      "vulnerability"
+    ]
+  },
+  {
+    "id": "card-173",
+    "text": "If you lost your job tomorrow, how many months would you last?",
+    "cardType": "question",
+    "intensity": 4,
+    "category": "deep_philosophical",
+    "topics": [
+      "money",
+      "work"
+    ]
+  },
+  {
+    "id": "card-174",
+    "text": "Do you really want kids, or is that just what's expected of you?",
+    "cardType": "question",
+    "intensity": 4,
+    "category": "deep_philosophical",
+    "topics": [
+      "family",
+      "future"
+    ]
+  },
+  {
+    "id": "card-175",
+    "text": "If you died tonight, what would you regret not telling someone?",
+    "cardType": "question",
+    "intensity": 4,
+    "category": "deep_philosophical",
+    "topics": [
+      "death",
+      "regret"
+    ]
+  },
+  {
+    "id": "card-176",
+    "text": "What sacrifice for your family do you secretly regret?",
+    "cardType": "question",
+    "intensity": 4,
+    "category": "deep_philosophical",
+    "topics": [
+      "family",
+      "regret"
+    ]
+  },
+  {
+    "id": "card-177",
+    "text": "Who are you slowly losing, and just letting it happen?",
+    "cardType": "question",
+    "intensity": 4,
+    "category": "deep_philosophical",
+    "topics": [
+      "friends",
+      "relationships"
+    ]
+  },
+  {
+    "id": "card-178",
+    "text": "What do you buy so you don't have to feel something?",
+    "cardType": "question",
+    "intensity": 4,
+    "category": "deep_philosophical",
+    "topics": [
+      "money",
+      "mental_health"
+    ]
+  },
+  {
+    "id": "card-179",
+    "text": "Which is scarier: growing old alone, or growing old with the wrong person?",
+    "cardType": "question",
+    "intensity": 4,
+    "category": "deep_philosophical",
+    "topics": [
+      "relationships",
+      "future"
+    ]
+  },
+  {
+    "id": "card-180",
+    "text": "How many more Christmases do you think you'll get with your parents?",
+    "cardType": "question",
+    "intensity": 4,
+    "category": "deep_philosophical",
+    "topics": [
+      "family",
+      "death"
+    ]
+  },
+  {
+    "id": "card-181",
+    "text": "What question are you hoping nobody asks you tonight?",
+    "cardType": "question",
+    "intensity": 4,
+    "category": "deep_philosophical",
+    "topics": [
+      "vulnerability",
+      "honesty"
+    ]
+  },
+  {
+    "id": "card-182",
+    "text": "What truth are you afraid the person closest to you would say about you?",
+    "cardType": "question",
+    "intensity": 4,
+    "category": "deep_philosophical",
+    "topics": [
+      "vulnerability",
+      "relationships"
+    ]
+  },
+  {
+    "id": "card-183",
+    "text": "Double the salary, but half the time with your family. Would you take it?",
+    "cardType": "question",
+    "intensity": 4,
+    "category": "hypotheticals",
+    "topics": [
+      "money",
+      "family",
+      "career"
+    ]
+  },
+  {
+    "id": "card-184",
+    "text": "Your life has a reset button, but you'd lose everyone you know. Pipindutin mo ba?",
+    "cardType": "question",
+    "intensity": 4,
+    "category": "hypotheticals",
+    "topics": [
+      "choices",
+      "relationships"
+    ]
+  },
+  {
+    "id": "card-185",
+    "text": "What can't you forgive yourself for?",
+    "cardType": "question",
+    "intensity": 5,
+    "category": "deep_philosophical",
+    "topics": [
+      "guilt",
+      "vulnerability"
+    ]
+  },
+  {
+    "id": "card-186",
+    "text": "Tabo or bidet? Defend your answer.",
+    "cardType": "question",
+    "intensity": 1,
+    "category": "controversial",
+    "topics": [
+      "opinions",
+      "culture"
+    ]
+  },
+  {
+    "id": "card-187",
+    "text": "Ketchup or gravy on fried chicken? Walang \"pareho\".",
+    "cardType": "question",
+    "intensity": 1,
+    "category": "controversial",
+    "topics": [
+      "food",
+      "opinions"
+    ]
+  },
+  {
+    "id": "card-188",
+    "text": "Is it okay to wear tsinelas to the mall?",
+    "cardType": "question",
+    "intensity": 1,
+    "category": "controversial",
+    "topics": [
+      "opinions",
+      "culture"
+    ]
+  },
+  {
+    "id": "card-189",
+    "text": "Should you tip your Grab rider even if it's not required?",
+    "cardType": "question",
+    "intensity": 1,
+    "category": "controversial",
+    "topics": [
+      "money",
+      "opinions"
+    ]
+  },
+  {
+    "id": "card-190",
+    "text": "Should videoke be banned after 10 PM?",
+    "cardType": "question",
+    "intensity": 1,
+    "category": "controversial",
+    "topics": [
+      "culture",
+      "opinions"
+    ]
+  },
+  {
+    "id": "card-191",
+    "text": "Does Christmas really start in September?",
+    "cardType": "question",
+    "intensity": 1,
+    "category": "controversial",
+    "topics": [
+      "celebrations",
+      "culture"
+    ]
+  },
+  {
+    "id": "card-192",
+    "text": "Your 13th month pay: save it or enjoy it?",
+    "cardType": "question",
+    "intensity": 1,
+    "category": "controversial",
+    "topics": [
+      "money",
+      "work"
+    ]
+  },
+  {
+    "id": "card-193",
+    "text": "Who has it harder, students or employees?",
+    "cardType": "question",
+    "intensity": 1,
+    "category": "controversial",
+    "topics": [
+      "school",
+      "work"
+    ]
+  },
+  {
+    "id": "card-194",
+    "text": "You got too much sukli. Do you have to give it back?",
+    "cardType": "question",
+    "intensity": 1,
+    "category": "controversial",
+    "topics": [
+      "money",
+      "values"
+    ]
+  },
+  {
+    "id": "card-195",
+    "text": "Should paputok be banned on New Year's Eve?",
+    "cardType": "question",
+    "intensity": 1,
+    "category": "controversial",
+    "topics": [
+      "celebrations",
+      "opinions"
+    ]
+  },
+  {
+    "id": "card-196",
+    "text": "Do you have to give up your MRT seat even if you're exhausted from work?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "controversial",
+    "topics": [
+      "commute",
+      "values"
+    ]
+  },
+  {
+    "id": "card-197",
+    "text": "Should the bill be split evenly even if people ordered different things?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "controversial",
+    "topics": [
+      "money",
+      "friends"
+    ]
+  },
+  {
+    "id": "card-198",
+    "text": "Birthdays: should the celebrant treat everyone, or should the barkada treat the celebrant?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "controversial",
+    "topics": [
+      "money",
+      "friends"
+    ]
+  },
+  {
+    "id": "card-199",
+    "text": "Should whoever asked pay on the first date?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "controversial",
+    "topics": [
+      "dating",
+      "money"
+    ]
+  },
+  {
+    "id": "card-200",
+    "text": "Is it rude to never reply in the family group chat?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "controversial",
+    "topics": [
+      "family",
+      "opinions"
+    ]
+  },
+  {
+    "id": "card-201",
+    "text": "Should ninongs and ninangs give money every Christmas until the inaanak turns 18?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "controversial",
+    "topics": [
+      "money",
+      "celebrations"
+    ]
+  },
+  {
+    "id": "card-202",
+    "text": "Is it okay to skip the family reunion if you really don't want to go?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "controversial",
+    "topics": [
+      "family",
+      "values"
+    ]
+  },
+  {
+    "id": "card-203",
+    "text": "A friend who owes you money just posted their Boracay trip. Pwede mo bang singilin sa comments?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "controversial",
+    "topics": [
+      "money",
+      "friends"
+    ]
+  },
+  {
+    "id": "card-204",
+    "text": "Is it okay to unfriend a relative who keeps sharing fake news?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "controversial",
+    "topics": [
+      "family",
+      "social_media"
+    ]
+  },
+  {
+    "id": "card-205",
+    "text": "Should mandatory ROTC come back?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "controversial",
+    "topics": [
+      "politics",
+      "school"
+    ]
+  },
+  {
+    "id": "card-206",
+    "text": "What matters more, a diploma or diskarte?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "controversial",
+    "topics": [
+      "career",
+      "school"
+    ]
+  },
+  {
+    "id": "card-207",
+    "text": "Should parents post their kids' faces on social media?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "controversial",
+    "topics": [
+      "family",
+      "social_media"
+    ]
+  },
+  {
+    "id": "card-208",
+    "text": "Is it smarter to rent forever than to take a loan for a house?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "controversial",
+    "topics": [
+      "money",
+      "opinions"
+    ]
+  },
+  {
+    "id": "card-209",
+    "text": "Should we drop \"Ma'am\" and \"Sir\" at work?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "controversial",
+    "topics": [
+      "work",
+      "culture"
+    ]
+  },
+  {
+    "id": "card-210",
+    "text": "Is it okay to use AI for homework or work?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "controversial",
+    "topics": [
+      "school",
+      "work"
+    ]
+  },
+  {
+    "id": "card-211",
+    "text": "Is it okay to resign without another job lined up?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "controversial",
+    "topics": [
+      "career",
+      "money"
+    ]
+  },
+  {
+    "id": "card-212",
+    "text": "Hustle culture: hard work or nonsense?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "controversial",
+    "topics": [
+      "work",
+      "opinions"
+    ]
+  },
+  {
+    "id": "card-213",
+    "text": "Is it wrong to come home from abroad without pasalubong?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "controversial",
+    "topics": [
+      "family",
+      "culture"
+    ]
+  },
+  {
+    "id": "card-214",
+    "text": "Do lolos and lolas raise kids better than parents do?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "controversial",
+    "topics": [
+      "family",
+      "opinions"
+    ]
+  },
+  {
+    "id": "card-215",
+    "text": "Should an adult child living at home still have a curfew?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "controversial",
+    "topics": [
+      "family",
+      "values"
+    ]
+  },
+  {
+    "id": "card-216",
+    "text": "Is it okay to call in sick when you're not actually sick?",
+    "cardType": "question",
+    "intensity": 2,
+    "category": "controversial",
+    "topics": [
+      "work",
+      "honesty"
+    ]
+  },
+  {
+    "id": "card-217",
+    "text": "Go abroad for the money, or stay in the Philippines with your family?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "controversial",
+    "topics": [
+      "career",
+      "family",
+      "money"
+    ]
+  },
+  {
+    "id": "card-218",
+    "text": "Are kids really their parents' retirement plan?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "controversial",
+    "topics": [
+      "family",
+      "money"
+    ]
+  },
+  {
+    "id": "card-219",
+    "text": "Should divorce be legal in the Philippines?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "controversial",
+    "topics": [
+      "politics",
+      "relationships"
+    ]
+  },
+  {
+    "id": "card-220",
+    "text": "Should the death penalty come back?",
+    "cardType": "question",
+    "intensity": 4,
+    "category": "controversial",
+    "topics": [
+      "politics",
+      "death"
+    ]
+  },
+  {
+    "id": "card-221",
+    "text": "Should the voting age be lowered to 16?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "controversial",
+    "topics": [
+      "politics"
+    ]
+  },
+  {
+    "id": "card-222",
+    "text": "Should medical marijuana be legal in the Philippines?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "controversial",
+    "topics": [
+      "politics"
+    ]
+  },
+  {
+    "id": "card-223",
+    "text": "Do you need a church wedding for it to count as a real wedding?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "controversial",
+    "topics": [
+      "religion",
+      "relationships"
+    ]
+  },
+  {
+    "id": "card-224",
+    "text": "Is it okay to live in before marriage?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "controversial",
+    "topics": [
+      "religion",
+      "relationships"
+    ]
+  },
+  {
+    "id": "card-225",
+    "text": "Should couples sign a prenup before getting married?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "controversial",
+    "topics": [
+      "money",
+      "relationships"
+    ]
+  },
+  {
+    "id": "card-226",
+    "text": "Should married couples each have money the other doesn't know about?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "controversial",
+    "topics": [
+      "money",
+      "relationships"
+    ]
+  },
+  {
+    "id": "card-227",
+    "text": "Is it okay to have a best friend of the opposite sex when you're in a relationship?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "controversial",
+    "topics": [
+      "relationships",
+      "trust"
+    ]
+  },
+  {
+    "id": "card-228",
+    "text": "Is there an age gap that's too big? How many years?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "controversial",
+    "topics": [
+      "relationships",
+      "dating"
+    ]
+  },
+  {
+    "id": "card-229",
+    "text": "Can you forgive someone who cheated once?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "controversial",
+    "topics": [
+      "relationships",
+      "trust"
+    ]
+  },
+  {
+    "id": "card-230",
+    "text": "Is it okay to use a backer to get a job?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "controversial",
+    "topics": [
+      "career",
+      "values"
+    ]
+  },
+  {
+    "id": "card-231",
+    "text": "Is it okay to spank kids as discipline?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "controversial",
+    "topics": [
+      "family",
+      "values"
+    ]
+  },
+  {
+    "id": "card-232",
+    "text": "At an inuman, is it ever okay to pressure someone who said no?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "controversial",
+    "topics": [
+      "drinking",
+      "values"
+    ]
+  },
+  {
+    "id": "card-233",
+    "text": "Do looks matter more than personality at the start of a relationship?",
+    "cardType": "question",
+    "intensity": 3,
+    "category": "controversial",
+    "topics": [
+      "dating",
+      "physical_appearance"
+    ]
   }
 ];

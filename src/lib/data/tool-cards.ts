@@ -13,6 +13,8 @@ interface Row {
   /** Rule cards: the short line shown while the rule is on. */
   rule?: string;
   penalty?: number;
+  /** Extra comfort filter tags, added to 'games' so a table can skip the card (politics, money...). */
+  topics?: string[];
 }
 
 const ROWS: Row[] = [
@@ -120,9 +122,25 @@ const ROWS: Row[] = [
   { kind: 'rule', intensity: 4, text: 'Nobody touches their phone until the next wild card. Whoever does takes 2 {shots}.', rule: 'Phones down. Touch one and take 2 {shots}', penalty: 2 },
   { kind: 'rule', intensity: 5, text: 'Until the next wild card, the player whose turn it is chooses who takes the penalty on their card.', rule: 'The reader picks who pays' },
 
+  // Think hard and debate (2026-12-17). Debates make the table pick sides; the rest are about life and the future.
+  { kind: 'timer', intensity: 3, category: 'controversial', text: 'Thumbs up or down: no savings by 30 means you made bad choices. The smaller side has 30 seconds to convince the rest, or they {drink}.', tool: { seconds: 30 }, people: { min: 3, max: null }, topics: ['money'] },
+  { kind: 'timer', intensity: 3, category: 'controversial', text: 'Thumbs up or down: better to be single than in a "pwede na" relationship. The smaller side has 30 seconds to convince the rest, or they {drink}.', tool: { seconds: 30 }, people: { min: 3, max: null }, topics: ['relationships'] },
+  { kind: 'timer', intensity: 3, category: 'controversial', text: 'Thumbs up or down: you don\'t need a college degree to succeed. The smaller side has 30 seconds to convince the rest, or they {drink}.', tool: { seconds: 30 }, people: { min: 3, max: null }, topics: ['career'] },
+  { kind: 'timer', intensity: 3, category: 'controversial', text: 'Thumbs up or down: married couples shouldn\'t live with their parents. The smaller side has 30 seconds to convince the rest, or they {drink}.', tool: { seconds: 30 }, people: { min: 3, max: null }, topics: ['family'] },
+  { kind: 'coin', intensity: 3, category: 'controversial', text: 'Flip the coin. Ikaw ang abogado: Career matters more than marriage.', outcomes: ['Heads: defend it for 30 seconds.', 'Tails: argue against it for 30 seconds.'], topics: ['career', 'relationships'] },
+  { kind: 'coin', intensity: 3, category: 'controversial', text: 'Flip the coin. Ikaw ang abogado: Being kind matters more than being smart.', outcomes: ['Heads: defend it for 30 seconds.', 'Tails: argue against it for 30 seconds.'], topics: ['values'] },
+  { kind: 'coin', intensity: 3, category: 'controversial', text: 'Flip the coin. Ikaw ang abogado: Life in the province beats life in Manila.', outcomes: ['Heads: defend it for 30 seconds.', 'Tails: argue against it for 30 seconds.'], topics: ['lifestyle'] },
+  { kind: 'coin', intensity: 3, category: 'controversial', text: 'Flip the coin. Ikaw ang abogado: Social media is ruining relationships.', outcomes: ['Heads: defend it for 30 seconds.', 'Tails: argue against it for 30 seconds.'], topics: ['social_media', 'relationships'] },
+  { kind: 'coin', intensity: 3, category: 'deep_philosophical', text: 'Flip the coin. Your life in 10 years.', outcomes: ['Heads: describe the best that could happen.', 'Tails: describe what you are most scared will happen.'], topics: ['future'] },
+  { kind: 'timer', intensity: 3, category: 'deep_philosophical', text: 'You have 30 seconds to think. What is one thing you will change starting tomorrow?', tool: { seconds: 30 }, topics: ['self_awareness'] },
+  { kind: 'dice', intensity: 3, category: 'deep_philosophical', text: 'Roll the die. Answer a question about your future.', tool: { dice: 1 },
+    outcomes: ['Where will you be at 40?', 'What are you most afraid to lose?', 'Who will you grow old with?', 'What job will you never do again?', 'What dream are you still chasing?', 'Free pass. Pick a player to answer.'], topics: ['future'] },
+  { kind: 'bottle', intensity: 3, category: 'deep_philosophical', text: 'Spin the bottle. Tell the player it lands on where you see them in 10 years.', people: { min: 3, max: null }, topics: ['future', 'friends'] },
+  { kind: 'rule', intensity: 2, text: 'Every answer needs a "kasi" until the next wild card. No reason given, take {shot}.', rule: 'Every answer needs a "kasi". Slip and take {shot}' },
+
   // 18+ (drawn only from the Adult deck and Chaos). Frank and sexual in theme, never graphic.
   { kind: 'coin', intensity: 4, adult: true, text: 'Flip the coin. Flirt or pay.', outcomes: ['Heads: flirt with the player on your right for 10 seconds.', 'Tails: you {drink}.'] },
-  { kind: 'dice', intensity: 4, adult: true, text: 'Roll the die. Your number decides.', tool: { dice: 1 },
+  { kind: 'dice', intensity: 4, adult: true, text: 'Roll the die. Tonight, your number is your dare.', tool: { dice: 1 },
     outcomes: ['Whisper a compliment to the player on your left.', '{drink}.', 'Pick a player. You both {drink}.', 'Tell your worst date story.', 'Say who here you would take on a date.', 'Safe. Everyone else must {drink}.'] },
   { kind: 'bottle', intensity: 4, adult: true, text: 'Spin the bottle. Tell the player it lands on what you noticed first about them. Keep it kind.', people: { min: 3, max: null } },
   { kind: 'vote', intensity: 4, adult: true, text: 'Who here is the best flirt? The winner picks someone to {drink}.', tool: { seconds: 3 } },
@@ -148,7 +166,7 @@ const ROWS: Row[] = [
 const make = (r: Row, i: number): QueuedCard => ({
   id: `${r.adult ? 'play-adult' : 'play'}-${String(i + 1).padStart(3, '0')}`,
   text: r.text, cardType: 'action', intensity: r.intensity, category: r.category ?? 'dares',
-  topics: r.adult ? ['adult'] : ['games'], kind: r.kind, tool: r.tool, outcomes: r.outcomes, adult: r.adult, people: r.people, rule: r.rule, penalty: r.penalty,
+  topics: r.adult ? ['adult'] : ['games', ...(r.topics ?? [])], kind: r.kind, tool: r.tool, outcomes: r.outcomes, adult: r.adult, people: r.people, rule: r.rule, penalty: r.penalty,
 });
 
 export const TOOL_CARDS: QueuedCard[] = ROWS.filter((r) => !r.adult).map(make);
