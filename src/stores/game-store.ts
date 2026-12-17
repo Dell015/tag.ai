@@ -311,7 +311,7 @@ export const useGameStore = create<GameState>()(
       /** Swipe / "Next": heat +0.3, advances the turn. */
       dismissCard: () => set((state) => resolveCard(state, 'dismiss')),
 
-      /** "Skip": heat −0.2 (−1.0 on the 3rd skip in a row). The same player gets a new card. */
+      /** "Skip": heat −0.1 (−0.5 on every 3rd skip in a row). The same player gets a new card. */
       againCard: () => set((state) => resolveCard(state, 'again')),
 
       skipCard: () => set((state) => resolveCard(state, 'skip')),

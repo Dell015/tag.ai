@@ -35,8 +35,6 @@ export interface QueuedCard {
   topics: string[];
   /** 18+ card. Only drawn when the 18+ cards setting is on. */
   adult?: boolean;
-  /** Belongs to the Social media deck only (and Shuffle everything). Other decks skip it. */
-  social?: boolean;
   /** Set to override the group size worked out from the wording. */
   people?: { min: number; max: number | null };
   /** The deck this card was bought from. Sets what it costs from the pot. */
@@ -58,12 +56,12 @@ export interface QueuedCard {
 const HEAT_ADJUSTMENTS: Record<EscalationEvent, number> = {
   dismiss: 0.3,
   heart: 0.5,
-  skip: -0.2,
+  skip: -0.1,
   wild_card: 0.5,
 };
 
 const CONSECUTIVE_SKIP_THRESHOLD = 3;
-const CONSECUTIVE_SKIP_PENALTY = -1.0;
+const CONSECUTIVE_SKIP_PENALTY = -0.5;
 
 const HEAT_MIN = 1.0;
 const HEAT_MAX = 5.0;
@@ -88,14 +86,16 @@ export function calculateHeat(input: EscalationInput): EscalationOutput {
 
   let delta: number;
 
-  if (event === 'skip' && consecutiveSkips >= CONSECUTIVE_SKIP_THRESHOLD) {
-    // 3 consecutive skips triggers a full level drop
+  if (event === 'skip' && consecutiveSkips > 0 && consecutiveSkips % CONSECUTIVE_SKIP_THRESHOLD === 0) {
+    // Every third skip in a row (3rd, 6th, 9th) drops half a level; the skips between are the normal small step.
     delta = CONSECUTIVE_SKIP_PENALTY;
   } else {
     delta = HEAT_ADJUSTMENTS[event];
   }
 
-  let newHeat = currentHeat + delta * pace;
+  // Short games heat up faster, but skips never cool down faster than in a 20-card game.
+  const step = delta < 0 ? Math.min(1, pace) : pace;
+  let newHeat = currentHeat + delta * step;
 
   // Apply Family mode cap
   if (gameMode === 'family') {

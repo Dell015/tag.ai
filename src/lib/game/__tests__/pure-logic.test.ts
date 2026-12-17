@@ -59,24 +59,35 @@ describe('calculateHeat', () => {
     expect(result.newHeat).toBeCloseTo(2.5);
   });
 
-  it('decreases heat by 0.2 on skip (< 3 consecutive)', () => {
+  it('decreases heat by 0.1 on skip (< 3 consecutive)', () => {
     const result = calculateHeat({
       currentHeat: 3.0,
       event: 'skip',
       consecutiveSkips: 1,
       gameMode: 'barkada',
     });
-    expect(result.newHeat).toBeCloseTo(2.8);
+    expect(result.newHeat).toBeCloseTo(2.9);
   });
 
-  it('drops heat by 1.0 on 3 consecutive skips', () => {
+  it('drops heat by 0.5 on 3 consecutive skips', () => {
     const result = calculateHeat({
       currentHeat: 4.0,
       event: 'skip',
       consecutiveSkips: 3,
       gameMode: 'barkada',
     });
-    expect(result.newHeat).toBeCloseTo(3.0);
+    expect(result.newHeat).toBeCloseTo(3.5);
+  });
+
+  it('a 4th skip in a row is a small step again, the 6th is the next half-level drop', () => {
+    expect(calculateHeat({ currentHeat: 3.0, event: 'skip', consecutiveSkips: 4, gameMode: 'barkada' }).newHeat).toBeCloseTo(2.9);
+    expect(calculateHeat({ currentHeat: 3.0, event: 'skip', consecutiveSkips: 6, gameMode: 'barkada' }).newHeat).toBeCloseTo(2.5);
+  });
+
+  it('short games heat up twice as fast but skips do not cool them faster', () => {
+    expect(calculateHeat({ currentHeat: 3.0, event: 'dismiss', consecutiveSkips: 0, gameMode: 'barkada', pace: 2 }).newHeat).toBeCloseTo(3.6);
+    expect(calculateHeat({ currentHeat: 3.0, event: 'skip', consecutiveSkips: 1, gameMode: 'barkada', pace: 2 }).newHeat).toBeCloseTo(2.9);
+    expect(calculateHeat({ currentHeat: 3.0, event: 'skip', consecutiveSkips: 3, gameMode: 'barkada', pace: 2 }).newHeat).toBeCloseTo(2.5);
   });
 
   it('clamps heat at 5.0 maximum', () => {
