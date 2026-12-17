@@ -301,13 +301,13 @@ function Payments() {
   const handled = rows.filter((r) => r.status !== 'pending');
   return (
     <div>
-      <p className="text-base text-muted">Match the code with the payment in your GCash or bank app, then tap Done. Pending: {pending.length}.</p>
+      <p className="text-base text-muted">Match the code with the payment in your GCash or bank app, then tap Done. Pending: {pending.length}, of which {pending.filter((r) => r.claimed_at || r.receipt_path).length} say they paid (shown first).</p>
       {pending.length === 0 ? <EmptyState title="No payments waiting" body="New requests show up here by themselves." /> : (
         <ul className="mt-3 space-y-3">
           {pending.map((r) => (
             <li key={r.id} className="rounded-xl border-2 border-line p-3">
-              <p className="display text-3xl">{r.ref}</p>
-              <p className="mt-1 text-lg font-bold">P{r.price_php} for {r.coins} coins</p>
+              <div className="flex items-center justify-between gap-2"><p className="display text-3xl">{r.ref}</p>{r.claimed_at || r.receipt_path ? <Badge tone="ok">Says paid {ago(r.claimed_at ?? r.created_at)}</Badge> : <Badge tone="line">Not paid yet</Badge>}</div>
+              <p className="mt-1 text-lg font-bold">₱{r.price_php} for {r.coins} coins</p>
               <p className="text-base text-muted">{r.username ?? 'No name'}, {r.email}, {ago(r.created_at)}</p>
               {r.receipt_path && <button className="mt-2 text-base font-bold underline" onClick={() => void openReceipt(r.receipt_path as string)}>View receipt</button>}
               <div className="mt-3 flex gap-2">
@@ -322,7 +322,7 @@ function Payments() {
         <>
           <h3 className="mt-6 text-xl font-extrabold">Last 7 days</h3>
           <ul className="mt-2 divide-y divide-line/60">
-            {handled.map((r) => <li key={r.id} className="py-2 text-base"><b>{r.ref}</b> {r.status}, P{r.price_php}, {r.username ?? r.email}, {ago(r.created_at)}</li>)}
+            {handled.map((r) => <li key={r.id} className="py-2 text-base"><b>{r.ref}</b> {r.status}, ₱{r.price_php}, {r.username ?? r.email}, {ago(r.created_at)}</li>)}
           </ul>
         </>
       )}
