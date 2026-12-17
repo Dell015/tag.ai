@@ -6,7 +6,7 @@
 
 export const SUGGEST_KINDS = ['truth', 'dare', 'dice', 'coin', 'bottle', 'wheel', 'rule'] as const;
 export type SuggestKind = (typeof SUGGEST_KINDS)[number];
-/** Decks a suggestion can go to. Social media is not ready and Chaos is a mix of the others. */
+/** Decks a suggestion can go to. Chaos is a mix of the others. */
 export const SUGGEST_DECKS = ['icebreaker', 'family', 'life', 'deep', 'barkada', 'lovers', 'spicy', 'adult'] as const;
 export type SuggestDeck = (typeof SUGGEST_DECKS)[number];
 

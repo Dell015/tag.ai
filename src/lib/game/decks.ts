@@ -6,7 +6,7 @@
 import type { GameMode } from '@/types/game';
 import type { QueuedCard } from '@/lib/game/escalation-engine';
 
-export type DeckId = 'icebreaker' | 'family' | 'life' | 'deep' | 'barkada' | 'lovers' | 'spicy' | 'adult' | 'social' | 'chaos';
+export type DeckId = 'icebreaker' | 'family' | 'life' | 'deep' | 'barkada' | 'lovers' | 'spicy' | 'adult' | 'chaos';
 
 export interface DeckDef {
   id: DeckId;
@@ -26,13 +26,13 @@ export interface DeckDef {
   includesAdult?: boolean;
 }
 
-const real = (c: QueuedCard) => c.cardType !== 'wild' && !c.adult && !c.social;
+const real = (c: QueuedCard) => c.cardType !== 'wild' && !c.adult;
 const inCats = (c: QueuedCard, cats: string[]) => cats.includes(c.category);
 const RISKY = ['sexual_content', 'past_relationships', 'death', 'trauma', 'mental_health', 'politics', 'religion'];
 
 export const DECKS: DeckDef[] = [
   { id: 'icebreaker', name: 'Icebreaker', blurb: 'Light questions for people who just met', price: 1, mode: 'icebreaker', ready: true,
-    has: (c) => real(c) && c.intensity <= 3 && inCats(c, ['hot_takes', 'hypotheticals', 'memories', 'dares']) },
+    has: (c) => real(c) && ((c.intensity <= 3 && inCats(c, ['hot_takes', 'hypotheticals', 'memories', 'dares'])) || c.intensity === 1) },
   { id: 'family', name: 'Family', blurb: 'Clean and safe for all ages', price: 1, mode: 'family', ready: true,
     has: (c) => real(c) && c.intensity <= 2 && !c.topics.some((t) => RISKY.includes(t)) && !inCats(c, ['roasts', 'confessions', 'relationships']) },
   { id: 'life', name: 'Life', blurb: 'Work, money, dreams and growing up', price: 1, mode: 'icebreaker', ready: true,
@@ -47,8 +47,6 @@ export const DECKS: DeckDef[] = [
     has: (c) => real(c) && c.intensity >= 3 },
   { id: 'adult', name: 'Adult', blurb: 'Flirty to frank, for adults only', price: 1, mode: 'spicy', ready: true, adult: true,
     has: (c) => c.cardType !== 'wild' && !!c.adult },
-  { id: 'social', name: 'Social media', blurb: 'The juiciest stories and debates from the internet', price: 1, mode: 'spicy', ready: true,
-    has: (c) => c.cardType !== 'wild' && !!c.social },
   { id: 'chaos', name: 'Shuffle everything', blurb: 'Every card from every deck in one pile, 18+ cards included', price: 1, mode: 'chaos', ready: true, includesAdult: true,
     has: (c) => c.cardType !== 'wild' },
 ];
@@ -57,7 +55,7 @@ export const DECK_GROUPS: { label: string; hint: string; ids: DeckId[] }[] = [
   { label: 'Easy start', hint: 'A first round or a mixed crowd', ids: ['icebreaker', 'family'] },
   { label: 'Real life', hint: 'Things people actually go through', ids: ['life', 'deep'] },
   { label: 'Your crowd', hint: 'Made for who is at the table', ids: ['barkada', 'lovers'] },
-  { label: 'Turn it up', hint: 'More heat, more stories', ids: ['spicy', 'adult', 'social'] },
+  { label: 'Turn it up', hint: 'More heat, more stories', ids: ['spicy', 'adult'] },
   { label: 'Or shuffle it all', hint: 'No rules about what comes next', ids: ['chaos'] },
 ];
 

@@ -84,20 +84,16 @@ describe('buildBasketQueue', () => {
     expect(real.length).toBeGreaterThan(0);
     expect(real.every((c) => c.adult && c.deckId === 'adult')).toBe(true);
   });
-  it('skips filtered topics', () => {
-    const q = buildBasketQueue({ ...opts, comfortFilters: ['Social media'], basket: { social: 10 } }, library);
-    expect(q.cards.filter((c) => c.cardType !== 'wild').some((c) => c.social)).toBe(false);
+  it('the social media questions live in the existing decks, not a deck of their own', () => {
+    expect('social' in DECK_BY_ID).toBe(false);
+    const social = library.filter((c) => c.topics.includes('social_media'));
+    expect(social.length).toBeGreaterThanOrEqual(100);
+    const homeless = social.filter((c) => !DECKS.some((d) => d.id !== 'chaos' && d.has(c)));
+    expect(homeless.map((c) => c.id)).toEqual([]);
   });
-  it('the Social media deck holds only its own cards, and no other deck takes them', () => {
-    const q = buildBasketQueue({ ...opts, basket: { social: 20 } }, library);
-    const real = q.cards.filter((c) => c.cardType !== 'wild');
-    expect(real.length).toBeGreaterThan(0);
-    expect(real.every((c) => c.social && c.deckId === 'social')).toBe(true);
-    for (const id of ['icebreaker', 'family', 'life', 'deep', 'barkada', 'lovers', 'spicy'] as const) {
-      expect(deckPool(DECK_BY_ID[id], library).some((c) => c.social), id).toBe(false);
-    }
-    expect(deckPool(DECK_BY_ID.chaos, library).some((c) => c.social)).toBe(true);
-    expect(deckPool(DECK_BY_ID.social, library).length).toBeGreaterThanOrEqual(100);
+  it('skips filtered topics', () => {
+    const q = buildBasketQueue({ ...opts, comfortFilters: ['Social media'], basket: { chaos: 200 } }, library);
+    expect(q.cards.filter((c) => c.cardType !== 'wild').some((c) => c.topics.includes('social_media'))).toBe(false);
   });
   it('Family rules heat only when it is the only deck', () => {
     expect(modeForBasket({ family: 10 })).toBe('family');
