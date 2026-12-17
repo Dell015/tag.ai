@@ -16,7 +16,7 @@ const SITE = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: "TagAi, the barkada drinking game",
+  title: { default: "TagAi, the barkada drinking game", template: "%s | TagAi" },
   description:
     "Take the card or take the shot. A drinking game built for Filipino barkadas.",
   applicationName: "TagAi",
