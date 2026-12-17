@@ -1,8 +1,20 @@
 'use client';
 import { AnimatePresence, motion } from 'framer-motion';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: string; children: ReactNode }) {
+  const panel = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  // Keyboard: Escape closes, focus moves into the sheet when it opens and back to where it was when it closes.
+  useEffect(() => {
+    if (!open) return;
+    const before = document.activeElement as HTMLElement | null;
+    const t = window.setTimeout(() => panel.current?.focus(), 30);
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); close.current(); } };
+    window.addEventListener('keydown', onKey);
+    return () => { window.clearTimeout(t); window.removeEventListener('keydown', onKey); before?.focus?.(); };
+  }, [open]);
   return (
     <AnimatePresence>
       {open && (
@@ -12,8 +24,9 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}
           />
           <motion.div
+            ref={panel} tabIndex={-1}
             role="dialog" aria-modal="true" aria-label={title}
-            className="relative w-full max-w-md rounded-t-sheet border-t-2 border-line bg-panel px-5 pt-2 safe-bottom"
+            className="relative outline-none w-full max-w-md rounded-t-sheet border-t-2 border-line bg-panel px-5 pt-2 safe-bottom"
             initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
             transition={{ type: 'tween', duration: 0.22, ease: 'easeOut' }}
           >
