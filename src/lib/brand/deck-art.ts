@@ -22,7 +22,6 @@ export const DECK_ART: Record<string, string> = {
   // Moon and a spark: after dark.
   adult: `<path d="M8 -36 A36 36 0 1 0 36 12 A28 28 0 0 1 8 -36 Z" ${F}/><path d="M26 -30 L29 -22 L37 -19 L29 -16 L26 -8 L23 -16 L15 -19 L23 -22 Z" ${F}/>`,
   // A phone with a heart on the screen.
-  social: `<rect x="-20" y="-38" width="40" height="76" rx="9" ${S}/><path d="M-5 -30 H5" ${S} stroke-width="5"/><g transform="translate(0 2) scale(.6)"><path d="${HEART}" ${F}/></g>`,
   // A lightning bolt.
   chaos: `<path d="M10 -40 L-24 6 H-3 L-12 40 L26 -10 H4 Z" ${F} stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>`,
 };

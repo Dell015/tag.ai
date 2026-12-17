@@ -46,7 +46,6 @@
 [data-deck="spicy"]      { --accent: 232 60 46;   --on-accent: 255 255 255; }
 [data-deck="adult"]      { --accent: 150 22 92;   --on-accent: 255 255 255; }
 [data-deck="chaos"]      { --accent: 255 112 34;  --on-accent: 24 19 16; }
-[data-deck="social"]     { --accent: 244 236 220; --on-accent: 24 19 16; }
 
 /* Topic deck: each group of topics has its own colour. */
 [data-group="moral"]    { --accent: 232 60 46;   --on-accent: 255 255 255; }
