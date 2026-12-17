@@ -74,7 +74,7 @@ export function PlayCard({ card, revealed, onReveal, onDone, onRule, nonDrinking
         {card.deckId && <DeckArt id={card.deckId} size={150} className="pointer-events-none absolute right-5 top-1/2 -translate-y-[62%] -rotate-6 opacity-95" />}
         <span className="mt-5 flex flex-col items-start gap-2">
           <span className={cn('sign text-[1.9rem]', back.plate && 'rounded-lg bg-bg px-3 py-1 text-text')}>TagAi</span>
-          <span className="text-lg font-extrabold">{meta.label}{deckName ? `, ${deckName}` : ''}</span>
+          {deckName && <span className="text-lg font-extrabold">{deckName}</span>}
         </span>
         <span className={cn('display mb-5 self-start text-[5.5rem] leading-[0.85]', back.plate && 'rounded-xl bg-bg px-4 py-2 text-text')}>Tap to<br />reveal</span>
       </motion.button>

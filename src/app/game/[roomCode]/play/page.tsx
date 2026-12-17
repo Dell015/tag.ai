@@ -18,7 +18,6 @@ import { useGameStore } from '@/stores/game-store';
 import { useProfileStore } from '@/stores/profile-store';
 import { getCurrentPlayer, getNextPlayer } from '@/lib/game/turn-rotation';
 import { rooms } from '@/lib/data/rooms';
-import { ruleLine } from '@/lib/game/setup-options';
 import { haptic } from '@/lib/haptics';
 import { DECK_BY_ID, MORE_CARDS, type DeckId } from '@/lib/game/decks';
 import { buildBasketQueue, buildPoolQueue } from '@/lib/game/card-queue-builder';
@@ -327,10 +326,10 @@ export default function PlayPage() {
           </div>
         </div>
         <HeatBar level={g.heatLevel} spiking={g.heatSpikeRemaining > 0} />
-        <div className="flex flex-wrap justify-between gap-x-3 text-sm font-bold text-muted [&>*]:whitespace-nowrap">
+        <div className="flex min-h-tap flex-wrap items-center justify-between gap-x-3 text-sm font-bold text-muted [&>*]:whitespace-nowrap">
           <span>Card {Math.min(g.cardsPlayed + 1, g.cardCountTarget)} of {g.cardCountTarget}</span>
-          {st.showRules && <span>{ruleLine(room.config.drinkRuleTemplate, room.config.nonDrinkingMode)}</span>}
-          {g.potStart > 0 && <button onClick={() => setTopUp(true)} aria-label="Pot, tap to top up" className={cn('inline-flex min-h-tap items-center px-1 font-extrabold underline decoration-2 underline-offset-4', isLow(g.pot, g.potStart) ? 'text-danger' : 'text-text')}>Pot <RollNumber value={g.pot} format={formatPot} /></button>}
+          {st.showRules && room.config.nonDrinkingMode && <span>Non-drinking</span>}
+          {g.potStart > 0 && <button onClick={() => setTopUp(true)} aria-label="Pot, tap to top up" className={cn('-my-2 inline-flex min-h-tap items-center gap-1 rounded-lg px-2 font-extrabold active:bg-raised', isLow(g.pot, g.potStart) ? 'text-danger' : 'text-text')}><Icon name="coin" size={16} />Pot <RollNumber value={g.pot} format={formatPot} /></button>}
         </div>
         {g.activeRule && (
           <p role="status" className="flex items-center gap-2 rounded-lg bg-[rgb(190_222_58)] px-3 py-2 text-base font-extrabold text-[rgb(24_19_16)]">
@@ -358,7 +357,7 @@ export default function PlayPage() {
                 Swipe the card for next
                 <motion.span aria-hidden animate={{ x: [0, 7, 0] }} transition={{ duration: 1.2, repeat: Infinity }}><Icon name="chevron" size={22} /></motion.span>
               </>
-            ) : revealed ? 'Use the buttons for the next card' : 'Tap the card to reveal it'}
+            ) : revealed ? 'Use the buttons for the next card' : null}
           </p>
         )}
       </div>
@@ -366,7 +365,7 @@ export default function PlayPage() {
       <footer className={cn('grid grid-cols-4 gap-2 transition-opacity', st.leftHanded && '[direction:rtl] [&>*]:[direction:ltr]', !revealed && 'pointer-events-none opacity-30')}>
         <Button variant="secondary" className="!h-[4.75rem] flex-col !gap-1 !px-0 text-sm" onClick={() => (st.confirmTrash ? setTrashAsk(true) : resolve('trash'))} aria-label="Trash this card"><Icon name="trash" />Trash</Button>
         <Button variant="secondary" className="!h-[4.75rem] flex-col !gap-1 !px-0 text-sm" onClick={() => resolve('skip')} aria-label="Skip, new card for the same player"><Icon name="skip" />Skip</Button>
-        <Button variant="secondary" className={cn('!h-[4.75rem] flex-col !gap-1 !px-0 text-sm', isHearted && '!text-accent')} onClick={heart} aria-label="Save card"><Icon name="heart" filled={isHearted} />{isHearted ? 'Saved' : 'Save'}</Button>
+        <Button variant="secondary" className={cn('!h-[4.75rem] flex-col !gap-1 !px-0 text-sm', isHearted && '!text-accent')} onClick={heart} aria-label={isHearted ? 'Liked, tap to undo' : 'Like this card'}><Icon name="heart" filled={isHearted} />{isHearted ? 'Liked' : 'Like'}</Button>
         <Button className="!h-[4.75rem] flex-col !gap-1 !px-0 text-sm" onClick={() => resolve('dismiss')} aria-label="Next card"><Icon name="check" />Next</Button>
       </footer>
 
@@ -399,7 +398,7 @@ export default function PlayPage() {
       <Sheet open={empty && !topUp} onClose={() => undefined} title="Pot is empty">
         <p className="-mt-2 mb-6 text-lg text-muted">The game is paused. Add coins to keep going, or end it here.</p>
         <div className="space-y-3 pb-2">
-          <Button size="lg" full onClick={() => setTopUp(true)}>Top up the pot</Button>
+          <Button size="lg" full onClick={() => setTopUp(true)}>Add to the pot</Button>
           <Button full variant="danger" onClick={() => { setEmpty(false); g.endGame(); }}>End game</Button>
         </div>
       </Sheet>

@@ -5,7 +5,7 @@ import { Button, NumberStepper, Sheet } from '@/components/ui';
 import { formatPot } from '@/lib/game/pot';
 
 /** Add coins from the host's wallet to the pot. */
-export function TopUpSheet({ open, onClose, wallet, pot, cardsLeft, costLeft, onAdd, title = 'Top up the pot', finished = false }: {
+export function TopUpSheet({ open, onClose, wallet, pot, cardsLeft, costLeft, onAdd, title = 'Add to the pot', finished = false }: {
   open: boolean; onClose: () => void; wallet: number; pot: number; cardsLeft: number; costLeft: number; onAdd: (coins: number) => void; title?: string;
   /** The game ran out of cards: the numbers describe the next batch, not the cards left. */
   finished?: boolean;

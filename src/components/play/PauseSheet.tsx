@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import { Avatar, Button, Icon, Sheet } from '@/components/ui';
 import { MAX_PLAYERS, type Room } from '@/lib/data/rooms';
-import { DRINK_RULE_TEMPLATES } from '@/lib/game/setup-options';
 import { formatPot } from '@/lib/game/pot';
 import { InviteCode } from '@/components/lobby/InviteCode';
 import { FOCUS_RULES, type FocusKind } from '@/lib/game/mid-game';
@@ -24,7 +23,6 @@ export function PauseSheet({ open, onClose, room, players, onRemovePlayer, onEnd
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [count, setCount] = useState<number | null>(null);
   const [name, setName] = useState('');
-  const tpl = DRINK_RULE_TEMPLATES.find((t) => t.id === room?.config.drinkRuleTemplate);
 
   useEffect(() => {
     if (count === null) return;
@@ -46,14 +44,14 @@ export function PauseSheet({ open, onClose, room, players, onRemovePlayer, onEnd
         <Button size="lg" full onClick={() => setCount(3)}>Resume</Button>
       )}
 
-      <h3 className="mb-3 mt-8 text-3xl">Focus the next cards</h3>
+      <h3 className="mb-3 mt-8 text-3xl">Change the next cards</h3>
       <div className="grid gap-2">
         <Button variant="secondary" onClick={() => onFocus('deep')}>{FOCUS_RULES.deep.label}</Button>
         <Button variant="secondary" onClick={() => onFocus('dares')}>{FOCUS_RULES.dares.label}</Button>
       </div>
 
       <h3 className="mb-3 mt-8 text-3xl">Pot <span className="text-xl text-muted">{formatPot(pot)} coins left</span></h3>
-      <Button variant="secondary" full onClick={onTopUp}>Top up the pot</Button>
+      <Button variant="secondary" full onClick={onTopUp}>Add to the pot</Button>
 
       {others.length > 0 && onPass && (
         <>
@@ -76,7 +74,7 @@ export function PauseSheet({ open, onClose, room, players, onRemovePlayer, onEnd
 
       <h3 className="mb-2 mt-8 text-3xl">Rules</h3>
       <ul className="space-y-1 text-lg text-muted">
-        {tpl && <li><b className="text-text">{tpl.name}.</b> {tpl.summary}</li>}
+        <li>Each card says what happens if you fail or refuse it.</li>
         {room?.config.nonDrinkingMode && <li>Non-drinking mode is on.</li>}
         {room?.config.customDrinkRules.map((r, i) => <li key={i}>{r}</li>)}
         <li>Anyone can skip. Nobody has to answer.</li>

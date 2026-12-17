@@ -115,7 +115,7 @@ function CoinStage({ outcomes, nonDrinking, onResult, onClose }: StageProps) {
     const ticks = [0.15, 0.4, 0.62, 0.8].map((f) => setTimeout(() => haptic('tap'), f * dur * 1000));
     const t = setTimeout(() => {
       haptic('success');
-      const r: ToolResult = { label: side === 0 ? 'Heads' : 'Tails', text: outcomes?.[side] ? cap(fillDrink(outcomes[side], nonDrinking)) : side === 0 ? 'Heads' : 'Tails' };
+      const r: ToolResult = { label: side === 0 ? 'Heads' : 'Tails', text: outcomes?.[side] ? cap(fillDrink(outcomes[side].replace(/^\s*(heads|tails)\s*:\s*/i, ''), nonDrinking)) : side === 0 ? 'Heads' : 'Tails' };
       setLanded(r); onResult(r);
     }, dur * 1000 + 100);
     return () => { ticks.forEach(clearTimeout); clearTimeout(t); };
