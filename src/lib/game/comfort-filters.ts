@@ -21,6 +21,21 @@ export const PRESET_TOPICS = [
 
 export type PresetTopic = (typeof PRESET_TOPICS)[number];
 
+/** How a preset reads on screen (sentence case, no slashes). The stored value stays the preset itself. */
+const TOPIC_LABELS: Record<PresetTopic, string> = {
+  Politics: 'Politics',
+  Religion: 'Religion',
+  'Trauma/Mental Health': 'Trauma and mental health',
+  'Money/Finances': 'Money',
+  'Family Drama': 'Family drama',
+  'Sexual Content': 'Sex',
+  'Past Relationships': 'Exes',
+  'Physical Appearance': 'Looks and body',
+  'Career/Work Stress': 'Work stress',
+  'Death/Loss': 'Death and loss',
+};
+export const topicLabel = (t: string): string => TOPIC_LABELS[t as PresetTopic] ?? t;
+
 export const PRESET_TOPIC_TAGS: Record<PresetTopic, string[]> = {
   Politics: ['politics', 'political', 'election', 'government'],
   Religion: ['religion', 'faith', 'church'],

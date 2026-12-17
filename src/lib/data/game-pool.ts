@@ -10,7 +10,8 @@ export function picksPool(picks: Picks, library: QueuedCard[]): QueuedCard[] {
   const seen = new Set<string>();
   const out: QueuedCard[] = [];
   const add = (c: QueuedCard) => { if (!seen.has(c.id)) { seen.add(c.id); out.push(c); } };
-  for (const id of picks.decks) { const d = DECK_BY_ID[id]; if (d) deckPool(d, library).forEach(add); }
+  // Each card remembers the first chosen deck it came from, so the card shows that deck's name and colour.
+  for (const id of picks.decks) { const d = DECK_BY_ID[id]; if (d) deckPool(d, library).forEach((c) => add(c.deckId ? c : { ...c, deckId: id })); }
   for (const s of picks.sources) sourceCards(s).forEach(add);
   return out;
 }
