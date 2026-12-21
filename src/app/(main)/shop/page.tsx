@@ -69,12 +69,12 @@ function ShopInner() {
 
   return (
     <Screen title="Shop" wide>
+      {signedIn && <PendingPayments version={payVersion} onOpen={setExisting} onRetry={(r) => { const p = COIN_PACKAGES.find((x) => x.price === r.price_php && x.coins === r.coins) ?? COIN_PACKAGES.find((x) => x.price === r.price_php); if (p) setPkg(p); }} />}
       <div className="mb-5 mt-1 max-w-md"><SegmentedControl<Seg> label="Shop sections" options={SEGS} value={seg} onChange={setSeg} /></div>
 
       {seg === 'coins' && (
         <>
           <p className="mb-3 text-base text-muted"><b className="text-text">You have {formatPot(coins)} coins.</b> Coins unlock decks and packs for good. Pay by GCash or bank transfer QR and we add your coins within 15 minutes.</p>
-          {signedIn && <PendingPayments version={payVersion} onOpen={setExisting} />}
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
             {COIN_PACKAGES.map((p, idx) => (
               <motion.li key={p.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 28, delay: idx * 0.05 }}

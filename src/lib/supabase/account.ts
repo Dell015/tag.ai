@@ -565,7 +565,7 @@ export async function adminRestorePost(id: string): Promise<Result> {
   return error ? { ok: false, error: msg(error) } : { ok: true };
 }
 
-export interface PaymentRequest { id: string; ref: string; price_php: number; coins: number; status: 'pending' | 'paid' | 'rejected' | 'cancelled'; created_at: string }
+export interface PaymentRequest { id: string; ref: string; price_php: number; coins: number; status: 'pending' | 'paid' | 'rejected' | 'cancelled'; created_at: string; reject_reason?: string | null; handled_at?: string | null }
 export interface AdminPaymentRequest extends PaymentRequest { email: string; username: string | null; receipt_path: string | null; claimed_at?: string | null }
 
 /** The player says they paid (I have paid). Marks the request so the admin sees it first. */

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Button, SegmentedControl, Sheet, toast } from '@/components/ui';
+import { Button, Icon, SegmentedControl, Sheet, toast } from '@/components/ui';
 import { PAY, PAY_METHODS, PAY_WAIT_MINUTES, type PayMethod } from '@/lib/pay-config';
 import { CONTACT_EMAIL } from '@/lib/contact';
 import { receiptJpeg } from '@/lib/avatar-photo';
@@ -131,12 +131,36 @@ export function PayBySheet({ pkg, existing, onClose }: { pkg: CoinPackage | null
   );
 }
 
-/** Requests that are still waiting, so a player can find their code again. */
-export function PendingPayments({ version, onOpen }: { version: number; onOpen: (r: PaymentRequest) => void }) {
-  const [rows, setRows] = useState<PaymentRequest[]>([]);
-  useEffect(() => { void myPaymentRequests().then((r) => { if (r.ok) setRows((r.data ?? []).filter((x) => x.status === 'pending')); }); }, [version]);
-  if (rows.length === 0) return null;
+const SEEN_KEY = 'tagai-declines-seen';
+const seenDeclines = (): string[] => { try { const v = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+
+/**
+ * Requests that are still waiting, so a player can find their code again, and payments the admin declined in the
+ * last week with the reason and a way to pay again (D97). A declined notice stays until the player closes it.
+ */
+export function PendingPayments({ version, onOpen, onRetry }: { version: number; onOpen: (r: PaymentRequest) => void; onRetry?: (r: PaymentRequest) => void }) {
+  const [all, setAll] = useState<PaymentRequest[]>([]);
+  const [seen, setSeen] = useState<string[]>([]);
+  useEffect(() => { setSeen(seenDeclines()); void myPaymentRequests().then((r) => { if (r.ok) setAll(r.data ?? []); }); }, [version]);
+  const rows = all.filter((x) => x.status === 'pending');
+  const week = Date.now() - 7 * 86400000;
+  const declined = all.filter((x) => x.status === 'rejected' && !seen.includes(x.id) && Date.parse(x.handled_at ?? x.created_at) > week);
+  const close = (id: string) => { const next = [...seen, id].slice(-30); setSeen(next); try { localStorage.setItem(SEEN_KEY, JSON.stringify(next)); } catch { /* private mode */ } };
+  if (rows.length === 0 && declined.length === 0) return null;
   return (
+    <>
+    {declined.map((r) => (
+      <section key={r.id} role="alert" className="mb-3 rounded-xl border-2 border-danger p-3">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="text-xl font-extrabold">Payment declined: {r.ref}</h3>
+          <button onClick={() => close(r.id)} aria-label="Close" className="-m-2 flex h-tap w-tap shrink-0 items-center justify-center text-muted"><Icon name="close" size={18} /></button>
+        </div>
+        <p className="mt-1 text-base text-muted">₱{r.price_php} for {r.coins} coins</p>
+        <p className="mt-2 text-base">{r.reject_reason || 'We could not find this payment.'}</p>
+        {onRetry && <Button full className="mt-3" onClick={() => { close(r.id); onRetry(r); }}>Pay again</Button>}
+      </section>
+    ))}
+    {rows.length > 0 && (
     <section className="mb-5 rounded-xl border-2 border-line p-3">
       <h3 className="text-xl font-extrabold">Waiting for payment</h3>
       <ul className="mt-2 divide-y divide-line/60">
@@ -148,5 +172,7 @@ export function PendingPayments({ version, onOpen }: { version: number; onOpen: 
         ))}
       </ul>
     </section>
+    )}
+    </>
   );
 }

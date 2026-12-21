@@ -2,7 +2,7 @@
 import { refreshAccount } from '@/components/AuthSync';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Badge, Button, Chip, ConfirmSheet, EmptyState, Screen, TextField, toast } from '@/components/ui';
+import { Badge, Button, Chip, ConfirmSheet, EmptyState, Screen, Sheet, TextField, toast } from '@/components/ui';
 import { Select } from '@/components/ui/Select';
 import { adminCodes, adminCreateCode, adminSetCodeActive, type AdminCode } from '@/lib/supabase/codes';
 import { adminDismissReports, adminPhotos, adminPlayerReports, adminRemovePhoto, type PhotoPlayer, type ReportedPlayer } from '@/lib/supabase/moderation';
@@ -18,6 +18,7 @@ import {
   type AdminCard, type PendingSuggestion,
 } from '@/lib/supabase/account';
 import { KIND_META, type CardKind } from '@/lib/game/card-kinds';
+import { DECLINE_REASONS, declineText } from '@/lib/data/decline-reasons';
 import { DECK_BY_ID, type DeckId } from '@/lib/game/decks';
 import type { CardCategory } from '@/types/game';
 
@@ -291,9 +292,20 @@ function Payments() {
     toast(`Added ${r.coins} coins for ${r.username ?? r.email}`, { tone: 'ok' });
     void load(); void refreshAccount();
   };
-  const reject = async (r: AdminPaymentRequest) => {
-    const res = await adminRejectPayment(r.id, '');
-    if (!res.ok) toast(res.error ?? 'Could not reject.', { tone: 'warn' });
+  // Declining asks why (D97): the buyer gets the reason and what to do next, in their inbox and the Shop.
+  const [declining, setDeclining] = useState<AdminPaymentRequest | null>(null);
+  const [why, setWhy] = useState<string | null>(null);
+  const [note, setNote] = useState('');
+  const reject = async () => {
+    if (!declining) return;
+    const text = declineText(why, note);
+    if (!text) return;
+    setBusy(true);
+    const res = await adminRejectPayment(declining.id, text);
+    setBusy(false);
+    if (!res.ok) { toast(res.error ?? 'Could not decline.', { tone: 'warn' }); return; }
+    toast(`Declined ${declining.ref}. ${declining.username ?? 'The buyer'} got the reason.`, { tone: 'ok' });
+    setDeclining(null); setWhy(null); setNote('');
     void load();
   };
   if (!rows) return <p className="text-base text-muted">Loading.</p>;
@@ -312,7 +324,7 @@ function Payments() {
               {r.receipt_path && <button className="mt-2 text-base font-bold underline" onClick={() => void openReceipt(r.receipt_path as string)}>View receipt</button>}
               <div className="mt-3 flex gap-2">
                 <Button className="flex-1" disabled={busy} onClick={() => setAsk(r)}>Done, add coins</Button>
-                <Button variant="secondary" onClick={() => void reject(r)}>No payment</Button>
+                <Button variant="secondary" onClick={() => { setDeclining(r); setWhy(null); setNote(''); }}>Decline</Button>
               </div>
             </li>
           ))}
@@ -322,7 +334,7 @@ function Payments() {
         <>
           <h3 className="mt-6 text-xl font-extrabold">Last 7 days</h3>
           <ul className="mt-2 divide-y divide-line/60">
-            {handled.map((r) => <li key={r.id} className="py-2 text-base"><b>{r.ref}</b> {r.status}, ₱{r.price_php}, {r.username ?? r.email}, {ago(r.created_at)}</li>)}
+            {handled.map((r) => <li key={r.id} className="py-2 text-base"><b>{r.ref}</b> {r.status === 'rejected' ? 'declined' : r.status}, ₱{r.price_php}, {r.username ?? r.email}, {ago(r.created_at)}{r.reject_reason && <span className="block text-sm text-muted">{r.reject_reason}</span>}</li>)}
           </ul>
         </>
       )}
@@ -332,7 +344,23 @@ function Payments() {
           <img src={shot} alt="Payment receipt" className="max-h-full max-w-full rounded-xl bg-white object-contain" />
         </button>
       )}
-      <ConfirmSheet open={!!ask} title={ask ? `Add ${ask.coins} coins?` : ''} body={ask ? `${ask.username ?? ask.email} paid P${ask.price_php} with code ${ask.ref}? Only tap this once the money is in your account.` : ''} confirmLabel="Add coins" onConfirm={() => { if (ask) void done(ask); }} onClose={() => setAsk(null)} />
+      <ConfirmSheet open={!!ask} title={ask ? `Add ${ask.coins} coins?` : ''} body={ask ? `${ask.username ?? ask.email} paid ₱${ask.price_php} with code ${ask.ref}? Only tap this once the money is in your account.` : ''} confirmLabel="Add coins" onConfirm={() => { if (ask) void done(ask); }} onClose={() => setAsk(null)} />
+      <Sheet open={!!declining} onClose={() => setDeclining(null)} title={declining ? `Decline ${declining.ref}?` : undefined}>
+        {declining && (
+          <>
+            <p className="-mt-2 text-base text-muted">₱{declining.price_php} for {declining.coins} coins, {declining.username ?? declining.email}. Pick why. They get it in their inbox and the Shop, with what to do next.</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {DECLINE_REASONS.map((d) => <Chip key={d.id} selected={why === d.id} onClick={() => setWhy(why === d.id ? null : d.id)}>{d.label}</Chip>)}
+            </div>
+            {why && <p className="mt-3 rounded-xl border-2 border-line p-3 text-base">{DECLINE_REASONS.find((d) => d.id === why)?.text}</p>}
+            <div className="mt-4"><TextField label={why ? 'Add a note (optional)' : 'Or write your own reason'} value={note} maxLength={160} counter onChange={(e) => setNote(e.target.value)} /></div>
+            <div className="mt-5 space-y-3 pb-2">
+              <Button size="lg" full variant="danger" disabled={busy || (!why && !note.trim())} onClick={() => void reject()}>{!why && !note.trim() ? 'Pick a reason first' : 'Decline and tell them'}</Button>
+              <Button full variant="secondary" onClick={() => setDeclining(null)}>Keep it waiting</Button>
+            </div>
+          </>
+        )}
+      </Sheet>
     </div>
   );
 }
