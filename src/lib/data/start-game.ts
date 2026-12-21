@@ -1,13 +1,13 @@
-import { rooms, potFunded, skipTopics, type Room } from '@/lib/data/rooms';
+import { rooms, skipTopics, type Room } from '@/lib/data/rooms';
 import { autoPool } from '@/lib/data/card-pool';
 import { sourceCards } from '@/lib/data/game-source';
 import { picksPool } from '@/lib/data/game-pool';
-import { DECK_BY_ID, SESSIONS } from '@/lib/game/decks';
+import { DECK_BY_ID } from '@/lib/game/decks';
 import { useShopStore } from '@/stores/shop-store';
 import { useGameStore } from '@/stores/game-store';
 import { useProfileStore } from '@/stores/profile-store';
 import { useWalletStore } from '@/stores/wallet-store';
-import { MIN_POT, isPotValid, gameBasket, basketCost, basketCards } from '@/lib/game/pot';
+import { isPotValid, gameBasket, basketCost, basketCards } from '@/lib/game/pot';
 import { basketNames, type Basket } from '@/lib/game/decks';
 import { buildBasketQueue, buildPoolQueue, modeForBasket } from '@/lib/game/card-queue-builder';
 
@@ -24,8 +24,9 @@ export function buildLibrary() {
   return autoPool(useShopStore.getState().owned, true);
 }
 
-export function allAgreed(room: Room): boolean {
-  return room.players.length >= 2 && room.players.every((p) => room.agreedPlayers.includes(p.userId));
+/** A game needs two players. Nobody taps to agree any more (D90): setting the seats is the agreement. */
+export function enoughPlayers(room: Room): boolean {
+  return room.players.length >= 2;
 }
 
 /** Players in the seat order the host arranged (turnOrder), numbered from 0. */
@@ -43,17 +44,17 @@ export function roomBasket(room: Room) {
 export function roomPlan(room: Room) {
   const picks = room.config.picks;
   if (picks) {
-    const pool = picksPool(picks, buildLibrary());
-    // The pot decides the length. When it pays for more cards than exist, the stack is shuffled again (buildStack).
-    const pot = room.online ? potFunded(room) : room.config.pot ?? MIN_POT;
-    const cards = pool.length === 0 ? 0 : Math.max(0, Math.min(pot, MAX_CARDS));
+    // Decks you own give every card, the rest their free starter cards (D95). The game plays the whole pool once,
+    // in random order, with no repeats and no coins per card (D94).
+    const pool = picksPool(picks, buildLibrary(), useShopStore.getState().owned);
+    const cards = Math.min(pool.length, MAX_CARDS);
     const label = [...picks.decks.map((id) => DECK_BY_ID[id]?.name ?? id), ...picks.sources.map((s) => s.name)].join(' + ');
-    return { picks, pool, source: undefined, basket: {} as Basket, cards, coins: cards, label };
+    return { picks, pool, source: undefined, basket: {} as Basket, cards, coins: 0, label };
   }
   const src = room.config.source;
   if (src) {
-    const cards = Math.min(SESSIONS[room.config.session ?? 'short'], sourceCards(src).length);
-    return { picks: undefined, pool: [] as ReturnType<typeof buildLibrary>, source: src, basket: {} as Basket, cards, coins: cards, label: src.name };
+    const cards = Math.min(sourceCards(src).length, MAX_CARDS);
+    return { picks: undefined, pool: [] as ReturnType<typeof buildLibrary>, source: src, basket: {} as Basket, cards, coins: 0, label: src.name };
   }
   const { basket, cards, coins } = roomBasket(room);
   return { picks: undefined, pool: [] as ReturnType<typeof buildLibrary>, source: undefined, basket, cards, coins, label: basketNames(basket) };
@@ -64,16 +65,16 @@ export function roomPlan(room: Room) {
  * to `active`. Gameplay is local-first (CLAUDE.md section 3), so nothing else needs the network.
  */
 export function startGame(room: Room, trashedCardIds: string[], opts2: { keepStatus?: boolean } = {}): boolean {
-  if (!allAgreed(room)) return false;
+  if (!enoughPlayers(room)) return false;
   const plan = roomPlan(room);
   const { basket, coins: total } = plan;
   const wallet = useProfileStore.getState().profile?.coins ?? 0;
-  // Online rooms are paid by everyone from their own phones before the host can start, so the host's wallet is not touched.
-  const funded = room.online ? potFunded(room) : 0;
-  if (!(plan.picks || plan.source ? plan.cards >= MIN_OWN_CARDS : isPotValid(total))) return false;
-  if (room.online ? funded < plan.cards : wallet + 1e-9 < total) return false;
+  // Picked decks and own cards cost nothing to play (D95). Only old per-card baskets still use a pot.
+  const free = !!(plan.picks || plan.source);
+  if (!(free ? plan.cards >= MIN_OWN_CARDS : isPotValid(total))) return false;
+  if (!free && wallet + 1e-9 < total) return false;
 
-  // The order players tapped to agree is the order they play.
+  // Seat order from the lobby is the order they play.
   const players = playOrder(room);
   const opts = { comfortFilters: skipTopics(room), trashedCardIds, playerCount: players.length, fitPlayers: true };
   const queue = plan.picks
@@ -82,11 +83,10 @@ export function startGame(room: Room, trashedCardIds: string[], opts2: { keepSta
     ? buildPoolQueue({ pool: sourceCards(plan.source), count: plan.cards, ...opts })
     : buildBasketQueue({ basket, ...opts }, buildLibrary());
   if (queue.cards.length === 0) return false;
-  // The pot is what the cards really cost, so a small stack never over-charges.
-  const paid = room.online ? funded : plan.source || plan.picks ? queue.cards.filter((c) => c.cardType !== 'wild').length : total;
+  const paid = free ? 0 : total;
 
   useGameStore.getState().initializeBasket(queue, plan.source || plan.picks ? 'barkada' : modeForBasket(basket));
-  if (!room.online) useWalletStore.getState().apply('pot', -paid, 'Pot for a TagAi game');
+  if (paid > 0) useWalletStore.getState().apply('pot', -paid, 'Pot for a TagAi game');
   useGameStore.getState().fundPot(paid);
   useGameStore.setState({
     turnRotation: {

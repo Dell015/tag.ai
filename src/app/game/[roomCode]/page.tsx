@@ -11,9 +11,12 @@ import { FriendInviteSheet } from '@/components/lobby/FriendInviteSheet';
 import { useRoom } from '@/hooks/use-room';
 import { useRequireProfile } from '@/lib/use-profile';
 import { rooms, withPlayer, withoutPlayer, MAX_PLAYERS } from '@/lib/data/rooms';
-import { goOnline, leaveOnline } from '@/lib/data/room-sync';
+import { goOnline, leaveOnline, setSkipsOnline } from '@/lib/data/room-sync';
+import { useSettingsStore } from '@/stores/settings-store';
+import { ADULT_TOPIC } from '@/lib/adult';
 import { useAccountStore } from '@/stores/account-store';
 import { toast } from '@/components/ui';
+import { forgetName, namesToOffer, recentNames, rememberName } from '@/lib/recent-names';
 
 export default function LobbyPage() {
   const params = useParams<{ roomCode: string }>();
@@ -27,6 +30,22 @@ export default function LobbyPage() {
   const account = useAccountStore((s) => s.status);
   const [publishing, setPublishing] = useState(false);
   const [origin, setOrigin] = useState('');
+  const [recent, setRecent] = useState<string[]>([]);
+  useEffect(() => { setRecent(recentNames()); }, []);
+  // Topics to skip come from each player's Settings (D96). Offline the host's list is the table's;
+  // online every player's own list is sent to the room, and the game skips all of them.
+  const mySkips = useSettingsStore((s) => s.skipTopics);
+  const skipKey = JSON.stringify(mySkips.filter((t) => t !== ADULT_TOPIC).sort());
+  useEffect(() => {
+    if (!room || !profile || room.status !== 'lobby') return;
+    const want = JSON.parse(skipKey) as string[];
+    if (room.online) {
+      const have = JSON.stringify([...(room.skips?.[profile.id] ?? [])].sort());
+      if (have !== skipKey && account === 'signedIn') void setSkipsOnline(code, want);
+    } else if (room.hostId === profile.id && JSON.stringify([...room.config.comfortFilters].sort()) !== skipKey) {
+      rooms.update(code, (r) => ({ ...r, config: { ...r.config, comfortFilters: want } }));
+    }
+  }, [room, profile, skipKey, code, account]);
   useEffect(() => { setOrigin(appOrigin()); }, []);
 
   if (!ready || !profile || status === 'loading') return <Splash />;
@@ -41,12 +60,14 @@ export default function LobbyPage() {
   }
 
   const isHost = room.hostId === profile.id;
-  const addGuest = () => {
-    const name = guest.trim();
+  const addGuest = (typed?: string) => {
+    const name = (typed ?? guest).trim();
     if (name.length < 1) return;
+    if (room.players.some((p) => p.displayName.toLocaleLowerCase() === name.toLocaleLowerCase())) { toast(`${name} is already playing.`); return; }
     const id = `guest-${Math.random().toString(36).slice(2, 10)}`;
     rooms.update(code, (r) => withPlayer(r, { id, userId: id, displayName: name, avatarUrl: `c${(r.players.length + 2) % 10}`, isGuest: true }));
-    setGuest('');
+    setRecent(rememberName(name));
+    if (typed === undefined) setGuest('');
   };
 
   if (room.status === 'active') {
@@ -72,6 +93,19 @@ export default function LobbyPage() {
   }
 
   const full = room.players.length >= MAX_PLAYERS;
+  /** Players in seat order: the order they were added, changed with the arrows (D96). The first seat plays first. */
+  const seated = [...room.players].sort((a, b) => a.turnOrder - b.turnOrder);
+  const renumber = (order: string[]) => rooms.update(code, (r) => ({ ...r, players: r.players.map((p) => ({ ...p, turnOrder: Math.max(0, order.indexOf(p.userId)) })) }));
+  const moveSeat = (i: number, dir: -1 | 1) => {
+    const order = seated.map((p) => p.userId);
+    [order[i], order[i + dir]] = [order[i + dir], order[i]];
+    renumber(order);
+  };
+  const mixSeats = () => {
+    const order = seated.map((p) => p.userId);
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    renumber(order);
+  };
   const link = `${origin}/join?code=${code}`;
   const invite = async () => {
     setPublishing(true);
@@ -94,7 +128,7 @@ export default function LobbyPage() {
         isHost ? (
           <>
             <Button size="lg" full disabled={room.players.length < 2} onClick={() => router.push(`/game/${code}/setup`)}>
-              {room.players.length < 2 ? 'Add at least 2 players' : 'Next: buy cards'}
+              {room.players.length < 2 ? 'Add at least 2 players' : 'Next: pick decks'}
             </Button>
           </>
         ) : (
@@ -103,17 +137,26 @@ export default function LobbyPage() {
       }
     >
       <h2 className="mb-1 mt-2 flex items-baseline justify-between text-4xl">
-        Players <span className="text-lg font-bold text-muted">{room.players.length}/{MAX_PLAYERS}</span>
+        Who sits where <span className="text-lg font-bold text-muted">{room.players.length}/{MAX_PLAYERS}</span>
       </h2>
+      {isHost && (
+        <div className="mb-1 flex items-start justify-between gap-3">
+          <p className="text-base text-muted">Add people in the order they sit, going clockwise. Seat 1 plays first. Use the arrows to move someone.</p>
+          {room.players.length > 2 && <button onClick={mixSeats} className="min-h-tap shrink-0 rounded-xl border-2 border-line px-3 text-base font-bold active:bg-raised">Mix up</button>}
+        </div>
+      )}
       <ul>
-        {[...room.players].sort((a, b) => a.turnOrder - b.turnOrder).map((p) => (
+        {seated.map((p, i) => (
           <PlayerRow
             key={p.userId}
+            seat={i + 1}
             name={p.displayName}
             avatar={p.avatarUrl}
             isHost={p.userId === room.hostId}
             isGuest={p.isGuest}
             isYou={p.userId === profile.id}
+            onUp={isHost && i > 0 ? () => moveSeat(i, -1) : undefined}
+            onDown={isHost && i < seated.length - 1 ? () => moveSeat(i, 1) : undefined}
             onRemove={isHost && p.userId !== room.hostId ? () => rooms.update(code, (r) => withoutPlayer(r, p.userId)) : undefined}
           />
         ))}
@@ -133,6 +176,27 @@ export default function LobbyPage() {
           <Button type="submit" variant="secondary" disabled={full || !guest.trim()}><Icon name="plus" size={20} />Add</Button>
         </form>
       )}
+      {isHost && !full && (() => {
+        const offer = namesToOffer(recent, room.players.map((p) => p.displayName));
+        if (offer.length === 0) return null;
+        return (
+          <section className="mt-3" aria-label="Played before">
+            <p className="mb-2 text-sm font-bold text-muted">Played before, tap to add</p>
+            <ul className="flex flex-wrap gap-2">
+              {offer.map((n) => (
+                <li key={n} className="flex items-center overflow-hidden rounded-full border-2 border-line">
+                  <button onClick={() => addGuest(n)} className="flex min-h-tap items-center gap-1 pl-3 pr-2 text-base font-bold active:bg-raised">
+                    <Icon name="plus" size={16} />{n}
+                  </button>
+                  <button onClick={() => setRecent(forgetName(n))} aria-label={`Forget ${n}`} className="flex min-h-tap w-9 items-center justify-center border-l-2 border-line text-muted active:bg-raised">
+                    <Icon name="close" size={14} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })()}
       {isHost && <p className="mt-2 text-sm text-muted">Friends without the app can be added by name. They play from this phone.</p>}
 
       {isHost && (

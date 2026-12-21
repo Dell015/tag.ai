@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { allAgreed, playOrder } from '../start-game';
+import { enoughPlayers, playOrder } from '../start-game';
 import { DEFAULT_CONFIG, type Room } from '../rooms';
 
 const p = (id: string, order: number) => ({ id, userId: id, displayName: id, avatarUrl: 'c0', turnOrder: order, agreedToRules: false });
@@ -7,10 +7,9 @@ const room = (ids: string[], agreed: string[]): Room => ({
   code: 'ABC123', hostId: 'a', status: 'lobby', players: ids.map(p), agreedPlayers: agreed, config: DEFAULT_CONFIG, createdAt: 0,
 });
 
-describe('allAgreed', () => {
-  it('needs at least two players', () => expect(allAgreed(room(['a'], ['a']))).toBe(false));
-  it('needs everyone to agree', () => expect(allAgreed(room(['a', 'b'], ['a']))).toBe(false));
-  it('is true when all agreed', () => expect(allAgreed(room(['a', 'b'], ['a', 'b']))).toBe(true));
+describe('enoughPlayers', () => {
+  it('needs at least two players', () => expect(enoughPlayers(room(['a'], ['a']))).toBe(false));
+  it('no longer waits for anyone to tap agree', () => expect(enoughPlayers(room(['a', 'b'], []))).toBe(true));
 });
 
 describe('playOrder', () => {
