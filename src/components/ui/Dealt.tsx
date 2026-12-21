@@ -4,8 +4,8 @@ import { DeckArt } from './DeckArt';
 
 const INK = '#181310';
 const CARDS = [
-  { deck: 'icebreaker', fill: '#4274FF', rgb: '66 116 255', ink: '#fff', rot: -24, x: -104, y: 22 },
-  { deck: 'family', fill: '#30BE70', rgb: '48 190 112', ink: INK, rot: -12, x: -52, y: 6 },
+  { deck: 'life', fill: '#24BECD', rgb: '36 190 205', ink: INK, rot: -24, x: -104, y: 22 },
+  { deck: 'deep', fill: '#8C68EB', rgb: '140 104 235', ink: '#fff', rot: -12, x: -52, y: 6 },
   { deck: 'barkada', fill: '#FFC72C', rgb: '255 199 44', ink: INK, rot: 0, x: 0, y: -4 },
   { deck: 'lovers', fill: '#FF82B2', rgb: '255 130 178', ink: INK, rot: 12, x: 52, y: 6 },
   { deck: 'spicy', fill: '#E83C2E', rgb: '232 60 46', ink: '#fff', rot: 24, x: 104, y: 22 },

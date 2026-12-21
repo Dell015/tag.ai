@@ -15,7 +15,8 @@ const PAGE = 30;
 
 export default function InGameStackPage() {
   const { deckId } = useParams<{ deckId: string }>();
-  const deck = DECK_BY_ID[deckId as keyof typeof DECK_BY_ID];
+  const found = DECK_BY_ID[deckId as keyof typeof DECK_BY_ID];
+  const deck = found && !found.retired ? found : undefined;
   const adultOn = useAdultOn();
   const saved = useProfileStore((s) => s.savedCardIds);
   const save = useProfileStore((s) => s.saveCard);

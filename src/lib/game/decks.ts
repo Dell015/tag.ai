@@ -24,6 +24,9 @@ export interface DeckDef {
   adult?: boolean;
   /** Can draw adult cards, so it needs the same confirmation. */
   includesAdult?: boolean;
+  /** No longer offered (D88: Icebreaker and Family made the start too slow). Kept so old posts, suggestions and
+   *  saved rooms still show the deck's name; it is hidden from setup, the Decks tab and the suggest form. */
+  retired?: boolean;
 }
 
 const real = (c: QueuedCard) => c.cardType !== 'wild' && !c.adult;
@@ -31,9 +34,9 @@ const inCats = (c: QueuedCard, cats: string[]) => cats.includes(c.category);
 const RISKY = ['sexual_content', 'past_relationships', 'death', 'trauma', 'mental_health', 'politics', 'religion'];
 
 export const DECKS: DeckDef[] = [
-  { id: 'icebreaker', name: 'Icebreaker', blurb: 'Light questions for people who just met', price: 1, mode: 'icebreaker', ready: true,
+  { id: 'icebreaker', name: 'Icebreaker', blurb: 'Light questions for people who just met', price: 1, mode: 'icebreaker', ready: true, retired: true,
     has: (c) => real(c) && ((c.intensity <= 3 && inCats(c, ['hot_takes', 'hypotheticals', 'memories', 'dares'])) || c.intensity === 1) },
-  { id: 'family', name: 'Family', blurb: 'Clean and safe for all ages', price: 1, mode: 'family', ready: true,
+  { id: 'family', name: 'Family', blurb: 'Clean and safe for all ages', price: 1, mode: 'family', ready: true, retired: true,
     has: (c) => real(c) && c.intensity <= 2 && !c.topics.some((t) => RISKY.includes(t)) && !inCats(c, ['roasts', 'confessions', 'relationships']) },
   { id: 'life', name: 'Life', blurb: 'Work, money, dreams and growing up', price: 1, mode: 'icebreaker', ready: true,
     has: (c) => real(c) && c.intensity <= 4 && inCats(c, ['memories', 'hypotheticals', 'deep_philosophical']) },
@@ -48,11 +51,15 @@ export const DECKS: DeckDef[] = [
   { id: 'adult', name: 'Adult', blurb: 'Flirty to frank, for adults only', price: 1, mode: 'spicy', ready: true, adult: true,
     has: (c) => c.cardType !== 'wild' && !!c.adult },
   { id: 'chaos', name: 'Shuffle everything', blurb: 'Every card from every deck in one pile, 18+ cards included', price: 1, mode: 'chaos', ready: true, includesAdult: true,
-    has: (c) => c.cardType !== 'wild' },
+    // Every card some offered deck holds. Cards only the retired decks held (the mildest ones) stay out.
+    has: (c) => c.cardType !== 'wild' && DECKS.some((d) => !d.retired && d.id !== 'chaos' && d.has(c)) },
 ];
 
+/** Decks players can pick: ready and not retired. */
+export const PLAYABLE_DECKS: DeckDef[] = DECKS.filter((d) => d.ready && !d.retired);
+export const isPlayable = (id: string): boolean => PLAYABLE_DECKS.some((d) => d.id === id);
+
 export const DECK_GROUPS: { label: string; hint: string; ids: DeckId[] }[] = [
-  { label: 'Easy start', hint: 'A first round or a mixed crowd', ids: ['icebreaker', 'family'] },
   { label: 'Real life', hint: 'Things people actually go through', ids: ['life', 'deep'] },
   { label: 'Your crowd', hint: 'Made for who is at the table', ids: ['barkada', 'lovers'] },
   { label: 'Turn it up', hint: 'More heat, more stories', ids: ['spicy', 'adult'] },
@@ -73,6 +80,35 @@ export type Basket = Partial<Record<DeckId, number>>;
 /** Cards available to a deck from a library. */
 export function deckPool(deck: DeckDef, library: QueuedCard[]): QueuedCard[] {
   return library.filter(deck.has);
+}
+
+// ─── Owning decks (D95) ─────────────────────────────────────────────────────
+/** Cards anyone can play from a deck they have not unlocked. The same cards for everyone. */
+export const FREE_CARDS = 30;
+/** Coins to unlock a deck for good. The database holds the same prices (shop_items, migration 042). */
+export const DECK_PRICE = 50;
+export const ADULT_DECK_PRICE = 80;
+/** The shop item that unlocks a deck. */
+export const deckItemId = (id: DeckId): string => `deck-${id}`;
+export const deckPrice = (id: DeckId): number => (DECK_BY_ID[id]?.adult ? ADULT_DECK_PRICE : DECK_PRICE);
+/** Shuffle everything is never bought: it mixes what you own. */
+export const ownsDeck = (owned: readonly string[], id: DeckId): boolean => id === 'chaos' || owned.includes(deckItemId(id));
+
+const rank = (s: string): number => {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+};
+
+/** The free starter cards of a deck: picked by card id, so every phone and every game gets the same ones. */
+export function freeCards(cards: QueuedCard[]): QueuedCard[] {
+  return [...cards].sort((a, b) => rank(a.id) - rank(b.id)).slice(0, FREE_CARDS);
+}
+
+/** What a player can draw from one deck: all of it once unlocked, otherwise its free starter cards. */
+export function playPool(deck: DeckDef, library: QueuedCard[], owned: readonly string[]): QueuedCard[] {
+  const all = deckPool(deck, library);
+  return ownsDeck(owned, deck.id) ? all : freeCards(all);
 }
 
 /** Adds baskets together (the shared basket plus each player's own). */

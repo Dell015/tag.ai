@@ -7,7 +7,7 @@
 export const SUGGEST_KINDS = ['truth', 'dare', 'dice', 'coin', 'bottle', 'wheel', 'rule'] as const;
 export type SuggestKind = (typeof SUGGEST_KINDS)[number];
 /** Decks a suggestion can go to. Chaos is a mix of the others. */
-export const SUGGEST_DECKS = ['icebreaker', 'family', 'life', 'deep', 'barkada', 'lovers', 'spicy', 'adult'] as const;
+export const SUGGEST_DECKS = ['life', 'deep', 'barkada', 'lovers', 'spicy', 'adult'] as const;
 export type SuggestDeck = (typeof SUGGEST_DECKS)[number];
 
 export const MIN_LEN = 15;
@@ -94,6 +94,6 @@ export function sampleSuggestions(now: number): Suggestion[] {
     mk(5, 'lovebirds_ph', 'What small thing did someone do for you that you still think about?', 'truth', 'deep', thisWeek + 18_000_000, 2),
     mk(6, 'titacora', 'Everyone speaks only in questions until the next wild card. Whoever slips takes a shot.', 'rule', 'barkada', lastWeek + 3_600_000, 12),
     mk(7, 'kuyamigs', 'Spin the bottle. The player it lands on shares the last photo in their gallery.', 'bottle', 'barkada', lastWeek + 7_200_000, 8),
-    mk(8, 'byahero', 'What is a place you want to go back to and why?', 'truth', 'icebreaker', lastWeek + 10_800_000, 3),
+    mk(8, 'byahero', 'What is a place you want to go back to and why?', 'truth', 'life', lastWeek + 10_800_000, 3),
   ];
 }

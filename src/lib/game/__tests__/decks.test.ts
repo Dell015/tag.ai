@@ -99,4 +99,13 @@ describe('buildBasketQueue', () => {
     expect(modeForBasket({ family: 10 })).toBe('family');
     expect(modeForBasket({ family: 10, spicy: 10 })).toBe('spicy');
   });
+
+  it('Icebreaker and Family are retired: not offered, but their names still resolve for old data', async () => {
+    const { PLAYABLE_DECKS, DECK_GROUPS, DECK_BY_ID } = await import('@/lib/game/decks');
+    const ids = PLAYABLE_DECKS.map((d) => d.id);
+    expect(ids).not.toContain('icebreaker');
+    expect(ids).not.toContain('family');
+    expect(DECK_GROUPS.flatMap((g) => g.ids)).not.toContain('icebreaker');
+    expect(DECK_BY_ID.icebreaker.name).toBe('Icebreaker');
+  });
 });

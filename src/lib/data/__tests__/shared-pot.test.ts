@@ -5,14 +5,17 @@ import { roomPlan } from '@/lib/data/start-game';
 
 const room = (over: Partial<Room> = {}): Room => ({
   code: 'ABC123', hostId: 'h', status: 'lobby', players: [], agreedPlayers: [], createdAt: 0, online: true,
-  config: { ...DEFAULT_CONFIG, picks: { decks: ['icebreaker'], sources: [] }, pot: 10 }, ...over,
+  config: { ...DEFAULT_CONFIG, picks: { decks: ['barkada'], sources: [] }, pot: 10 }, ...over,
 });
 
 describe('shared pot', () => {
-  it('online cards are whatever everyone put in', () => {
+  it('a game no longer depends on a pot: it plays the picked cards once, for free (D95)', () => {
     const r = room({ paid: { a: 12, b: 8 } });
     expect(potFunded(r)).toBe(20);
-    expect(roomPlan(r).cards).toBe(20);
+    const plan = roomPlan(r);
+    expect(plan.coins).toBe(0);
+    expect(plan.cards).toBe(plan.pool.length);
+    expect(plan.cards).toBeGreaterThan(20);
   });
   it('skip topics are everyone\'s picks together', () => {
     const r = room({ skips: { a: ['ex', 'money'], b: ['ex', 'work'] } });

@@ -8,7 +8,8 @@ import { Button, Icon, Screen, Section, Sheet, TextField } from '@/components/ui
 import { useProfileStore } from '@/stores/profile-store';
 import { useStackStore } from '@/stores/stack-store';
 import { libraryCards } from '@/lib/data/card-pool';
-import { DECKS, deckPool } from '@/lib/game/decks';
+import { FREE_CARDS, PLAYABLE_DECKS, deckPool, ownsDeck } from '@/lib/game/decks';
+import { useShopStore } from '@/stores/shop-store';
 import { useAdultOn } from '@/lib/adult';
 import { cn } from '@/lib/cn';
 
@@ -20,6 +21,7 @@ export default function StacksPage() {
   const adultOn = useAdultOn();
   const liked = useProfileStore((s) => s.savedCardIds.length);
   const stacks = useStackStore((s) => s.stacks);
+  const owned = useShopStore((s) => s.owned);
   const create = useStackStore((s) => s.create);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
@@ -27,7 +29,7 @@ export default function StacksPage() {
 
   const counts = useMemo(() => {
     const lib = libraryCards(adultOn);
-    return Object.fromEntries(DECKS.filter((d) => d.ready).map((d) => [d.id, deckPool(d, lib).length]));
+    return Object.fromEntries(PLAYABLE_DECKS.map((d) => [d.id, deckPool(d, lib).length]));
   }, [adultOn]);
 
   const make = async () => {
@@ -39,7 +41,7 @@ export default function StacksPage() {
     router.push(`/stacks/${s.id}`);
   };
 
-  const decks = DECKS.filter((d) => d.ready);
+  const decks = PLAYABLE_DECKS;
 
   return (
     <Screen title="Decks" wide>
@@ -64,14 +66,14 @@ export default function StacksPage() {
         </div>
       </Section>
 
-      <Section title="TagAi decks" hint="The decks that come with the game. Tap one to see its cards.">
+      <Section title="TagAi decks" hint={`Every deck gives ${FREE_CARDS} free cards. Unlock one in the Shop to play all of it.`}>
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6 lg:gap-4">
           {decks.map((d, i) => (
             <motion.div key={d.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 28, delay: Math.min(i, 9) * 0.035 }}>
               <Link href={`/stacks/in-game/${d.id}`} data-deck={d.id} aria-label={`${d.name}, ${counts[d.id]} cards`} className={cn(card, 'bg-accent text-onaccent')}>
                 <span aria-hidden />
                 <DeckArt id={d.id} size={52} className="pointer-events-none absolute right-1 top-1 opacity-95" />
-                <span><span className="sign block break-words text-[0.74rem] leading-tight">{d.name}</span><span className="mt-1 block text-xs font-extrabold opacity-80">{counts[d.id]} cards</span></span>
+                <span><span className="sign block break-words text-[0.74rem] leading-tight">{d.name}</span><span className="mt-1 block text-xs font-extrabold opacity-80">{d.id === 'chaos' ? 'Mixes your decks' : ownsDeck(owned, d.id) ? `${counts[d.id]} cards` : `${FREE_CARDS} of ${counts[d.id]} free`}</span></span>
               </Link>
             </motion.div>
           ))}

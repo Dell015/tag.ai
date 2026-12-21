@@ -6,7 +6,7 @@
 import type { QueuedCard } from '@/lib/game/escalation-engine';
 import type { CardCategory } from '@/types/game';
 
-export type ShopKind = 'coins' | 'tool' | 'pack' | 'frame' | 'back' | 'theme';
+export type ShopKind = 'coins' | 'deck' | 'tool' | 'pack' | 'frame' | 'back' | 'theme';
 
 export interface CoinPackage { id: string; name: string; price: number; coins: number; bonus?: number; badge?: string }
 export interface ShopItem { id: string; kind: Exclude<ShopKind, 'coins'>; name: string; price: number; description: string; value?: string; /** Hidden in the Shop unless 18+ cards are on. */ adult?: boolean }
@@ -20,6 +20,14 @@ export const COIN_PACKAGES: CoinPackage[] = [
 ];
 
 export const SHOP_ITEMS: ShopItem[] = [
+  // Decks (D95): unlock once, play every card for good. Before that, 30 free cards from each deck.
+  // Prices match DECK_PRICE / ADULT_DECK_PRICE in decks.ts and the database (migration 042).
+  { id: 'deck-life', kind: 'deck', name: 'Life', price: 50, description: 'Work, money, dreams and growing up.', value: 'life' },
+  { id: 'deck-deep', kind: 'deck', name: 'Deep', price: 50, description: 'Honest, slow questions about what matters.', value: 'deep' },
+  { id: 'deck-barkada', kind: 'deck', name: 'Barkada', price: 50, description: 'Banter, roasts and dares for the squad.', value: 'barkada' },
+  { id: 'deck-lovers', kind: 'deck', name: 'Lovers', price: 50, description: 'Love, trust and what you never said.', value: 'lovers' },
+  { id: 'deck-spicy', kind: 'deck', name: 'Spicy', price: 50, description: 'High heat from the first card.', value: 'spicy' },
+  { id: 'deck-adult', kind: 'deck', name: 'Adult', price: 80, description: 'Flirty to frank, for adults only.', value: 'adult', adult: true },
 
   { id: 'pack-videoke', kind: 'pack', name: 'Videoke night', price: 25, description: 'Sing-or-drink dares and music confessions.' },
   { id: 'pack-outing', kind: 'pack', name: 'Outing edition', price: 25, description: 'Beach, road trip and overnight cards.' },
