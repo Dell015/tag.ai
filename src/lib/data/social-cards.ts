@@ -123,12 +123,11 @@ interface Tool {
 
 /** Cards that bring their own tool, and rules. */
 const TOOLS: Tool[] = [
-  { kind: 'dice', intensity: 3, text: 'Roll the die. Sagutin ang tanong na lalabas.', tool: { dice: 1 },
-    outcomes: ['Anong "never again" purchase mo?', 'Ano ang pinakamasamang date mo?', 'Ano ang hard pill to swallow sa buhay?', 'Ano ang pangit sa ugali mo na aware ka?', 'Anong tsismis tungkol sa iyo ang gusto mong itama?', 'Free pass. Pumili ng player na sasagot.'] },
+  { kind: 'dice', intensity: 3, text: 'Roll the die. Ganoon karaming tanong mula sa grupo ang sasagutin mo.', tool: { dice: 1 } },
   { kind: 'dice', intensity: 5, text: 'Roll the die. Ganoong karaming player ang magsasabi ng isang bagay na tinatago nila.', tool: { dice: 1 }, people: { min: 3, max: null } },
-  { kind: 'coin', intensity: 4, text: 'Flip the coin. Confess o pay.', outcomes: ['Heads: sabihin ang isang kasalanan na hindi mo pa nasasabi.', 'Tails: {drink} twice.'] },
-  { kind: 'coin', intensity: 3, text: 'Flip the coin. Hard truth o sweet truth.', outcomes: ['Heads: sabihin ang hard truth sa player na gusto mo.', 'Tails: sabihin ang pinakamagandang bagay sa player na gusto mo.'] },
-  { kind: 'coin', intensity: 3, text: 'Flip the coin. Ex o bukas.', outcomes: ['Heads: ikuwento ang pinakamasamang ginawa sa iyo ng ex mo.', 'Tails: ikuwento ang gusto mong mangyari sa susunod na taon.'], topics: ['past_relationships'] },
+  { kind: 'coin', intensity: 4, text: 'I-flip ang coin para sa sarili mo.', outcomes: ['Heads: truth. Ang grupo ang magtatanong.', 'Tails: dare. Ang grupo ang pipili.'] },
+  { kind: 'coin', intensity: 3, text: 'I-flip ang coin para sa player na nasa kaliwa mo.', outcomes: ['Heads: truth. Ang grupo ang magtatanong.', 'Tails: dare. Ang grupo ang pipili.'] },
+  { kind: 'coin', intensity: 3, text: 'Pumili ng player at i-flip ang coin para sa kanya.', outcomes: ['Heads: truth. Ang grupo ang magtatanong.', 'Tails: dare. Ang grupo ang pipili.'] },
   { kind: 'wheel', intensity: 3, text: 'Spin the wheel. Aling tanong ang sasagutin mo?', tool: { labels: ['Never again purchase', 'Pinakamasamang date', 'Ugaling pangit mo', 'Hard pill sa buhay', 'Tsismis na itatama', 'Free pass'] } },
   { kind: 'wheel', intensity: 4, text: 'Spin the wheel. Time to confess.', tool: { labels: ['Pinagsisisihan mo', 'Sikretong tinatago', 'Huling iyak mo', 'Red flag mo', '{drink} twice', 'Free pass'] } },
   { kind: 'timer', intensity: 3, text: 'You have 30 seconds. Ikuwento ang pinakamasamang date mo nang hindi humihinto. Huminto at {drink}.', tool: { seconds: 30 }, topics: ['past_relationships'] },
