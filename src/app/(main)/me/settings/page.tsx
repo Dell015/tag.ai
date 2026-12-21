@@ -51,9 +51,9 @@ export default function SettingsPage() {
   return (
     <Screen title="Settings" back="/me">
       <Group title="Game defaults" hint="Used every time you start a game.">
-        <ListRow label="Topics to skip" hint="Cards about these are left out of your games." value={s.skipTopics.length ? `${s.skipTopics.length} skipped` : 'None'} onClick={() => setSheet('topics')} />
-        <ToggleRow k="nonDrinkingDefault" label="Non-drinking by default" hint="Cards ask for forfeits instead of drinks. You can also switch it on when you set up a game." />
-        <ListRow label="My custom rules" hint={`Your own table rules, up to ${MAX_CUSTOM_RULES}. Shown to everyone before each game you host.`} value={s.customRules.length} onClick={() => setSheet('rules')} />
+        <ListRow label="Topics to skip" hint="Things you do not want to talk about. Cards about them are left out of every game you are in, online too." value={s.skipTopics.length ? `${s.skipTopics.length} skipped` : 'None'} onClick={() => setSheet('topics')} />
+        <ToggleRow k="nonDrinkingDefault" label="Non-drinking by default" hint="Every drink on a card becomes a dare the group picks. You can also switch it on when you pick decks." />
+        <ListRow label="My custom rules" hint={`Your own table rules, up to ${MAX_CUSTOM_RULES}. Shown in the pause menu of games you host.`} value={s.customRules.length} onClick={() => setSheet('rules')} />
       </Group>
 
       <Group title="Playing">
