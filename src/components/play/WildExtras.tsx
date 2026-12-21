@@ -32,8 +32,8 @@ export function DrinkBanner({ nonDrinking, who = 'Everyone' }: { nonDrinking: bo
     <div className="mt-4 flex items-center gap-3 rounded-xl border-[3px] border-current px-4 py-3" role="alert">
       <Icon name="shot" size={44} className="shrink-0" />
       <div>
-        <p className="display text-4xl leading-none">{nonDrinking ? 'Do a forfeit' : 'Take a drink'}</p>
-        <p className="mt-1 text-lg font-bold">{who}{nonDrinking ? ' does the forfeit.' : ' drinks now.'}</p>
+        <p className="display text-4xl leading-none">{nonDrinking ? 'Do a dare' : 'Take a drink'}</p>
+        <p className="mt-1 text-lg font-bold">{who}{nonDrinking ? ' does a dare the group picks.' : ' drinks now.'}</p>
       </div>
     </div>
   );

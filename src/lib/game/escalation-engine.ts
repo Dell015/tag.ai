@@ -49,6 +49,9 @@ export interface QueuedCard {
   penalty?: number;
   /** Rule cards: the short line shown while the rule is on, until the next wild card. */
   rule?: string;
+  /** The whole table answers (cards made from the old Topic deck, D91). Anyone who refuses drinks,
+   *  or answers a truth or does a dare, their choice. */
+  everyone?: boolean;
 }
 
 // ─── Heat Adjustment Constants ───────────────────────────────────────────────

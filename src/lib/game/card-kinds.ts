@@ -35,10 +35,11 @@ export function kindOf(card: { cardType: string; kind?: CardKind }): CardKind {
 
 /**
  * Text with drink words swapped for the table's wording:
- * {drink} = drink / do a forfeit, {shot} = a shot / a forfeit, {shots} = shots / forfeits.
+ * {drink} = drink / do a dare, {shot} = a shot / a dare, {shots} = shots / dares.
+ * Non-drinking mode turns every drink into a dare the group picks (D92), so nothing is left vague.
  */
 export const fillDrink = (text: string, nonDrinking: boolean): string =>
-  text.replace(/\{drink\}/g, nonDrinking ? 'do a forfeit' : 'drink').replace(/\{shots\}/g, nonDrinking ? 'forfeits' : 'shots').replace(/\{shot\}/g, nonDrinking ? 'a forfeit' : 'a shot');
+  text.replace(/\{drink\}/g, nonDrinking ? 'do a dare' : 'drink').replace(/\{shots\}/g, nonDrinking ? 'dares' : 'shots').replace(/\{shot\}/g, nonDrinking ? 'a dare' : 'a shot');
 
 /**
  * Shots for failing or refusing a card. A card can set its own; otherwise a truth costs 1,
@@ -50,6 +51,17 @@ export function penaltyFor(card: { cardType: string; kind?: CardKind; intensity:
   return 1;
 }
 
-/** The consequence line at the bottom of a card. */
-export const penaltyText = (shots: number, nonDrinking: boolean): string =>
-  nonDrinking ? `do ${shots === 1 ? 'a forfeit' : `${shots} forfeits`}` : `take ${shots === 1 ? 'a shot' : `${shots} shots`}`;
+/**
+ * The consequence line at the bottom of a card, after "Fail or refuse:".
+ * Non-drinking: refusing a truth costs a dare, refusing a dare costs a truth, anything else costs either,
+ * and the group picks it. Whole-table cards (everyone) let the person choose: drink, truth or dare.
+ */
+export function penaltyText(shots: number, nonDrinking: boolean, card?: { kind?: CardKind; cardType?: string; everyone?: boolean }): string {
+  const k = card?.cardType ? kindOf({ cardType: card.cardType, kind: card.kind }) : undefined;
+  const n = (one: string, many: string) => (shots === 1 ? one : `${shots} ${many}`);
+  if (card?.everyone) return nonDrinking ? 'answer a truth or do a dare, your pick' : `take ${n('a shot', 'shots')}, or answer a truth or do a dare, your pick`;
+  if (!nonDrinking) return `take ${n('a shot', 'shots')}`;
+  if (k === 'truth') return `do ${n('a dare', 'dares')} the group picks`;
+  if (k === 'dare') return `answer ${n('a truth', 'truths')} the group picks`;
+  return `answer a truth or do a dare the group picks${shots > 1 ? `, ${shots} times` : ''}`;
+}

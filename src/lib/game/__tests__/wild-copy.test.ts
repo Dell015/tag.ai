@@ -4,11 +4,15 @@ import { ruleLine } from '../setup-options';
 import { fillDrink, penaltyText } from '../card-kinds';
 
 describe('wild card copy', () => {
-  it('swaps drinks for forfeits in non-drinking mode', () => {
+  it('swaps drinks for dares in non-drinking mode', () => {
     expect(fillDrink('Take {shot}. All {shots} double.', false)).toBe('Take a shot. All shots double.');
-    expect(fillDrink('Take {shot}. All {shots} double.', true)).toBe('Take a forfeit. All forfeits double.');
+    expect(fillDrink('Take {shot}. All {shots} double.', true)).toBe('Take a dare. All dares double.');
     expect(penaltyText(3, false)).toBe('take 3 shots');
-    expect(penaltyText(1, true)).toBe('do a forfeit');
+    expect(penaltyText(1, true)).toBe('answer a truth or do a dare the group picks');
+    expect(penaltyText(1, true, { cardType: 'question', kind: 'truth' })).toBe('do a dare the group picks');
+    expect(penaltyText(2, true, { cardType: 'action', kind: 'dare' })).toBe('answer 2 truths the group picks');
+    expect(penaltyText(1, false, { cardType: 'question', kind: 'vote', everyone: true })).toBe('take a shot, or answer a truth or do a dare, your pick');
+    expect(penaltyText(1, true, { cardType: 'question', kind: 'vote', everyone: true })).toBe('answer a truth or do a dare, your pick');
   });
   it('every wild card is a one-off challenge with a penalty of 2 or 3 shots', () => {
     const defs = Object.values(WILD_CARD_DEFINITIONS);
@@ -25,7 +29,7 @@ describe('wild card copy', () => {
 describe('ruleLine', () => {
   it('names the template', () => expect(ruleLine('Chaos', false)).toBe('Chaos rules'));
   it('falls back to classic', () => expect(ruleLine(null, false)).toBe('Classic rules'));
-  it('says forfeits when not drinking', () => expect(ruleLine('Chaos', true)).toBe('Forfeits instead of drinks'));
+  it('says dares when not drinking', () => expect(ruleLine('Chaos', true)).toBe('Dares instead of drinks'));
 });
 
 describe('banned card ideas', () => {

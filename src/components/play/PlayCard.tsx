@@ -100,7 +100,7 @@ export function PlayCard({ card, revealed, onReveal, onDone, onRule, nonDrinking
 
       <div className="flex flex-1 flex-col p-6">
         <div className="flex items-center justify-between text-base font-bold">
-          {wild ? <span className="sign text-xl">Wild card</span> : <span className="flex min-w-0 flex-col"><span className="sign text-xl">{meta.label}</span><span className="mt-1 text-sm font-bold opacity-75">{deckName ?? card.category.replace(/_/g, ' ')}{card.adult ? ', 18+' : ''}</span></span>}
+          {wild ? <span className="sign text-xl">Wild card</span> : <span className="flex min-w-0 flex-col"><span className="sign text-xl">{card.everyone ? 'Everyone answers' : meta.label}</span><span className="mt-1 text-sm font-bold opacity-75">{deckName ?? card.category.replace(/_/g, ' ')}{card.adult ? ', 18+' : ''}</span></span>}
           {!wild && showPips && (
             <span className="flex gap-1" role="img" aria-label={`Intensity ${card.intensity} of 5`}>
               {[1, 2, 3, 4, 5].map((i) => <span key={i} className={cn('h-3 w-3 rounded-sm border-2 border-current', i <= card.intensity ? 'bg-current' : 'opacity-40')} />)}
@@ -123,7 +123,7 @@ export function PlayCard({ card, revealed, onReveal, onDone, onRule, nonDrinking
         )}
         <p className={cn('mt-3 flex items-center gap-2 rounded-lg px-3 py-2 text-base font-extrabold', wild ? 'bg-bg text-text' : 'bg-onaccent text-accent')}>
           <Icon name="shot" size={22} className="shrink-0" />
-          <span>Fail or refuse: {penaltyText(wild ? WILD_CARD_DEFINITIONS[card.wildCardType!].penalty ?? 2 : penaltyFor(card), nonDrinking)}</span>
+          <span>Fail or refuse: {penaltyText(wild ? WILD_CARD_DEFINITIONS[card.wildCardType!].penalty ?? 2 : penaltyFor(card), nonDrinking, wild ? undefined : card)}</span>
         </p>
       </div>
     </motion.div>

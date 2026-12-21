@@ -50,7 +50,7 @@ describe('card kinds', () => {
 
   it('{drink} follows the table', () => {
     expect(fillDrink('You {drink}.', false)).toBe('You drink.');
-    expect(fillDrink('You {drink}.', true)).toBe('You do a forfeit.');
+    expect(fillDrink('You {drink}.', true)).toBe('You do a dare.');
   });
 });
 
