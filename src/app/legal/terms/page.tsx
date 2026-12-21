@@ -8,9 +8,9 @@ export default function Page() {
       ['Who can play', <p key="a">TagAi is for people 18 and over. You are responsible for how much you drink and for getting home safely. Any card can be skipped, and nobody has to drink.</p>],
       ['Your account', <p key="b">Keep your password to yourself. One account per person. We may suspend accounts that cheat, farm coins or harass other players.</p>],
       ['Coins', <ul key="c" className="list-disc space-y-1 pl-5">
-        <li>1 coin plays 1 card. Wild cards are free.</li>
+        <li>Coins unlock decks and packs for good. Playing a game costs no coins.</li>
         <li>Coins have no cash value and cannot be exchanged for money or moved to another account.</li>
-        <li>Coins put into a game&apos;s pot come back if you leave before the game starts. Once a game starts, coins in the pot are used and not refunded.</li>
+        <li>A deck or pack you unlock stays yours. Unlocks are not refunded.</li>
       </ul>],
       ['Buying coins', <p key="d">For now you pay by GCash or bank transfer QR and we add the coins by hand, usually within 15 minutes. If they have not arrived after a day, email {CONTACT_EMAIL} with your code (it starts with TG-) and we will fix it or return your money.</p>],
       ['Cards you post', <p key="e">Cards you write stay yours, but you let TagAi show them to other players and put the best ones in decks. Do not post anything hateful, illegal, about a real private person, or sexual content involving anyone under 18. We remove cards and photos that break these rules.</p>],

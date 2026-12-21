@@ -321,3 +321,12 @@ How to write them:
 ## 16. New cards go live safely
 
 A card added to the database starts `pending` unless the running app already understands it. Pending cards are hidden from players. A trigger only lets approved cards into `card_decks`, so a migration inserts the cards approved and flips them to pending in the same transaction when they must wait. Approve with `update public.cards set status='approved' where id like '...'`.
+
+## Card formats after the 2026-12-21 redesign (D91 to D95)
+
+- **Dice:** one die. The number rolled is the rule: "Roll the die. That many players {drink}.", "Name that many ...", "For that many turns ...". No six-line outcome lists, no two dice.
+- **Coin:** always truth or dare. "Flip the coin for [yourself / the player on your left / a player you pick ...]." with outcomes `['Heads: a truth. The group asks you.', 'Tails: a dare. The group picks it.']` (them for another player). 18+ versions say 18+ truth and 18+ dare.
+- **Everyone answers** (`everyone: true`): the whole table answers. Sides: kind `vote`, `tool: { seconds: 3 }`, "Agree or disagree? ... Thumbs up or down on 3." or "Pick a side on 3: ...". Questions: kind `truth`, "Everyone answers: ...". Refusing costs a shot, or a truth or a dare, the player's pick.
+- **Drink words** only through `{drink}`, `{shot}` and `{shots}`, so non-drinking mode turns every one into a dare. A rule or action must not assume anyone is drinking ("cheers before every drink").
+- **Free cards:** each deck gives 30 free cards picked by card id, so every card can end up in someone's free set. Keep every card strong.
+- Tool and social cards are numbered by position in their files: change a card in place, never insert or delete rows in the middle.
