@@ -439,33 +439,49 @@ export function eligibleCards(cfg: Pick<StackConfig, 'pool' | 'comfortFilters' |
     && (cfg.mode !== 'family' || c.intensity <= 2));
 }
 
+/** First wild card after about this many cards, and the gap between wild cards of a new kind. */
+export const WILD_GAP = 12;
+/** A wild card kind that already showed this game only comes back after a gap twice as long (D94). */
+export const WILD_REPEAT_GAP = 24;
+
 /**
- * The stack for one game: every eligible card once, shuffled, as many as the pot pays for. When the pot pays for more
- * cards than exist, the stack is shuffled again and carries on, so no card shows twice until all of them have shown.
- * A buffer (20% extra) covers trashed cards. Free wild cards are mixed in.
+ * Puts wild cards into a stack: rare, never the same kind twice in a row, and every kind shows once before any
+ * kind repeats. Repeats come at twice the gap, so a long game gets a few more and a short game may get none.
+ */
+export function placeWilds(cards: QueuedCard[], random: () => number = Math.random): QueuedCard[] {
+  const out: QueuedCard[] = [];
+  const kinds = shuffle(WILD_CARD_TYPES, random);
+  const shown: WildCardType[] = [];
+  const jitter = (gap: number) => Math.round(gap * (0.75 + random() * 0.5));
+  let next = jitter(WILD_GAP);
+  cards.forEach((c, i) => {
+    out.push(c);
+    if (i + 1 < next || i === cards.length - 1) return;
+    const fresh = kinds.filter((k) => !shown.includes(k));
+    const pool = fresh.length ? fresh : kinds.filter((k) => k !== shown[shown.length - 1]);
+    const type = pool[Math.floor(random() * pool.length)];
+    shown.push(type);
+    out.push({ id: nextWildId(), text: '', cardType: 'wild', intensity: 0, category: 'hot_takes', wildCardType: type, topics: [] });
+    next = i + 1 + jitter(fresh.length > 1 ? WILD_GAP : WILD_REPEAT_GAP);
+  });
+  return out;
+}
+
+/**
+ * The stack for one game (D94): every eligible card at most once, in plain random order. Cards not seen in earlier
+ * games come first (avoid), so a card only comes back once the rest have been played. No card repeats inside a game:
+ * when the pot asks for more cards than exist, the game is as long as the deck. Rare wild cards are mixed in.
  */
 export function buildStack(cfg: StackConfig, random: () => number = Math.random): BasketQueue {
   const mode = cfg.mode ?? 'barkada';
   const eligible = eligibleCards(cfg);
-  const mix = blendModes([mode]);
   if (eligible.length === 0 || cfg.count <= 0) return { cards: [], buffer: [], modes: [mode], asked: cfg.count, target: 0 };
-
-  const need = cfg.count + Math.ceil(cfg.count * 0.2);
-  const fresh = cfg.avoid?.length ? eligible.filter((c) => !cfg.avoid!.includes(c.id)) : eligible;
-  const out: QueuedCard[] = [];
-  let first = true;
-  while (out.length < need) {
-    // The first round uses only unseen cards (when asked); after that every card is back in.
-    const round = spreadOut(first && fresh.length > 0 ? fresh : eligible, random);
-    first = false;
-    // A reshuffle must not start with the card that just finished the last round.
-    if (out.length && round.length > 1 && round[0].id === out[out.length - 1].id) round.push(round.shift()!);
-    out.push(...round.slice(0, need - out.length));
-  }
-  const cards = out.slice(0, cfg.count);
-  const buffer = out.slice(cfg.count);
-  const wildCount = Math.max(1, Math.floor(cards.length / mix.wildCardFrequency.base));
-  const queue = insertWildCards(cards, makeWilds(wildCount, random), mix.wildCardFrequency.base, mix.wildCardFrequency.variance, random);
+  const avoid = new Set(cfg.avoid ?? []);
+  const order = [...shuffle(eligible.filter((c) => !avoid.has(c.id)), random), ...shuffle(eligible.filter((c) => avoid.has(c.id)), random)];
+  const cards = order.slice(0, cfg.count);
+  // The buffer replaces trashed cards: the next unused cards, still never a repeat.
+  const buffer = order.slice(cfg.count, cfg.count + Math.ceil(cfg.count * 0.2));
+  const queue = placeWilds(cards, random);
   return { cards: queue, buffer, modes: [mode], asked: cfg.count, target: queue.length };
 }
 

@@ -9,7 +9,7 @@ import { FOCUS_RULES, type FocusKind } from '@/lib/game/mid-game';
 export function PauseSheet({ open, onClose, room, players, onRemovePlayer, onEnd, pot, onTopUp, onFocus, onAddPlayer, onMove, onTools, onReport, others = [], onPass, currentIndex = 0, newIds = [] }: {
   open: boolean; onClose: () => void; room: Room | null;
   players: { id: string; name: string; avatarUrl: string }[];
-  pot: number; onTopUp: () => void;
+  pot: number; onTopUp?: () => void;
   onFocus: (k: FocusKind) => void;
   onAddPlayer: (name: string) => void; onMove: (id: string, dir: -1 | 1) => void;
   onTools: () => void; onReport: () => void;
@@ -50,8 +50,12 @@ export function PauseSheet({ open, onClose, room, players, onRemovePlayer, onEnd
         <Button variant="secondary" onClick={() => onFocus('dares')}>{FOCUS_RULES.dares.label}</Button>
       </div>
 
-      <h3 className="mb-3 mt-8 text-3xl">Pot <span className="text-xl text-muted">{formatPot(pot)} coins left</span></h3>
-      <Button variant="secondary" full onClick={onTopUp}>Add to the pot</Button>
+      {onTopUp && (
+        <>
+          <h3 className="mb-3 mt-8 text-3xl">Pot <span className="text-xl text-muted">{formatPot(pot)} coins left</span></h3>
+          <Button variant="secondary" full onClick={onTopUp}>Add to the pot</Button>
+        </>
+      )}
 
       {others.length > 0 && onPass && (
         <>

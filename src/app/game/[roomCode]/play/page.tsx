@@ -1,12 +1,12 @@
 'use client';
 import { rewardReferral } from '@/lib/supabase/referral';
+import { rememberName } from '@/lib/recent-names';
 import { refreshAccount } from '@/components/AuthSync';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Avatar, Button, Icon, Splash, toast } from '@/components/ui';
-import { HeatBar } from '@/components/play/HeatBar';
 import { PlayCard } from '@/components/play/PlayCard';
 import { PassOverlay } from '@/components/play/PassOverlay';
 import { PauseSheet } from '@/components/play/PauseSheet';
@@ -213,7 +213,8 @@ export default function PlayPage() {
     }} />
   );
 
-  if (ended && !recap) {
+  // Games without a pot (D95) end straight on the recap: there is nothing to top up and no card repeats.
+  if (ended && !recap && g.potStart > 0) {
     const n = Math.max(0, Math.min(Math.floor(g.pot / unitCost), MAX_CARDS));
     return (
       <>
@@ -325,10 +326,9 @@ export default function PlayPage() {
             <button onClick={() => setPause(true)} aria-label="Pause menu" className="flex h-tap w-tap items-center justify-center rounded-xl border-2 border-line"><Icon name="pause" /></button>
           </div>
         </div>
-        <HeatBar level={g.heatLevel} spiking={g.heatSpikeRemaining > 0} />
         <div className="flex min-h-tap flex-wrap items-center justify-between gap-x-3 text-sm font-bold text-muted [&>*]:whitespace-nowrap">
           <span>Card {Math.min(g.cardsPlayed + 1, g.cardCountTarget)} of {g.cardCountTarget}</span>
-          {st.showRules && room.config.nonDrinkingMode && <span>Non-drinking</span>}
+          {room.config.nonDrinkingMode && <span className="rounded-full bg-ok px-2 py-0.5 text-bg">Non-drinking: drinks are dares</span>}
           {g.potStart > 0 && <button onClick={() => setTopUp(true)} aria-label="Pot, tap to top up" className={cn('-my-2 inline-flex min-h-tap items-center gap-1 rounded-lg px-2 font-extrabold active:bg-raised', isLow(g.pot, g.potStart) ? 'text-danger' : 'text-text')}><Icon name="coin" size={16} />Pot <RollNumber value={g.pot} format={formatPot} /></button>}
         </div>
         {g.activeRule && (
@@ -375,10 +375,10 @@ export default function PlayPage() {
 
       <PauseSheet
         open={pause} onClose={() => setPause(false)} room={room}
-        players={g.turnRotation.players} pot={g.pot} onTopUp={() => { setPause(false); setTopUp(true); }}
+        players={g.turnRotation.players} pot={g.pot} onTopUp={g.potStart > 0 ? () => { setPause(false); setTopUp(true); } : undefined}
         onTools={() => { setPause(false); setTools(true); }}
         onFocus={(k) => { const n = g.focusNext(k); toast(n > 0 ? `${FOCUS_RULES[k as 'deep' | 'dares'].label}` : 'No matching cards left', {}); }}
-        onAddPlayer={(name) => { const id = `guest-${Math.random().toString(36).slice(2, 10)}`; const av = `c${(g.turnRotation.players.length + 2) % 10}`; g.addPlayerToTurns({ id, name, avatarUrl: av }); rooms.update(code, (r) => withPlayer(r, { id, userId: id, displayName: name, avatarUrl: av, isGuest: true })); }}
+        onAddPlayer={(name) => { rememberName(name); const id = `guest-${Math.random().toString(36).slice(2, 10)}`; const av = `c${(g.turnRotation.players.length + 2) % 10}`; g.addPlayerToTurns({ id, name, avatarUrl: av }); rooms.update(code, (r) => withPlayer(r, { id, userId: id, displayName: name, avatarUrl: av, isGuest: true })); }}
         onMove={g.movePlayer}
         onReport={() => { if (card) { try { const k = 'tagai-reports'; const l = JSON.parse(window.localStorage.getItem(k) ?? '[]'); l.push({ id: card.id, at: Date.now() }); window.localStorage.setItem(k, JSON.stringify(l)); } catch { /* ignore */ } toast('Thanks. We will look at this card.', { tone: 'ok' }); } }}
         onRemovePlayer={(id) => { g.removePlayerFromTurns(id); rooms.update(code, (r) => ({ ...r, players: r.players.filter((p) => p.userId !== id) })); }}

@@ -16,12 +16,23 @@ describe('buildStack', () => {
     expect(ids).toHaveLength(40);
     expect(new Set(ids).size).toBe(40);
   });
-  it('shuffles again when the pot pays for more cards than exist, and no card repeats before all have shown', () => {
+  it('never repeats a card, even when more cards are asked for than exist (D94)', () => {
     const q = buildStack({ ...base, pool: pool(10), count: 25 });
     const ids = real(q.cards).map((c) => c.id);
-    expect(ids).toHaveLength(25);
-    expect(new Set(ids.slice(0, 10)).size).toBe(10);
-    expect(new Set(ids.slice(10, 20)).size).toBe(10);
+    expect(ids).toHaveLength(10);
+    expect(new Set(ids).size).toBe(10);
+  });
+  it('wild cards are rare, never back to back, and every kind shows before one repeats (D94)', () => {
+    for (let run = 0; run < 30; run++) {
+      const q = buildStack({ ...base, pool: pool(120), count: 120 });
+      const wilds = q.cards.map((c, i) => ({ c, i })).filter((x) => x.c.cardType === 'wild');
+      expect(wilds.length).toBeLessThanOrEqual(8);
+      expect(wilds[0].i).toBeGreaterThanOrEqual(8);
+      const types = wilds.map((w) => w.c.wildCardType);
+      expect(new Set(types.slice(0, 4)).size).toBe(Math.min(4, types.length));
+      for (let k = 1; k < types.length; k++) expect(types[k]).not.toBe(types[k - 1]);
+      for (let k = 1; k < wilds.length; k++) expect(wilds[k].i - wilds[k - 1].i).toBeGreaterThan(8);
+    }
   });
   it('leaves out filtered topics and trashed cards', () => {
     const cards = [...pool(20).slice(0, 18), card(98, { topics: ['money'] }), card(99, { topics: ['money'] })];

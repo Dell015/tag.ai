@@ -1,7 +1,6 @@
 'use client';
 import { useState } from 'react';
 import { Button, CoinCount, Chip, toast } from '@/components/ui';
-import { HeatBar } from '@/components/play/HeatBar';
 import { InviteCode } from '@/components/lobby/InviteCode';
 import type { Room } from '@/lib/data/rooms';
 import { DECK_BY_ID, type DeckId } from '@/lib/game/decks';
@@ -41,7 +40,6 @@ export function LiveView({ room, myId }: { room: Room; myId: string }) {
           </section>
           {v.rule && <p className="mt-3 rounded-lg bg-[rgb(190_222_58)] px-3 py-2 text-base font-extrabold text-[rgb(24_19_16)]">Rule on: {v.rule}</p>}
 
-          <div className="mt-5"><HeatBar level={Math.max(1, v.heat)} /></div>
           {ahead && !ended && (
             <section className="mt-4 rounded-xl border-2 border-line p-3" aria-label="What is coming">
               <p className="text-base font-bold">Next {ahead.count} cards</p>

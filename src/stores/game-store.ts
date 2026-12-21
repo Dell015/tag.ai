@@ -9,7 +9,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { lazyStorage } from '@/lib/storage';
-import { drawForHeat } from '@/lib/game/steering';
 import { calculateHeat, heatPace, QueuedCard } from '@/lib/game/escalation-engine';
 import { advanceTurn, TurnState } from '@/lib/game/turn-rotation';
 import { buildCardQueue, buildBasketQueue, CardQueueConfig, BasketQueue } from '@/lib/game/card-queue-builder';
@@ -210,7 +209,7 @@ function resolveCard(state: GameState, action: CardAction): Partial<GameState> {
     effectiveHeat = state.preSpikeHeat; // spike over: back to the pre-spike level
   }
 
-  let cardQueue = [...state.cardQueue];
+  const cardQueue = [...state.cardQueue];
   const bufferCards = [...state.bufferCards];
 
   if (action === 'trash' && bufferCards.length > 0) {
@@ -221,10 +220,7 @@ function resolveCard(state: GameState, action: CardAction): Partial<GameState> {
   const newCardsPlayed = state.cardsPlayed + 1;
   const newCardIndex = state.currentCardIndex + 1;
   const shouldEnd = newCardsPlayed >= state.cardCountTarget;
-
-  if (!shouldEnd) {
-    cardQueue = drawForHeat(cardQueue, newCardIndex, effectiveHeat);
-  }
+  // No heat steering any more (D94): the stack is played in the random order it was dealt.
 
   return {
     cardQueue,
@@ -449,7 +445,7 @@ export const useGameStore = create<GameState>()(
         const entry = blendModes(queue.modes.length ? queue.modes : [gameMode]).entryHeat;
         set({
           ...INITIAL,
-          cardQueue: drawForHeat(queue.cards, 0, entry),
+          cardQueue: queue.cards,
           bufferCards: queue.buffer,
           cardCountTarget: queue.target,
           gameMode,
