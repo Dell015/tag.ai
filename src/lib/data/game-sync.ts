@@ -60,7 +60,7 @@ function aheadOf(s: ReturnType<typeof useGameStore.getState>): GameView['ahead']
 
 /** Starts the game from the host's phone: builds the cards here, then the server records them and names the game phone. */
 export async function startGameOnline(room: Room, trashed: string[], phone: string): Promise<{ ok: true } | { ok: false; error: string }> {
-  if (!startGame(room, trashed, { keepStatus: true })) return { ok: false, error: 'The game could not start. Check the pot and the agreements.' };
+  if (!startGame(room, trashed, { keepStatus: true })) return { ok: false, error: 'The game could not start. Try again.' };
   const { state, queue } = snapshot();
   const res = await apiStartGame(room.code, phone, queue, state, makeView(room.config.nonDrinkingMode));
   if (!res.ok) { useGameStore.getState().resetGame(); return res; }

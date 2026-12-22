@@ -52,6 +52,10 @@ export interface QueuedCard {
   /** The whole table answers (cards made from the old Topic deck, D91). Anyone who refuses drinks,
    *  or answers a truth or does a dare, their choice. */
   everyone?: boolean;
+  /** Whole-table vote cards: a side to take ("agree") or two things to choose between ("rather"). Sets the label and the vote ending. */
+  ask?: 'agree' | 'rather';
+  /** The one deck this card belongs to, instead of the deck rules (D100). Shuffle everything still deals it. */
+  only?: 'life' | 'deep' | 'barkada' | 'lovers' | 'spicy' | 'adult';
 }
 
 // ─── Heat Adjustment Constants ───────────────────────────────────────────────

@@ -1,5 +1,5 @@
 import { rooms, skipTopics, type Room } from '@/lib/data/rooms';
-import { autoPool } from '@/lib/data/card-pool';
+import { libraryCards } from '@/lib/data/card-pool';
 import { sourceCards } from '@/lib/data/game-source';
 import { picksPool } from '@/lib/data/game-pool';
 import { DECK_BY_ID } from '@/lib/game/decks';
@@ -21,7 +21,7 @@ export const LAST_ROOM_KEY = 'tagai-last-room';
 
 /** Every card that exists for this player: the library plus the packs they own. */
 export function buildLibrary() {
-  return autoPool(useShopStore.getState().owned, true);
+  return libraryCards(true);
 }
 
 /** A game needs two players. Nobody taps to agree any more (D90): setting the seats is the agreement. */
@@ -48,7 +48,7 @@ export function roomPlan(room: Room) {
     // in random order, with no repeats and no coins per card (D94).
     const pool = picksPool(picks, buildLibrary(), useShopStore.getState().owned);
     const cards = Math.min(pool.length, MAX_CARDS);
-    const label = [...picks.decks.map((id) => DECK_BY_ID[id]?.name ?? id), ...picks.sources.map((s) => s.name)].join(' + ');
+    const label = picks.decks.includes('chaos') ? DECK_BY_ID.chaos.name : [...picks.decks.map((id) => DECK_BY_ID[id]?.name ?? id), ...picks.sources.map((s) => s.name)].join(' + ');
     return { picks, pool, source: undefined, basket: {} as Basket, cards, coins: 0, label };
   }
   const src = room.config.source;
@@ -86,7 +86,7 @@ export function startGame(room: Room, trashedCardIds: string[], opts2: { keepSta
   const paid = free ? 0 : total;
 
   useGameStore.getState().initializeBasket(queue, plan.source || plan.picks ? 'barkada' : modeForBasket(basket));
-  if (paid > 0) useWalletStore.getState().apply('pot', -paid, 'Pot for a TagAi game');
+  if (paid > 0) useWalletStore.getState().apply('pot', -paid, 'Cards for a TagAi game');
   useGameStore.getState().fundPot(paid);
   useGameStore.setState({
     turnRotation: {

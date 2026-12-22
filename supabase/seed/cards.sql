@@ -16,9 +16,9 @@
 INSERT INTO cards (text, card_type, intensity, category, topics, audience_type, deck_id, is_curated) VALUES
 
 -- Intensity 1 (Icebreaker / Family friendly)
-('Jollibee is better than McDo. Fight me.', 'question', 1, 'hot_takes', ARRAY['food', 'opinions'], 'icebreaker', NULL, true),
+('Jollibee is better than McDo. Fight me.', 'question', 2, 'hot_takes', ARRAY['food', 'opinions'], 'icebreaker', NULL, true),
 ('Adobo should always have soy sauce. No exceptions.', 'question', 1, 'hot_takes', ARRAY['food', 'opinions'], 'icebreaker', NULL, true),
-('Jeepney or Grab? Which one is the real Filipino commute?', 'question', 1, 'hot_takes', ARRAY['lifestyle', 'opinions'], 'icebreaker', NULL, true),
+('Jeepney or Grab? Which one is the real Filipino commute?', 'question', 1, 'hot_takes', ARRAY['lifestyle', 'opinions'], 'icebreaker', NULL, false),
 
 -- Intensity 2
 ('Utang na loob is overrated. Agree or disagree?', 'question', 2, 'hot_takes', ARRAY['culture', 'values'], 'barkada', NULL, true),
@@ -36,7 +36,7 @@ INSERT INTO cards (text, card_type, intensity, category, topics, audience_type, 
 ('What is your most controversial opinion, the kind that could get you canceled?', 'question', 5, 'hot_takes', ARRAY['opinions', 'controversial'], 'chaos', NULL, true),
 
 -- Action card
-('Stand up and defend your hottest take for 30 seconds. The group votes if you convinced them.', 'action', 2, 'hot_takes', ARRAY['opinions', 'challenge'], 'barkada', NULL, true),
+('Stand up and defend your hottest take for 30 seconds. The group votes if you convinced them.', 'action', 2, 'hot_takes', ARRAY['opinions', 'challenge'], 'barkada', NULL, false),
 
 -- ============================================================
 -- CATEGORY: relationships
@@ -78,7 +78,7 @@ INSERT INTO cards (text, card_type, intensity, category, topics, audience_type, 
 -- Intensity 2
 ('What''s the most embarrassing thing that happened to you in school?', 'question', 2, 'memories', ARRAY['school', 'embarrassment'], 'barkada', NULL, true),
 ('What''s a Pinoy childhood game you secretly miss playing?', 'question', 2, 'memories', ARRAY['childhood', 'nostalgia'], 'barkada', NULL, true),
-('What''s the funniest tito/tita moment from a family reunion?', 'question', 2, 'memories', ARRAY['family', 'humor'], 'barkada', NULL, true),
+('What''s the funniest tito/tita moment from a family reunion?', 'question', 2, 'memories', ARRAY['family', 'humor'], 'barkada', NULL, false),
 
 -- Intensity 3
 ('What''s something you did as a teen that your parents still don''t know about?', 'question', 3, 'memories', ARRAY['secrets', 'family'], 'spicy', NULL, true),
@@ -91,7 +91,7 @@ INSERT INTO cards (text, card_type, intensity, category, topics, audience_type, 
 ('What memory still keeps you up at night with cringe?', 'question', 5, 'memories', ARRAY['embarrassment', 'vulnerability'], 'chaos', NULL, true),
 
 -- Action card
-('Recreate a pose from your most embarrassing childhood photo. The group guesses the story.', 'action', 2, 'memories', ARRAY['childhood', 'challenge', 'humor'], 'barkada', NULL, true),
+('Recreate a pose from your most embarrassing childhood photo. The group guesses the story.', 'action', 2, 'memories', ARRAY['childhood', 'challenge', 'humor'], 'barkada', NULL, false),
 
 -- ============================================================
 -- CATEGORY: confessions
@@ -187,7 +187,7 @@ INSERT INTO cards (text, card_type, intensity, category, topics, audience_type, 
 -- Intensity 3
 ('Is the eldest sibling always the one who sacrifices the most?', 'question', 3, 'controversial', ARRAY['family', 'opinions'], 'barkada', NULL, true),
 ('Is it worse to cheat emotionally or physically?', 'question', 3, 'controversial', ARRAY['relationships', 'opinions'], 'spicy', NULL, true),
-('Is it smart to let your tita set you up with someone?', 'question', 3, 'controversial', ARRAY['family', 'dating', 'culture'], 'barkada', NULL, true),
+('Is it smart to let your tita set you up with someone?', 'question', 3, 'controversial', ARRAY['family', 'dating', 'culture'], 'barkada', NULL, false),
 
 -- Intensity 4
 ('Is it okay to cut off family if they''re toxic?', 'question', 4, 'controversial', ARRAY['family', 'mental_health', 'values'], 'spicy', NULL, true),
@@ -198,7 +198,7 @@ INSERT INTO cards (text, card_type, intensity, category, topics, audience_type, 
 ('Money or love? Be honest, no performative answers.', 'question', 5, 'controversial', ARRAY['money', 'love', 'values'], 'chaos', NULL, true),
 
 -- Action card
-('Pick the most controversial opinion you hold. The group debates you for 1 minute and you cannot back down.', 'action', 3, 'controversial', ARRAY['opinions', 'debate', 'challenge'], 'spicy', NULL, true);
+('Pick the most controversial opinion you hold. The group debates you for 1 minute and you cannot back down.', 'action', 3, 'controversial', ARRAY['opinions', 'debate', 'challenge'], 'spicy', NULL, false);
 
 -- ============================================================
 -- CATEGORY: roasts
@@ -216,7 +216,7 @@ INSERT INTO cards (text, card_type, intensity, category, topics, audience_type, 
 ('Who here would survive the least time on a deserted island? Why?', 'question', 3, 'roasts', ARRAY['friends', 'humor'], 'barkada', NULL, true),
 
 -- Intensity 4
-('What''s one thing everyone thinks about someone here but no one says?', 'question', 4, 'roasts', ARRAY['friends', 'honesty'], 'spicy', NULL, true),
+('What''s one thing everyone thinks about someone here but no one says?', 'question', 4, 'roasts', ARRAY['friends', 'honesty'], 'spicy', NULL, false),
 ('Roast someone''s dating history in 3 sentences or less.', 'question', 4, 'roasts', ARRAY['dating', 'humor', 'past_relationships'], 'spicy', NULL, true),
 ('Who here gives main character energy but is actually an extra?', 'question', 4, 'roasts', ARRAY['friends', 'humor'], 'spicy', NULL, true),
 
@@ -252,7 +252,7 @@ INSERT INTO cards (text, card_type, intensity, category, topics, audience_type, 
 ('What part of you do you hide from everyone, even the people closest to you?', 'question', 5, 'deep_philosophical', ARRAY['secrets', 'vulnerability', 'identity'], 'chaos', NULL, true),
 
 -- Action card
-('Everyone closes their eyes. Say one thing you have never told this group out loud. Nobody opens their eyes until you are done.', 'action', 4, 'deep_philosophical', ARRAY['vulnerability', 'trust', 'honesty'], 'spicy', NULL, true);
+('Everyone closes their eyes. Say one thing you have never told this group out loud. Nobody opens their eyes until you are done.', 'action', 4, 'deep_philosophical', ARRAY['vulnerability', 'trust', 'honesty'], 'spicy', NULL, false);
 
 -- ============================================================
 -- ADDITIONAL CARDS FOR COVERAGE
@@ -262,19 +262,19 @@ INSERT INTO cards (text, card_type, intensity, category, topics, audience_type, 
 INSERT INTO cards (text, card_type, intensity, category, topics, audience_type, deck_id, is_curated) VALUES
 
 -- hot_takes extras
-('Rice is not optional. It is a human right. Agree or disagree?', 'question', 1, 'hot_takes', ARRAY['food', 'culture', 'opinions'], 'family', NULL, true),
+('Rice is not optional. It is a human right. Agree or disagree?', 'question', 2, 'hot_takes', ARRAY['food', 'culture', 'opinions'], 'family', NULL, true),
 ('Long-distance relationships never work. Change my mind.', 'question', 3, 'hot_takes', ARRAY['relationships', 'opinions'], 'barkada', NULL, true),
 
 -- relationships extras
 ('What is the most romantic thing someone has done for you, Pinoy style?', 'question', 1, 'relationships', ARRAY['love', 'romance', 'culture'], 'icebreaker', NULL, true),
-('Do you believe in ligaw (courtship) or is it outdated?', 'question', 2, 'relationships', ARRAY['dating', 'culture', 'opinions'], 'barkada', NULL, true),
+('Is courtship still worth it, or is it outdated?', 'question', 2, 'relationships', ARRAY['dating', 'culture', 'opinions'], 'barkada', NULL, true),
 
 -- memories extras
 ('What''s the scariest experience you had during a typhoon?', 'question', 2, 'memories', ARRAY['weather', 'childhood', 'culture'], 'barkada', NULL, true),
 ('What was your most memorable Christmas in the Philippines?', 'question', 1, 'memories', ARRAY['celebrations', 'family', 'culture'], 'family', NULL, true),
 
 -- confessions extras
-('What chismis (gossip) did you spread that you feel bad about?', 'question', 3, 'confessions', ARRAY['friends', 'guilt', 'honesty'], 'spicy', NULL, true),
+('What gossip did you spread that you feel bad about?', 'question', 3, 'confessions', ARRAY['friends', 'guilt', 'honesty'], 'spicy', NULL, true),
 ('What rule in your bahay did you always break growing up?', 'question', 1, 'confessions', ARRAY['family', 'childhood', 'humor'], 'family', NULL, true),
 
 -- dares extras
@@ -283,7 +283,7 @@ INSERT INTO cards (text, card_type, intensity, category, topics, audience_type, 
 
 -- hypotheticals extras
 ('What ulam does your family cook best, and who cooks it?', 'question', 1, 'hypotheticals', ARRAY['food', 'culture', 'choices'], 'family', NULL, true),
-('If this barkada had a reality TV show, what would the title be?', 'question', 2, 'hypotheticals', ARRAY['friends', 'humor'], 'barkada', NULL, true),
+('If this barkada had a reality TV show, what would the title be?', 'question', 2, 'hypotheticals', ARRAY['friends', 'humor'], 'barkada', NULL, false),
 
 -- controversial extras
 ('Is it wrong to not give money to family if they always ask?', 'question', 3, 'controversial', ARRAY['family', 'money', 'culture'], 'barkada', NULL, true),
@@ -301,12 +301,12 @@ INSERT INTO cards (text, card_type, intensity, category, topics, audience_type, 
 ('What''s the best Filipino street food and why?', 'question', 1, 'hot_takes', ARRAY['food', 'culture'], 'family', NULL, true),
 ('Would you rather have unlimited sinigang or unlimited lechon?', 'question', 1, 'hypotheticals', ARRAY['food', 'culture', 'choices'], 'family', NULL, true),
 ('What''s one tradition from your family that you''ll pass on?', 'question', 1, 'deep_philosophical', ARRAY['family', 'culture', 'traditions'], 'family', NULL, true),
-('What''s the funniest baon (packed lunch) you ever brought to school?', 'question', 1, 'memories', ARRAY['food', 'school', 'childhood'], 'family', NULL, true),
-('Pick an animal for each person in this group and say why.', 'question', 1, 'roasts', ARRAY['friends', 'humor'], 'icebreaker', NULL, true),
+('What''s the funniest baon (packed lunch) you ever brought to school?', 'question', 1, 'memories', ARRAY['food', 'school', 'childhood'], 'family', NULL, false),
+('Pick an animal for each person in this group and say why.', 'question', 1, 'roasts', ARRAY['friends', 'humor'], 'icebreaker', NULL, false),
 
 -- More barkada-level cards
 ('Who in this group would you trust with your phone unlocked for 5 minutes?', 'question', 2, 'confessions', ARRAY['friends', 'trust'], 'barkada', NULL, true),
-('What''s the most maarte (high-maintenance) thing about you?', 'question', 2, 'confessions', ARRAY['self_awareness', 'humor', 'culture'], 'barkada', NULL, true),
+('What is the most high-maintenance thing about you?', 'question', 2, 'confessions', ARRAY['self_awareness', 'humor', 'culture'], 'barkada', NULL, true),
 ('If you had to be stuck in traffic with one person from this group for 3 hours, who?', 'question', 2, 'hypotheticals', ARRAY['friends', 'choices'], 'barkada', NULL, true),
 ('Who in this group gives the best advice? Who gives the worst?', 'question', 2, 'roasts', ARRAY['friends', 'humor'], 'barkada', NULL, true),
 
@@ -329,15 +329,15 @@ INSERT INTO cards (text, card_type, intensity, category, topics, audience_type, 
 ('When did you last change your mind about something big?', 'question', 2, 'deep_philosophical', ARRAY['self_awareness', 'growth'], 'barkada', NULL, true),
 ('If your life were a book, what chapter are you on right now?', 'question', 2, 'deep_philosophical', ARRAY['self_awareness'], 'barkada', NULL, true),
 ('Would you rather be right, or be at peace?', 'question', 2, 'deep_philosophical', ARRAY['self_awareness', 'values'], 'barkada', NULL, true),
-('What kind of tito or tita do you want to be someday? Papunta ka na ba doon?', 'question', 2, 'deep_philosophical', ARRAY['future', 'self_awareness'], 'barkada', NULL, true),
+('What kind of tito or tita do you want to be someday? Are you on your way there?', 'question', 2, 'deep_philosophical', ARRAY['future', 'self_awareness'], 'barkada', NULL, true),
 ('When was the last time you did something for the first time?', 'question', 2, 'deep_philosophical', ARRAY['growth'], 'barkada', NULL, true),
 ('If all your social media disappeared tomorrow, what would you actually lose?', 'question', 2, 'deep_philosophical', ARRAY['social_media', 'identity'], 'barkada', NULL, true),
-('Are you actually happy, or sanay ka na lang?', 'question', 3, 'deep_philosophical', ARRAY['self_awareness', 'purpose'], 'barkada', NULL, true),
-('If your life stays exactly like this for 10 more years, okay ka lang ba doon?', 'question', 3, 'deep_philosophical', ARRAY['future', 'purpose'], 'barkada', NULL, true),
+('Are you actually happy, or just used to it?', 'question', 3, 'deep_philosophical', ARRAY['self_awareness', 'purpose'], 'barkada', NULL, true),
+('If your life stays exactly like this for 10 more years, are you okay with that?', 'question', 3, 'deep_philosophical', ARRAY['future', 'purpose'], 'barkada', NULL, true),
 ('What dream did you quietly give up on, and when?', 'question', 3, 'deep_philosophical', ARRAY['dreams', 'regret'], 'barkada', NULL, true),
 ('What are you most scared will happen to you by 40?', 'question', 3, 'deep_philosophical', ARRAY['future', 'fears'], 'barkada', NULL, true),
 ('If 10-year-old you saw you today, would they be proud?', 'question', 3, 'deep_philosophical', ARRAY['identity', 'childhood'], 'barkada', NULL, true),
-('Do you love your job, or just the sahod?', 'question', 3, 'deep_philosophical', ARRAY['work', 'career', 'money'], 'barkada', NULL, true),
+('Do you love your job, or just the salary?', 'question', 3, 'deep_philosophical', ARRAY['work', 'career', 'money'], 'barkada', NULL, true),
 ('Who are you without your job, course or title?', 'question', 3, 'deep_philosophical', ARRAY['identity', 'career'], 'barkada', NULL, true),
 ('What decision have you been putting off for way too long?', 'question', 3, 'deep_philosophical', ARRAY['self_awareness'], 'barkada', NULL, true),
 ('When were you last actually happy, not just busy?', 'question', 3, 'deep_philosophical', ARRAY['self_awareness', 'work'], 'barkada', NULL, true),
@@ -346,8 +346,8 @@ INSERT INTO cards (text, card_type, intensity, category, topics, audience_type, 
 ('If AI takes your job in 5 years, what''s your plan?', 'question', 3, 'deep_philosophical', ARRAY['career', 'future'], 'barkada', NULL, true),
 ('Which of your parents'' habits are you scared of picking up?', 'question', 3, 'deep_philosophical', ARRAY['family', 'self_awareness'], 'barkada', NULL, true),
 ('What scares you more: failing, or succeeding and still not being happy?', 'question', 3, 'deep_philosophical', ARRAY['fears', 'purpose'], 'barkada', NULL, true),
-('At what age did you think your life would be "ayos na"? Ayos na ba?', 'question', 3, 'deep_philosophical', ARRAY['future', 'purpose'], 'barkada', NULL, true),
-('What do you keep telling yourself is fine, pero hindi naman?', 'question', 3, 'deep_philosophical', ARRAY['honesty', 'self_awareness'], 'barkada', NULL, true),
+('At what age did you think your life would be all figured out? Is it?', 'question', 3, 'deep_philosophical', ARRAY['future', 'purpose'], 'barkada', NULL, true),
+('What do you keep telling yourself is fine when it isn''t?', 'question', 3, 'deep_philosophical', ARRAY['honesty', 'self_awareness'], 'barkada', NULL, true),
 ('Are you a better person now than you were five years ago?', 'question', 3, 'deep_philosophical', ARRAY['growth', 'self_awareness'], 'barkada', NULL, true),
 ('What dream did your parents have for you that you won''t fulfill?', 'question', 3, 'deep_philosophical', ARRAY['family', 'dreams'], 'barkada', NULL, true),
 ('What do you do only because you''re scared of being judged?', 'question', 3, 'deep_philosophical', ARRAY['self_awareness', 'fears'], 'barkada', NULL, true),
@@ -359,7 +359,7 @@ INSERT INTO cards (text, card_type, intensity, category, topics, audience_type, 
 ('Which version of yourself are you showing tonight?', 'question', 3, 'deep_philosophical', ARRAY['identity', 'honesty'], 'barkada', NULL, true),
 ('What "safe" decision do you quietly regret?', 'question', 3, 'deep_philosophical', ARRAY['regret', 'career'], 'barkada', NULL, true),
 ('At work, what are you putting up with that you shouldn''t be?', 'question', 3, 'deep_philosophical', ARRAY['work', 'career'], 'barkada', NULL, true),
-('Where will this barkada be in 10 years? Magkakasama pa ba tayo?', 'question', 3, 'deep_philosophical', ARRAY['friends', 'future'], 'barkada', NULL, true),
+('Where will this barkada be in 10 years? Will we still be together?', 'question', 3, 'deep_philosophical', ARRAY['friends', 'future'], 'barkada', NULL, true),
 ('What do you believe right now that you might be wrong about?', 'question', 3, 'deep_philosophical', ARRAY['beliefs', 'growth'], 'barkada', NULL, true),
 ('Who''s going to take care of you when you''re old?', 'question', 4, 'deep_philosophical', ARRAY['future', 'family'], 'barkada', NULL, true),
 ('What do you do every day that you know is slowly ruining you?', 'question', 4, 'deep_philosophical', ARRAY['habits', 'mental_health'], 'barkada', NULL, true),
@@ -375,36 +375,36 @@ INSERT INTO cards (text, card_type, intensity, category, topics, audience_type, 
 ('What question are you hoping nobody asks you tonight?', 'question', 4, 'deep_philosophical', ARRAY['vulnerability', 'honesty'], 'barkada', NULL, true),
 ('What truth are you afraid the person closest to you would say about you?', 'question', 4, 'deep_philosophical', ARRAY['vulnerability', 'relationships'], 'barkada', NULL, true),
 ('Double the salary, but half the time with your family. Would you take it?', 'question', 4, 'hypotheticals', ARRAY['money', 'family', 'career'], 'barkada', NULL, true),
-('Your life has a reset button, but you''d lose everyone you know. Pipindutin mo ba?', 'question', 4, 'hypotheticals', ARRAY['choices', 'relationships'], 'barkada', NULL, true),
+('Your life has a reset button, but you''d lose everyone you know. Do you press it?', 'question', 4, 'hypotheticals', ARRAY['choices', 'relationships'], 'barkada', NULL, true),
 ('What can''t you forgive yourself for?', 'question', 5, 'deep_philosophical', ARRAY['guilt', 'vulnerability'], 'barkada', NULL, true),
-('Tabo or bidet? Defend your answer.', 'question', 1, 'controversial', ARRAY['opinions', 'culture'], 'barkada', NULL, true),
-('Ketchup or gravy on fried chicken? Walang "pareho".', 'question', 1, 'controversial', ARRAY['food', 'opinions'], 'barkada', NULL, true),
-('Is it okay to wear tsinelas to the mall?', 'question', 1, 'controversial', ARRAY['opinions', 'culture'], 'barkada', NULL, true),
+('Tabo or bidet? Defend your answer.', 'question', 2, 'controversial', ARRAY['opinions', 'culture'], 'barkada', NULL, true),
+('Ketchup or gravy on fried chicken? You can''t say both.', 'question', 2, 'controversial', ARRAY['food', 'opinions'], 'barkada', NULL, true),
+('Is it okay to wear tsinelas (slippers) to the mall?', 'question', 2, 'controversial', ARRAY['opinions', 'culture'], 'barkada', NULL, true),
 ('Should you tip your Grab rider even if it''s not required?', 'question', 1, 'controversial', ARRAY['money', 'opinions'], 'barkada', NULL, true),
-('Should videoke be banned after 10 PM?', 'question', 1, 'controversial', ARRAY['culture', 'opinions'], 'barkada', NULL, true),
-('Does Christmas really start in September?', 'question', 1, 'controversial', ARRAY['celebrations', 'culture'], 'barkada', NULL, true),
-('Your 13th month pay: save it or enjoy it?', 'question', 1, 'controversial', ARRAY['money', 'work'], 'barkada', NULL, true),
+('Should videoke be banned after 10 PM?', 'question', 2, 'controversial', ARRAY['culture', 'opinions'], 'barkada', NULL, true),
+('Does Christmas really start in September?', 'question', 2, 'controversial', ARRAY['celebrations', 'culture'], 'barkada', NULL, true),
+('Your 13th month pay: save it or enjoy it?', 'question', 2, 'controversial', ARRAY['money', 'work'], 'barkada', NULL, true),
 ('Who has it harder, students or employees?', 'question', 1, 'controversial', ARRAY['school', 'work'], 'barkada', NULL, true),
-('You got too much sukli. Do you have to give it back?', 'question', 1, 'controversial', ARRAY['money', 'values'], 'barkada', NULL, true),
-('Should paputok be banned on New Year''s Eve?', 'question', 1, 'controversial', ARRAY['celebrations', 'opinions'], 'barkada', NULL, true),
+('The store gave you too much change. Do you give it back?', 'question', 2, 'controversial', ARRAY['money', 'values'], 'barkada', NULL, true),
+('Should fireworks be banned on New Year''s Eve?', 'question', 2, 'controversial', ARRAY['celebrations', 'opinions'], 'barkada', NULL, true),
 ('Do you have to give up your MRT seat even if you''re exhausted from work?', 'question', 2, 'controversial', ARRAY['commute', 'values'], 'barkada', NULL, true),
 ('Should the bill be split evenly even if people ordered different things?', 'question', 2, 'controversial', ARRAY['money', 'friends'], 'barkada', NULL, true),
 ('Birthdays: should the celebrant treat everyone, or should the barkada treat the celebrant?', 'question', 2, 'controversial', ARRAY['money', 'friends'], 'barkada', NULL, true),
 ('Should whoever asked pay on the first date?', 'question', 2, 'controversial', ARRAY['dating', 'money'], 'barkada', NULL, true),
 ('Is it rude to never reply in the family group chat?', 'question', 2, 'controversial', ARRAY['family', 'opinions'], 'barkada', NULL, true),
-('Should ninongs and ninangs give money every Christmas until the inaanak turns 18?', 'question', 2, 'controversial', ARRAY['money', 'celebrations'], 'barkada', NULL, true),
+('Should godparents give money every Christmas until the kid turns 18?', 'question', 2, 'controversial', ARRAY['money', 'celebrations'], 'barkada', NULL, true),
 ('Is it okay to skip the family reunion if you really don''t want to go?', 'question', 2, 'controversial', ARRAY['family', 'values'], 'barkada', NULL, true),
-('A friend who owes you money just posted their Boracay trip. Pwede mo bang singilin sa comments?', 'question', 2, 'controversial', ARRAY['money', 'friends'], 'barkada', NULL, true),
+('A friend who owes you money just posted their Boracay trip. Can you ask for it in the comments?', 'question', 2, 'controversial', ARRAY['money', 'friends'], 'barkada', NULL, true),
 ('Is it okay to unfriend a relative who keeps sharing fake news?', 'question', 2, 'controversial', ARRAY['family', 'social_media'], 'barkada', NULL, true),
 ('Should mandatory ROTC come back?', 'question', 2, 'controversial', ARRAY['politics', 'school'], 'barkada', NULL, true),
-('What matters more, a diploma or diskarte?', 'question', 2, 'controversial', ARRAY['career', 'school'], 'barkada', NULL, true),
+('What matters more, a diploma or street smarts?', 'question', 2, 'controversial', ARRAY['career', 'school'], 'barkada', NULL, true),
 ('Should parents post their kids'' faces on social media?', 'question', 2, 'controversial', ARRAY['family', 'social_media'], 'barkada', NULL, true),
 ('Is it smarter to rent forever than to take a loan for a house?', 'question', 2, 'controversial', ARRAY['money', 'opinions'], 'barkada', NULL, true),
 ('Should we drop "Ma''am" and "Sir" at work?', 'question', 2, 'controversial', ARRAY['work', 'culture'], 'barkada', NULL, true),
 ('Is it okay to use AI for homework or work?', 'question', 2, 'controversial', ARRAY['school', 'work'], 'barkada', NULL, true),
 ('Is it okay to resign without another job lined up?', 'question', 2, 'controversial', ARRAY['career', 'money'], 'barkada', NULL, true),
 ('Hustle culture: hard work or nonsense?', 'question', 2, 'controversial', ARRAY['work', 'opinions'], 'barkada', NULL, true),
-('Is it wrong to come home from abroad without pasalubong?', 'question', 2, 'controversial', ARRAY['family', 'culture'], 'barkada', NULL, true),
+('Is it wrong to come home from abroad without gifts for everyone?', 'question', 2, 'controversial', ARRAY['family', 'culture'], 'barkada', NULL, true),
 ('Do lolos and lolas raise kids better than parents do?', 'question', 2, 'controversial', ARRAY['family', 'opinions'], 'barkada', NULL, true),
 ('Should an adult child living at home still have a curfew?', 'question', 2, 'controversial', ARRAY['family', 'values'], 'barkada', NULL, true),
 ('Is it okay to call in sick when you''re not actually sick?', 'question', 2, 'controversial', ARRAY['work', 'honesty'], 'barkada', NULL, true),
@@ -421,7 +421,7 @@ INSERT INTO cards (text, card_type, intensity, category, topics, audience_type, 
 ('Is it okay to have a best friend of the opposite sex when you''re in a relationship?', 'question', 3, 'controversial', ARRAY['relationships', 'trust'], 'barkada', NULL, true),
 ('Is there an age gap that''s too big? How many years?', 'question', 3, 'controversial', ARRAY['relationships', 'dating'], 'barkada', NULL, true),
 ('Can you forgive someone who cheated once?', 'question', 3, 'controversial', ARRAY['relationships', 'trust'], 'barkada', NULL, true),
-('Is it okay to use a backer to get a job?', 'question', 3, 'controversial', ARRAY['career', 'values'], 'barkada', NULL, true),
+('Is it okay to use a connection to get a job?', 'question', 3, 'controversial', ARRAY['career', 'values'], 'barkada', NULL, true),
 ('Is it okay to spank kids as discipline?', 'question', 3, 'controversial', ARRAY['family', 'values'], 'barkada', NULL, true),
 ('At an inuman, is it ever okay to pressure someone who said no?', 'question', 3, 'controversial', ARRAY['drinking', 'values'], 'barkada', NULL, true),
 ('Do looks matter more than personality at the start of a relationship?', 'question', 3, 'controversial', ARRAY['dating', 'physical_appearance'], 'barkada', NULL, true);

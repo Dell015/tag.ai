@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fitsPlayers, peopleLabel, playersNeeded } from '../players-needed';
-import { autoPool, findCard, ownedPackCards } from '@/lib/data/card-pool';
+import { libraryCards, findCard } from '@/lib/data/card-pool';
 
 describe('players needed', () => {
   it('reads group size from wording', () => {
@@ -23,10 +23,8 @@ describe('players needed', () => {
 
 describe('18+ cards stay out when the setting is off', () => {
   it('hides adult cards and adult packs', () => {
-    expect(autoPool([], false).some((c) => c.adult)).toBe(false);
-    expect(autoPool([], true).some((c) => c.adult)).toBe(true);
-    expect(ownedPackCards(['pack-afterdark'], false)).toHaveLength(0);
-    expect(ownedPackCards(['pack-afterdark'], true).length).toBeGreaterThan(0);
+    expect(libraryCards(false).some((c) => c.adult)).toBe(false);
+    expect(libraryCards(true).some((c) => c.adult)).toBe(true);
     expect(findCard('adult-001', false)).toBeUndefined();
     expect(findCard('adult-001', true)).toBeDefined();
   });

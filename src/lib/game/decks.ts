@@ -5,6 +5,7 @@
  */
 import type { GameMode } from '@/types/game';
 import type { QueuedCard } from '@/lib/game/escalation-engine';
+import { kindOf } from '@/lib/game/card-kinds';
 
 export type DeckId = 'icebreaker' | 'family' | 'life' | 'deep' | 'barkada' | 'lovers' | 'spicy' | 'adult' | 'chaos';
 
@@ -14,7 +15,7 @@ export interface DeckDef {
   blurb: string;
   /** Coins one card uses from the pot. Every stack costs 1 coin a card, Wild cards are always free. */
   price: number;
-  /** Base game mode: sets how likely each heat level is, entry heat and wild card gap. Its colour is the deck colour. */
+  /** Base game mode: sets how likely each intensity is, entry heat and wild card gap. Its colour is the deck colour. */
   mode: GameMode;
   /** Which cards belong to the deck. */
   has: (c: QueuedCard) => boolean;
@@ -33,7 +34,8 @@ const real = (c: QueuedCard) => c.cardType !== 'wild' && !c.adult;
 const inCats = (c: QueuedCard, cats: string[]) => cats.includes(c.category);
 const RISKY = ['sexual_content', 'past_relationships', 'death', 'trauma', 'mental_health', 'politics', 'religion'];
 
-export const DECKS: DeckDef[] = [
+/** Deck rules for cards that do not name their own deck. */
+const RULES: DeckDef[] = [
   { id: 'icebreaker', name: 'Icebreaker', blurb: 'Light questions for people who just met', price: 1, mode: 'icebreaker', ready: true, retired: true,
     has: (c) => real(c) && ((c.intensity <= 3 && inCats(c, ['hot_takes', 'hypotheticals', 'memories', 'dares'])) || c.intensity === 1) },
   { id: 'family', name: 'Family', blurb: 'Clean and safe for all ages', price: 1, mode: 'family', ready: true, retired: true,
@@ -46,34 +48,27 @@ export const DECKS: DeckDef[] = [
     has: (c) => real(c) && c.intensity >= 2 && inCats(c, ['roasts', 'hot_takes', 'dares', 'controversial', 'confessions']) },
   { id: 'lovers', name: 'Lovers', blurb: 'Love, trust and what you never said', price: 1, mode: 'lovers', ready: true,
     has: (c) => real(c) && c.intensity >= 2 && inCats(c, ['relationships', 'confessions', 'memories']) },
-  { id: 'spicy', name: 'Spicy', blurb: 'High heat from the first card', price: 1, mode: 'spicy', ready: true,
+  { id: 'spicy', name: 'Spicy', blurb: 'Bold from the first card', price: 1, mode: 'spicy', ready: true,
     has: (c) => real(c) && c.intensity >= 3 },
   { id: 'adult', name: 'Adult', blurb: 'Flirty to frank, for adults only', price: 1, mode: 'spicy', ready: true, adult: true,
     has: (c) => c.cardType !== 'wild' && !!c.adult },
-  { id: 'chaos', name: 'Shuffle everything', blurb: 'Every card from every deck in one pile, 18+ cards included', price: 1, mode: 'chaos', ready: true, includesAdult: true,
+  { id: 'chaos', name: 'Shuffle everything', blurb: 'Every deck in one pile, 18+ included', price: 1, mode: 'chaos', ready: true, includesAdult: true,
     // Every card some offered deck holds. Cards only the retired decks held (the mildest ones) stay out.
     has: (c) => c.cardType !== 'wild' && DECKS.some((d) => !d.retired && d.id !== 'chaos' && d.has(c)) },
 ];
+
+/** The decks. A card marked `only` belongs to that one deck and skips the rules above (D100). */
+export const DECKS: DeckDef[] = RULES.map((d) => (d.id === 'chaos' ? d : {
+  ...d,
+  has: (c: QueuedCard) => (c.only ? c.cardType !== 'wild' && c.only === d.id && !!c.adult === !!d.adult : d.has(c)),
+}));
 
 /** Decks players can pick: ready and not retired. */
 export const PLAYABLE_DECKS: DeckDef[] = DECKS.filter((d) => d.ready && !d.retired);
 export const isPlayable = (id: string): boolean => PLAYABLE_DECKS.some((d) => d.id === id);
 
-export const DECK_GROUPS: { label: string; hint: string; ids: DeckId[] }[] = [
-  { label: 'Real life', hint: 'Things people actually go through', ids: ['life', 'deep'] },
-  { label: 'Your crowd', hint: 'Made for who is at the table', ids: ['barkada', 'lovers'] },
-  { label: 'Turn it up', hint: 'More heat, more stories', ids: ['spicy', 'adult'] },
-  { label: 'Or shuffle it all', hint: 'No rules about what comes next', ids: ['chaos'] },
-];
-
 export const DECK_BY_ID: Record<DeckId, DeckDef> = Object.fromEntries(DECKS.map((d) => [d.id, d])) as Record<DeckId, DeckDef>;
 export const deckOf = (id: string): DeckDef | undefined => DECK_BY_ID[id as DeckId];
-
-/** A session is a deck played for a set number of cards: Short or Long. */
-export const SESSIONS = { short: 10, long: 30 } as const;
-export type SessionLength = keyof typeof SESSIONS;
-/** Cards offered when the table runs out and wants to keep going (10 coins). */
-export const MORE_CARDS = 10;
 
 export type Basket = Partial<Record<DeckId, number>>;
 
@@ -100,18 +95,55 @@ const rank = (s: string): number => {
   return h >>> 0;
 };
 
+/** What a card feels like at the table. Free cards are spread over these, so a starter set is not 29 truths and a dare. */
+const flavour = (c: QueuedCard): string => `${c.everyone ? 'everyone-' : ''}${kindOf(c)}`;
+
+const freeSets = new WeakMap<QueuedCard[], Map<DeckId, QueuedCard[]>>();
+
 /**
- * The free starter cards of a deck: picked by deck and card id, so every phone and every game gets the same ones,
- * and decks that share cards do not give away the same 30 (D98).
+ * The free starter cards of every deck, worked out together (D100). The decks take turns: each one adds a card of the
+ * type it has least of so far, and a card one deck took is gone for the others. So every deck's 30 are spread over its
+ * card types and no card is free in two decks. It only depends on the cards, so every phone gets the same sets.
  */
-export function freeCards(cards: QueuedCard[], deckId: DeckId): QueuedCard[] {
-  return [...cards].sort((a, b) => rank(`${deckId}:${a.id}`) - rank(`${deckId}:${b.id}`)).slice(0, FREE_CARDS);
+function freeSetsOf(library: QueuedCard[]): Map<DeckId, QueuedCard[]> {
+  const known = freeSets.get(library);
+  if (known) return known;
+  const decks = RULES.filter((d) => d.ready && !d.retired && d.id !== 'chaos').map((d) => {
+    const piles = new Map<string, QueuedCard[]>();
+    deckPool(DECK_BY_ID[d.id], library).forEach((c) => { const k = flavour(c); const p = piles.get(k); if (p) p.push(c); else piles.set(k, [c]); });
+    piles.forEach((p) => p.sort((a, b) => rank(`${d.id}:${a.id}`) - rank(`${d.id}:${b.id}`)));
+    return { id: d.id, piles: Array.from(piles.entries()).sort(([a], [b]) => (a < b ? -1 : 1)).map(([, cards]) => ({ cards, at: 0, taken: 0 })), out: [] as QueuedCard[] };
+  });
+  const gone = new Set<string>();
+  let moved = true;
+  while (moved) {
+    moved = false;
+    for (const d of decks) {
+      if (d.out.length >= FREE_CARDS) continue;
+      d.piles.forEach((p) => { while (p.at < p.cards.length && gone.has(p.cards[p.at].id)) p.at += 1; });
+      const pile = d.piles.filter((p) => p.at < p.cards.length).sort((a, b) => a.taken - b.taken)[0];
+      if (!pile) continue;
+      const card = pile.cards[pile.at];
+      gone.add(card.id); pile.at += 1; pile.taken += 1; d.out.push(card); moved = true;
+    }
+  }
+  const sets = new Map(decks.map((d) => [d.id, d.out]));
+  freeSets.set(library, sets);
+  return sets;
 }
+
+/** The free starter cards of one deck. `library` is every card the player could have, not just this deck's. */
+export const freeCards = (library: QueuedCard[], deckId: DeckId): QueuedCard[] => freeSetsOf(library).get(deckId) ?? [];
 
 /** What a player can draw from one deck: all of it once unlocked, otherwise its free starter cards. */
 export function playPool(deck: DeckDef, library: QueuedCard[], owned: readonly string[]): QueuedCard[] {
-  const all = deckPool(deck, library);
-  return ownsDeck(owned, deck.id) ? all : freeCards(all, deck.id);
+  return ownsDeck(owned, deck.id) ? deckPool(deck, library) : freeCards(library, deck.id);
+}
+
+/** Cards in a deck the player could not play before unlocking it: not in a deck they own and not free anywhere (D100). */
+export function newCards(deckId: DeckId, library: QueuedCard[], owned: readonly string[]): number {
+  const have = new Set(PLAYABLE_DECKS.filter((d) => d.id !== 'chaos').flatMap((d) => playPool(d, library, owned)).map((c) => c.id));
+  return deckPool(DECK_BY_ID[deckId], library).filter((c) => !have.has(c.id)).length;
 }
 
 /** Adds baskets together (the shared basket plus each player's own). */

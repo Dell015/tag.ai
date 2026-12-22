@@ -40,7 +40,7 @@ export const GAME_MODES: Record<GameMode, GameModeConfig> = {
   },
   barkada: {
     name: 'Barkada',
-    description: 'For the squad, fun with a bit of heat',
+    description: 'For the squad, fun and a bit bold',
     audienceTag: 'Close friends',
     entryHeat: 2,
     poolDistribution: {

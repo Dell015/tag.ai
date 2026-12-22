@@ -51,17 +51,45 @@ export function penaltyFor(card: { cardType: string; kind?: CardKind; intensity:
   return 1;
 }
 
+type AskCard = { cardType?: string; kind?: CardKind; everyone?: boolean; ask?: 'agree' | 'rather'; text?: string };
+
+/** Whole-table votes: is it a side to take, or two things to choose between? A question mark is the fallback for rows without `ask`. */
+export function askOf(card: AskCard): 'agree' | 'rather' | null {
+  if (!card.everyone || card.kind !== 'vote') return null;
+  return card.ask ?? (/\bor\b.*\?\s*$/i.test(card.text ?? '') ? 'rather' : 'agree');
+}
+
+/** The word on top of a card. Whole-table cards say how the table answers, so the text does not have to (D100). */
+export function cardLabel(card: AskCard & { cardType: string }): string {
+  const ask = askOf(card);
+  if (ask) return ask === 'rather' ? 'Would you rather' : 'Agree or disagree';
+  return card.everyone ? 'Everyone answers' : KIND_META[kindOf(card)].label;
+}
+
+/** What the vote countdown ends on. */
+export function voteEnding(card: AskCard): { word: string; line: string } {
+  const ask = askOf(card);
+  if (ask === 'agree') return { word: 'Vote!', line: 'Thumbs up or down.' };
+  if (ask === 'rather') return { word: 'Vote!', line: 'Say your pick.' };
+  return { word: 'Point!', line: 'Everyone points at once.' };
+}
+
+/** "That many players" cards: true when the die asks for more people than are playing. Counting around the table still works. */
+export const rollsPastTable = (text: string, roll: number, players: number): boolean =>
+  players > 0 && roll > players && /that many players/i.test(text) && !/count that many/i.test(text);
+
 /**
- * The consequence line at the bottom of a card, after "Fail or refuse:".
- * Non-drinking: refusing a truth costs a dare, refusing a dare costs a truth, anything else costs either,
- * and the group picks it. Whole-table cards (everyone) let the person choose: drink, truth or dare.
+ * The line at the bottom of a card: what refusing (or failing) costs. Skipping is always free, so it is not here.
+ * Truths can only be refused, everything else can also be failed. Non-drinking: refusing a truth costs a dare,
+ * a dare costs a truth, anything else costs either. Whole-table cards let the person choose.
  */
-export function penaltyText(shots: number, nonDrinking: boolean, card?: { kind?: CardKind; cardType?: string; everyone?: boolean }): string {
+export function penaltyLine(shots: number, nonDrinking: boolean, card?: { kind?: CardKind; cardType?: string; everyone?: boolean }): string {
   const k = card?.cardType ? kindOf({ cardType: card.cardType, kind: card.kind }) : undefined;
   const n = (one: string, many: string) => (shots === 1 ? one : `${shots} ${many}`);
-  if (card?.everyone) return nonDrinking ? 'answer a truth or do a dare, your pick' : `take ${n('a shot', 'shots')}, or answer a truth or do a dare, your pick`;
-  if (!nonDrinking) return `take ${n('a shot', 'shots')}`;
-  if (k === 'truth') return `do ${n('a dare', 'dares')} the group picks`;
-  if (k === 'dare') return `answer ${n('a truth', 'truths')} the group picks`;
-  return `answer a truth or do a dare the group picks${shots > 1 ? `, ${shots} times` : ''}`;
+  if (card?.everyone) return nonDrinking ? 'Refuse: truth or dare' : `Refuse: ${n('shot', 'shots')}, truth or dare`;
+  const start = k === 'truth' ? 'Refuse:' : 'Fail or refuse:';
+  if (!nonDrinking) return `${start} take ${n('a shot', 'shots')}`;
+  if (k === 'truth') return `${start} do ${n('a dare', 'dares')}`;
+  if (k === 'dare') return `${start} answer ${n('a truth', 'truths')}`;
+  return `${start} truth or dare${shots > 1 ? `, ${shots} times` : ''}`;
 }

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { autoPool } from '@/lib/data/card-pool';
+import { libraryCards } from '@/lib/data/card-pool';
 import { DECKS } from '../decks';
 
 /**
  * Checks that every new card, from any file, has to pass. The reasons are in docs/CARD_GUIDE.md section 13.
  */
-const cards = autoPool([], true).filter((c) => c.cardType !== 'wild');
+const cards = libraryCards(true).filter((c) => c.cardType !== 'wild');
 const words = (t: string) => new Set(t.toLowerCase().replace(/\{[a-z]+\}/g, '').replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter((w) => w.length > 2));
 const similarity = (a: Set<string>, b: Set<string>) => {
   let both = 0;

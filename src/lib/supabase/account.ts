@@ -75,7 +75,7 @@ const authText = (m: string | undefined, fallback: string): string => {
   if (/password should be|weak password|at least/i.test(t)) return 'Use a password with at least 8 characters.';
   if (/rate limit|too many/i.test(t)) return 'Too many tries. Wait a minute and try again.';
   if (/failed to fetch|network|load failed/i.test(t)) return 'No connection. Check your internet and try again.';
-  if (/email not confirmed/i.test(t)) return 'This account is not confirmed yet. Ask for help at the table.';
+  if (/email not confirmed/i.test(t)) return "This account isn't confirmed yet. Email us for help.";
   if (!t || /^[{[]/.test(t)) return fallback;
   return t;
 };
@@ -254,7 +254,6 @@ export async function loadContent(): Promise<Result<RemoteContent>> {
   if (c.error) return { ok: false, error: msg(c.error) };
   if (t.error) return { ok: false, error: msg(t.error) };
   const cards: QueuedCard[] = [];
-  const packs: Record<string, QueuedCard[]> = {};
   for (const r of (c.data ?? []) as unknown as CardRow[]) {
     const card: QueuedCard = {
       ...(r.extra ?? {}),
@@ -263,8 +262,8 @@ export async function loadContent(): Promise<Result<RemoteContent>> {
       ...(r.adult ? { adult: true } : {}),
       ...(r.wild_type ? { wildCardType: r.wild_type as QueuedCard['wildCardType'] } : {}),
     };
-    if (r.pack_id) (packs[r.pack_id] ??= []).push(card);
-    else cards.push(card);
+    // Until migration 046 runs, the old shop packs are still separate: leave those out.
+    if (!r.pack_id) cards.push(card);
   }
   const topics = ((t.data ?? []) as unknown as TopicRow[]).map((r): TalkTopic => ({
     id: r.id, group: r.group as TalkTopic['group'], text: r.text, topics: r.topics ?? [],
@@ -272,7 +271,7 @@ export async function loadContent(): Promise<Result<RemoteContent>> {
     ...(r.deeper ? { deeper: r.deeper } : {}),
     ...(r.a ? { a: r.a } : {}), ...(r.b ? { b: r.b } : {}),
   }));
-  return { ok: true, data: { cards, topics, packs } };
+  return { ok: true, data: { cards, topics } };
 }
 
 // ─── Admin ───────────────────────────────────────────────────────────────────

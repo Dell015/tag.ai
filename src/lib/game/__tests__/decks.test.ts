@@ -1,18 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { DECKS, DECK_BY_ID, basketHasAdult, basketCards, basketCost, basketNames, deckPool, sumBaskets, SESSIONS, MORE_CARDS } from '../decks';
+import { DECKS, DECK_BY_ID, basketHasAdult, basketCards, basketCost, basketNames, deckPool, sumBaskets } from '../decks';
 import { buildBasketQueue, modeForBasket } from '../card-queue-builder';
 import { cardCost, gameBasket, owedForBasket } from '../pot';
-import { autoPool } from '@/lib/data/card-pool';
+import { libraryCards } from '@/lib/data/card-pool';
 
-const library = autoPool([], true);
+const library = libraryCards(true);
 const opts = { comfortFilters: [], trashedCardIds: [], playerCount: 4 };
 
 describe('deck prices', () => {
   it('every stack costs 1 coin a card', () => DECKS.forEach((d) => expect(d.price).toBe(1)));
-  it('a short session is 10 cards and a long one is 30', () => {
-    expect(SESSIONS).toEqual({ short: 10, long: 30 });
-    expect(MORE_CARDS).toBe(10);
-  });
 });
 
 describe('deck pools', () => {
@@ -101,11 +97,10 @@ describe('buildBasketQueue', () => {
   });
 
   it('Icebreaker and Family are retired: not offered, but their names still resolve for old data', async () => {
-    const { PLAYABLE_DECKS, DECK_GROUPS, DECK_BY_ID } = await import('@/lib/game/decks');
+    const { PLAYABLE_DECKS, DECK_BY_ID } = await import('@/lib/game/decks');
     const ids = PLAYABLE_DECKS.map((d) => d.id);
     expect(ids).not.toContain('icebreaker');
     expect(ids).not.toContain('family');
-    expect(DECK_GROUPS.flatMap((g) => g.ids)).not.toContain('icebreaker');
     expect(DECK_BY_ID.icebreaker.name).toBe('Icebreaker');
   });
 });

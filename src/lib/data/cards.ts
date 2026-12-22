@@ -6,7 +6,7 @@ export const CURATED_CARDS: QueuedCard[] = [
     "id": "card-001",
     "text": "Jollibee is better than McDo. Fight me.",
     "cardType": "question",
-    "intensity": 1,
+    "intensity": 2,
     "category": "hot_takes",
     "topics": [
       "food",
@@ -21,17 +21,6 @@ export const CURATED_CARDS: QueuedCard[] = [
     "category": "hot_takes",
     "topics": [
       "food",
-      "opinions"
-    ]
-  },
-  {
-    "id": "card-003",
-    "text": "Jeepney or Grab? Which one is the real Filipino commute?",
-    "cardType": "question",
-    "intensity": 1,
-    "category": "hot_takes",
-    "topics": [
-      "lifestyle",
       "opinions"
     ]
   },
@@ -110,17 +99,6 @@ export const CURATED_CARDS: QueuedCard[] = [
     "topics": [
       "opinions",
       "controversial"
-    ]
-  },
-  {
-    "id": "card-011",
-    "text": "Stand up and defend your hottest take for 30 seconds. The group votes if you convinced them.",
-    "cardType": "action",
-    "intensity": 2,
-    "category": "hot_takes",
-    "topics": [
-      "opinions",
-      "challenge"
     ]
   },
   {
@@ -313,17 +291,6 @@ export const CURATED_CARDS: QueuedCard[] = [
     ]
   },
   {
-    "id": "card-029",
-    "text": "What's the funniest tito/tita moment from a family reunion?",
-    "cardType": "question",
-    "intensity": 2,
-    "category": "memories",
-    "topics": [
-      "family",
-      "humor"
-    ]
-  },
-  {
     "id": "card-030",
     "text": "What's something you did as a teen that your parents still don't know about?",
     "cardType": "question",
@@ -365,18 +332,6 @@ export const CURATED_CARDS: QueuedCard[] = [
     "topics": [
       "embarrassment",
       "vulnerability"
-    ]
-  },
-  {
-    "id": "card-034",
-    "text": "Recreate a pose from your most embarrassing childhood photo. The group guesses the story.",
-    "cardType": "action",
-    "intensity": 2,
-    "category": "memories",
-    "topics": [
-      "childhood",
-      "challenge",
-      "humor"
     ]
   },
   {
@@ -781,18 +736,6 @@ export const CURATED_CARDS: QueuedCard[] = [
     ]
   },
   {
-    "id": "card-072",
-    "text": "Is it smart to let your tita set you up with someone?",
-    "cardType": "question",
-    "intensity": 3,
-    "category": "controversial",
-    "topics": [
-      "family",
-      "dating",
-      "culture"
-    ]
-  },
-  {
     "id": "card-073",
     "text": "Is it okay to cut off family if they're toxic?",
     "cardType": "question",
@@ -837,18 +780,6 @@ export const CURATED_CARDS: QueuedCard[] = [
       "money",
       "love",
       "values"
-    ]
-  },
-  {
-    "id": "card-077",
-    "text": "Pick the most controversial opinion you hold. The group debates you for 1 minute and you cannot back down.",
-    "cardType": "action",
-    "intensity": 3,
-    "category": "controversial",
-    "topics": [
-      "opinions",
-      "debate",
-      "challenge"
     ]
   },
   {
@@ -905,17 +836,6 @@ export const CURATED_CARDS: QueuedCard[] = [
     "topics": [
       "friends",
       "humor"
-    ]
-  },
-  {
-    "id": "card-083",
-    "text": "What's one thing everyone thinks about someone here but no one says?",
-    "cardType": "question",
-    "intensity": 4,
-    "category": "roasts",
-    "topics": [
-      "friends",
-      "honesty"
     ]
   },
   {
@@ -1092,22 +1012,10 @@ export const CURATED_CARDS: QueuedCard[] = [
     ]
   },
   {
-    "id": "card-099",
-    "text": "Everyone closes their eyes. Say one thing you have never told this group out loud. Nobody opens their eyes until you are done.",
-    "cardType": "action",
-    "intensity": 4,
-    "category": "deep_philosophical",
-    "topics": [
-      "vulnerability",
-      "trust",
-      "honesty"
-    ]
-  },
-  {
     "id": "card-100",
     "text": "Rice is not optional. It is a human right. Agree or disagree?",
     "cardType": "question",
-    "intensity": 1,
+    "intensity": 2,
     "category": "hot_takes",
     "topics": [
       "food",
@@ -1140,7 +1048,7 @@ export const CURATED_CARDS: QueuedCard[] = [
   },
   {
     "id": "card-103",
-    "text": "Do you believe in ligaw (courtship) or is it outdated?",
+    "text": "Is courtship still worth it, or is it outdated?",
     "cardType": "question",
     "intensity": 2,
     "category": "relationships",
@@ -1176,7 +1084,7 @@ export const CURATED_CARDS: QueuedCard[] = [
   },
   {
     "id": "card-106",
-    "text": "What chismis (gossip) did you spread that you feel bad about?",
+    "text": "What gossip did you spread that you feel bad about?",
     "cardType": "question",
     "intensity": 3,
     "category": "confessions",
@@ -1231,17 +1139,6 @@ export const CURATED_CARDS: QueuedCard[] = [
       "food",
       "culture",
       "choices"
-    ]
-  },
-  {
-    "id": "card-111",
-    "text": "If this barkada had a reality TV show, what would the title be?",
-    "cardType": "question",
-    "intensity": 2,
-    "category": "hypotheticals",
-    "topics": [
-      "friends",
-      "humor"
     ]
   },
   {
@@ -1352,29 +1249,6 @@ export const CURATED_CARDS: QueuedCard[] = [
     ]
   },
   {
-    "id": "card-121",
-    "text": "What's the funniest baon (packed lunch) you ever brought to school?",
-    "cardType": "question",
-    "intensity": 1,
-    "category": "memories",
-    "topics": [
-      "food",
-      "school",
-      "childhood"
-    ]
-  },
-  {
-    "id": "card-122",
-    "text": "Pick an animal for each person in this group and say why.",
-    "cardType": "question",
-    "intensity": 1,
-    "category": "roasts",
-    "topics": [
-      "friends",
-      "humor"
-    ]
-  },
-  {
     "id": "card-123",
     "text": "Who in this group would you trust with your phone unlocked for 5 minutes?",
     "cardType": "question",
@@ -1387,7 +1261,7 @@ export const CURATED_CARDS: QueuedCard[] = [
   },
   {
     "id": "card-124",
-    "text": "What's the most maarte (high-maintenance) thing about you?",
+    "text": "What is the most high-maintenance thing about you?",
     "cardType": "question",
     "intensity": 2,
     "category": "confessions",
@@ -1544,7 +1418,7 @@ export const CURATED_CARDS: QueuedCard[] = [
   },
   {
     "id": "card-138",
-    "text": "What kind of tito or tita do you want to be someday? Papunta ka na ba doon?",
+    "text": "What kind of tito or tita do you want to be someday? Are you on your way there?",
     "cardType": "question",
     "intensity": 2,
     "category": "deep_philosophical",
@@ -1576,7 +1450,7 @@ export const CURATED_CARDS: QueuedCard[] = [
   },
   {
     "id": "card-141",
-    "text": "Are you actually happy, or sanay ka na lang?",
+    "text": "Are you actually happy, or just used to it?",
     "cardType": "question",
     "intensity": 3,
     "category": "deep_philosophical",
@@ -1587,7 +1461,7 @@ export const CURATED_CARDS: QueuedCard[] = [
   },
   {
     "id": "card-142",
-    "text": "If your life stays exactly like this for 10 more years, okay ka lang ba doon?",
+    "text": "If your life stays exactly like this for 10 more years, are you okay with that?",
     "cardType": "question",
     "intensity": 3,
     "category": "deep_philosophical",
@@ -1631,7 +1505,7 @@ export const CURATED_CARDS: QueuedCard[] = [
   },
   {
     "id": "card-146",
-    "text": "Do you love your job, or just the sahod?",
+    "text": "Do you love your job, or just the salary?",
     "cardType": "question",
     "intensity": 3,
     "category": "deep_philosophical",
@@ -1730,7 +1604,7 @@ export const CURATED_CARDS: QueuedCard[] = [
   },
   {
     "id": "card-155",
-    "text": "At what age did you think your life would be \"ayos na\"? Ayos na ba?",
+    "text": "At what age did you think your life would be all figured out? Is it?",
     "cardType": "question",
     "intensity": 3,
     "category": "deep_philosophical",
@@ -1741,7 +1615,7 @@ export const CURATED_CARDS: QueuedCard[] = [
   },
   {
     "id": "card-156",
-    "text": "What do you keep telling yourself is fine, pero hindi naman?",
+    "text": "What do you keep telling yourself is fine when it isn't?",
     "cardType": "question",
     "intensity": 3,
     "category": "deep_philosophical",
@@ -1873,7 +1747,7 @@ export const CURATED_CARDS: QueuedCard[] = [
   },
   {
     "id": "card-168",
-    "text": "Where will this barkada be in 10 years? Magkakasama pa ba tayo?",
+    "text": "Where will this barkada be in 10 years? Will we still be together?",
     "cardType": "question",
     "intensity": 3,
     "category": "deep_philosophical",
@@ -2050,7 +1924,7 @@ export const CURATED_CARDS: QueuedCard[] = [
   },
   {
     "id": "card-184",
-    "text": "Your life has a reset button, but you'd lose everyone you know. Pipindutin mo ba?",
+    "text": "Your life has a reset button, but you'd lose everyone you know. Do you press it?",
     "cardType": "question",
     "intensity": 4,
     "category": "hypotheticals",
@@ -2074,7 +1948,7 @@ export const CURATED_CARDS: QueuedCard[] = [
     "id": "card-186",
     "text": "Tabo or bidet? Defend your answer.",
     "cardType": "question",
-    "intensity": 1,
+    "intensity": 2,
     "category": "controversial",
     "topics": [
       "opinions",
@@ -2083,9 +1957,9 @@ export const CURATED_CARDS: QueuedCard[] = [
   },
   {
     "id": "card-187",
-    "text": "Ketchup or gravy on fried chicken? Walang \"pareho\".",
+    "text": "Ketchup or gravy on fried chicken? You can't say both.",
     "cardType": "question",
-    "intensity": 1,
+    "intensity": 2,
     "category": "controversial",
     "topics": [
       "food",
@@ -2094,9 +1968,9 @@ export const CURATED_CARDS: QueuedCard[] = [
   },
   {
     "id": "card-188",
-    "text": "Is it okay to wear tsinelas to the mall?",
+    "text": "Is it okay to wear tsinelas (slippers) to the mall?",
     "cardType": "question",
-    "intensity": 1,
+    "intensity": 2,
     "category": "controversial",
     "topics": [
       "opinions",
@@ -2118,7 +1992,7 @@ export const CURATED_CARDS: QueuedCard[] = [
     "id": "card-190",
     "text": "Should videoke be banned after 10 PM?",
     "cardType": "question",
-    "intensity": 1,
+    "intensity": 2,
     "category": "controversial",
     "topics": [
       "culture",
@@ -2129,7 +2003,7 @@ export const CURATED_CARDS: QueuedCard[] = [
     "id": "card-191",
     "text": "Does Christmas really start in September?",
     "cardType": "question",
-    "intensity": 1,
+    "intensity": 2,
     "category": "controversial",
     "topics": [
       "celebrations",
@@ -2140,7 +2014,7 @@ export const CURATED_CARDS: QueuedCard[] = [
     "id": "card-192",
     "text": "Your 13th month pay: save it or enjoy it?",
     "cardType": "question",
-    "intensity": 1,
+    "intensity": 2,
     "category": "controversial",
     "topics": [
       "money",
@@ -2160,9 +2034,9 @@ export const CURATED_CARDS: QueuedCard[] = [
   },
   {
     "id": "card-194",
-    "text": "You got too much sukli. Do you have to give it back?",
+    "text": "The store gave you too much change. Do you give it back?",
     "cardType": "question",
-    "intensity": 1,
+    "intensity": 2,
     "category": "controversial",
     "topics": [
       "money",
@@ -2171,9 +2045,9 @@ export const CURATED_CARDS: QueuedCard[] = [
   },
   {
     "id": "card-195",
-    "text": "Should paputok be banned on New Year's Eve?",
+    "text": "Should fireworks be banned on New Year's Eve?",
     "cardType": "question",
-    "intensity": 1,
+    "intensity": 2,
     "category": "controversial",
     "topics": [
       "celebrations",
@@ -2237,7 +2111,7 @@ export const CURATED_CARDS: QueuedCard[] = [
   },
   {
     "id": "card-201",
-    "text": "Should ninongs and ninangs give money every Christmas until the inaanak turns 18?",
+    "text": "Should godparents give money every Christmas until the kid turns 18?",
     "cardType": "question",
     "intensity": 2,
     "category": "controversial",
@@ -2259,7 +2133,7 @@ export const CURATED_CARDS: QueuedCard[] = [
   },
   {
     "id": "card-203",
-    "text": "A friend who owes you money just posted their Boracay trip. Pwede mo bang singilin sa comments?",
+    "text": "A friend who owes you money just posted their Boracay trip. Can you ask for it in the comments?",
     "cardType": "question",
     "intensity": 2,
     "category": "controversial",
@@ -2292,7 +2166,7 @@ export const CURATED_CARDS: QueuedCard[] = [
   },
   {
     "id": "card-206",
-    "text": "What matters more, a diploma or diskarte?",
+    "text": "What matters more, a diploma or street smarts?",
     "cardType": "question",
     "intensity": 2,
     "category": "controversial",
@@ -2369,7 +2243,7 @@ export const CURATED_CARDS: QueuedCard[] = [
   },
   {
     "id": "card-213",
-    "text": "Is it wrong to come home from abroad without pasalubong?",
+    "text": "Is it wrong to come home from abroad without gifts for everyone?",
     "cardType": "question",
     "intensity": 2,
     "category": "controversial",
@@ -2555,7 +2429,7 @@ export const CURATED_CARDS: QueuedCard[] = [
   },
   {
     "id": "card-230",
-    "text": "Is it okay to use a backer to get a job?",
+    "text": "Is it okay to use a connection to get a job?",
     "cardType": "question",
     "intensity": 3,
     "category": "controversial",

@@ -12,7 +12,7 @@ import type { Basket, DeckId } from '@/lib/game/decks';
 import { generateRoomCode } from '@/lib/validators';
 
 /** A game played from the player's own cards instead of a built-in deck. */
-export interface GameSource { kind: 'liked' | 'stack' | 'pack'; id: string; name: string }
+export interface GameSource { kind: 'liked' | 'stack'; id: string; name: string }
 
 export interface RoomConfig {
   cardCountTarget: number;
@@ -20,6 +20,8 @@ export interface RoomConfig {
   /** Extra decks mixed with the main one. */
   extraModes?: GameMode[];
   comfortFilters: string[];
+  /** The table changed the topics for this game, so the host's own list from Settings no longer replaces them (D100). */
+  topicsSet?: boolean;
   drinkRuleTemplate: string | null;
   customDrinkRules: string[];
   nonDrinkingMode: boolean;
@@ -30,7 +32,7 @@ export interface RoomConfig {
   shares?: Record<string, number>;
   /** Short (10 cards) or Long (30 cards). The basket holds the deck and the count. */
   session?: 'short' | 'long';
-  /** Own stack, liked cards or an owned pack. When set, the basket is not used. */
+  /** Own deck or liked cards. When set, the basket is not used. */
   source?: GameSource;
   /** Decks and own cards chosen to play together (duplicates are removed). The pot decides how many cards are played. */
   picks?: { decks: DeckId[]; sources: GameSource[] };

@@ -172,7 +172,8 @@ describe('heat pace', () => {
 describe('card text quality', () => {
   const all = () => [...libraryCards(true)];
   it('has no em dash, exclamation mark or doubled space in any card', () => {
-    const bad = all().filter((c) => /[—!]|  /.test(c.text) || (c.outcomes ?? []).some((o) => /[—!]/.test(o)));
+    // social-058 ends in "Malas!": the owner approved that one (D100).
+    const bad = all().filter((c) => c.id !== 'social-058').filter((c) => /[—!]|  /.test(c.text) || (c.outcomes ?? []).some((o) => /[—!]/.test(o)));
     expect(bad.map((c) => c.text)).toEqual([]);
   });
   it('never writes a drink word directly, so non-drinking tables work', () => {

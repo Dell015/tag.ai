@@ -2,7 +2,7 @@
 
 How every kind of card works, the rules each one must follow, and how to make a new one. Read this before adding cards. The older `docs/CATEGORIES.md` covers the nine topic categories and the topic filter; this file covers card kinds, wild cards, rules, penalties and the writing constraints. Where they disagree, this file wins for anything about kinds, wild cards, rules and penalties.
 
-Last updated 2026-10-16.
+Last updated 2026-12-23. Section 17 (D100) wins where an older part disagrees.
 
 ## 1. The three ideas that are easy to mix up
 
@@ -12,7 +12,7 @@ Last updated 2026-10-16.
 | Kind | How a card is played: truth, dare, dice, coin, bottle, wheel, timer, vote, rule. Sets the tool on the card and the colour of the tool screen. | `src/lib/game/card-kinds.ts` |
 | Wild card | A free, one-off challenge for the whole table, inserted between cards. Not part of any deck, never costs coins. | `src/lib/game/wild-cards.ts` |
 
-A card belongs to a deck because of its category and intensity, and has a kind because of how it is played. You never tag a card with a deck.
+A card belongs to a deck because of its category and intensity, and has a kind because of how it is played. You do not tag a card with a deck, except with `only` (section 17).
 
 ## 2. Fields on a card
 
@@ -20,12 +20,12 @@ A card is a `QueuedCard` (`src/lib/game/escalation-engine.ts`).
 
 | Field | Required | Meaning |
 |---|---|---|
-| `id` | yes | Unique. Library `card-001`, adult `adult-001`, tool and rule cards `play-001`, adult tool cards `play-adult-001`, packs `<pack>-<n>`. Never reuse or renumber an id: saved and trashed cards point at it. |
+| `id` | yes | Unique. Library `card-001`, adult `adult-001`, tool and rule cards `play-001`, adult tool cards `play-adult-001`, old packs `<pack>-<n>`, one-deck cards `only-deep-01` and `only-spicy-01`. Never reuse or renumber an id: saved and trashed cards point at it. |
 | `text` | yes | What the table reads. See section 8 for the writing rules. |
 | `cardType` | yes | `question` or `action`. Wild cards are generated, never written by hand. |
 | `intensity` | yes | 1 to 5 (section 4). |
 | `category` | yes | One of the nine: `hot_takes`, `relationships`, `memories`, `confessions`, `dares`, `hypotheticals`, `controversial`, `roasts`, `deep_philosophical`. |
-| `topics` | yes | Snake_case tags the comfort filter matches (`money`, `ex`, `politics`...). Use `[]` if none apply. Adult cards use `['adult']`. |
+| `topics` | yes | Snake_case tags the comfort filter matches (`money`, `ex`, `politics`...). Use `[]` if none apply. Adult cards start with `'adult'` and add `sexual_content` and `past_relationships` when they fit. |
 | `kind` | no | Missing means truth for a question and dare for an action. Set it for dice, coin, bottle, wheel, timer, vote and rule. |
 | `tool` | per kind | Settings for the tool: `dice` (1 or 2), `labels` (wheel), `seconds` (timer, vote). |
 | `outcomes` | per kind | What each result means. Dice with one die: six lines. Coin: two lines (heads, tails). |
@@ -182,7 +182,7 @@ These are hard rules, checked by tests where noted.
 3. **Sentence case.** No all caps, no exclamation marks in wild card copy (test).
 4. **Plain words, short.** One idea per card. If it needs two sentences, the second is the consequence or the instruction.
 5. **Say what to do.** "Do 10 jumping jacks", not "Time to get moving".
-6. **Filipino context where natural.** Jollibee, jeepney, videoke, Pasko, "po", teleserye, barkada. Light Taglish is fine. Do not force it.
+6. **Filipino context where natural.** Jollibee, jeepney, videoke, Pasko, "po", teleserye, barkada. A Tagalog word can add flavor, but the card must make sense without it.
 7. **Tease, never humiliate.** "Who in this room" cards pick a funny winner; they never target body, appearance, race, religion, disability, money problems or trauma.
 8. **No real people** by name, and no celebrity cards that mock a person.
 9. **Drink words use tokens**, so non-drinking tables work:
@@ -238,7 +238,7 @@ Cards that need a minimum are dropped from games with fewer players. Bottle and 
    - Truths and dares for the library: add to `supabase/seed/cards.sql`, then run `node scripts/seed-to-ts.mjs` to regenerate `src/lib/data/cards.ts` (do not edit that file by hand). To retire a card, change its last value from `true` to `false`: it keeps its id slot so saved card ids stay valid.
    - 18+ questions and dares: `src/lib/data/adult-cards.ts`.
    - Dice, coin, bottle, wheel, timer, vote and rule cards: a row in `ROWS` in `src/lib/data/tool-cards.ts`.
-   - Shop packs: `src/lib/data/shop-catalogue.ts`.
+   - Cards for one deck only, and the old pack cards: `src/lib/data/only-cards.ts`.
 7. **Run `npm test` and `npm run lint`.** The tests check unique ids, six outcomes on one-die dice cards, two on coin cards, labels on wheels, seconds on timers, `rule` on rule cards, no em dash, no emoji, Family cards at level 2 or below, and penalties between 1 and 3.
 8. **Play it once.** Reveal it, use the tool, read the bottom line. If you cannot explain it in one breath, simplify it.
 
@@ -299,7 +299,7 @@ Six kinds of question work:
 6. **Confessing.** "Ano ang pinakamalaking pinagsisisihan mo ngayong taon?"
 
 How to write them:
-- Taglish, the way the question would be asked online. Do not translate it stiffly.
+- Plain English since D100. Keep the way it would be asked out loud.
 - One question, one sentence. No "and" chains.
 - Heat by how personal it is: opinions and purchases are 1 to 2, exes and regrets 3 to 4, a secret never told 5.
 - Gossip never names a real person, and no card needs anyone outside the table.
@@ -316,7 +316,7 @@ How to write them:
 | Deep | Slow, honest, a little uncomfortable | Anong sorry ang hindi mo pa nasasabi? |
 | Barkada | Banter, a roast the squad can take | Sino ang pinaka-marites sa grupo ninyo? |
 | Lovers | Love, trust, what was never said | Saan ka nagkulang sa huling relationship mo? |
-| Spicy | High heat from the first card | Ano ang pinakamasamang nagawa mo na hindi mo pa nasasabi? |
+| Spicy | Bold from the first card | Ano ang pinakamasamang nagawa mo na hindi mo pa nasasabi? |
 
 ## 16. New cards go live safely
 
@@ -330,3 +330,28 @@ A card added to the database starts `pending` unless the running app already und
 - **Drink words** only through `{drink}`, `{shot}` and `{shots}`, so non-drinking mode turns every one into a dare. A rule or action must not assume anyone is drinking ("cheers before every drink").
 - **Free cards:** each deck gives 30 free cards picked by card id, so every card can end up in someone's free set. Keep every card strong.
 - Tool and social cards are numbered by position in their files: change a card in place, never insert or delete rows in the middle.
+
+## 17. The D100 card pass (2026-12-23)
+
+**Language.** Cards are in plain English. One Tagalog word for flavor is fine ("Naku", "barkada").
+
+**Whole-table cards do not explain themselves.** The label on the card says how the table answers, so leave "Agree or disagree?", "Pick a side on 3" and "Everyone answers:" out of the text.
+
+| Label | How to make it | The countdown ends on |
+|---|---|---|
+| Agree or disagree | `kind: 'vote'`, `everyone: true`, `ask: 'agree'`. Write a statement. | Vote! Thumbs up or down. |
+| Would you rather | `kind: 'vote'`, `everyone: true`, `ask: 'rather'`. Write two choices and end with a question mark. | Vote! Say your pick. |
+| Everyone answers | `kind: 'truth'`, `everyone: true`. Write a question. | no countdown |
+| Vote | `kind: 'vote'` alone: "Who here...?" and what the winner does. | Point! |
+
+**Cards for one deck.** `only: 'deep'` puts a card in that deck and no other. Shuffle everything still deals it. New ones go at the end of `ONLY_CARDS` in `src/lib/data/only-cards.ts`.
+
+**Free cards.** Each deck's 30 free cards are spread over its card types, and no card is free in two decks. They are worked out from the cards, so adding cards can change which ones are free.
+
+**The bottom line.** `penaltyLine` writes it. Truths say "Refuse", because an answer cannot be failed. Everything else says "Fail or refuse". Skipping is always free and is never on the card.
+
+**Dice.** "That many players" shows "Everyone" when the roll is higher than the number of players. "Count that many players" is left alone, because counting goes around the table.
+
+**Topics on 18+ cards.** Add `sexual_content` when the card is about sex, attraction or flirting, and `past_relationships` when it mentions an ex. Without them, "Topics to skip" cannot take the card out. A test checks this.
+
+**Retiring a card.** Never delete or move a row: ids come from the position in the file. Curated cards: set the last value of the row in `supabase/seed/cards.sql` to `false` and run `node scripts/seed-to-ts.mjs`. Every other card: add the id to `src/lib/data/retired-cards.ts`. Then retire it in the database too.

@@ -5,8 +5,8 @@ import type { TurnState } from '@/lib/game/turn-rotation';
 export type FocusKind = 'deep' | 'dares' | 'mix';
 
 export const FOCUS_RULES: Record<Exclude<FocusKind, 'mix'>, { count: number; label: string; test: (c: QueuedCard) => boolean }> = {
-  deep: { count: 5, label: 'Next 5 cards: deep questions', test: (c) => c.cardType === 'question' && (c.category === 'deep_philosophical' || c.intensity >= 4) },
-  dares: { count: 10, label: 'Next 10 cards: dares', test: (c) => c.cardType === 'action' },
+  deep: { count: 5, label: '5 deep questions', test: (c) => c.cardType === 'question' && (c.category === 'deep_philosophical' || c.intensity >= 4) },
+  dares: { count: 10, label: '10 dares', test: (c) => c.cardType === 'action' },
 };
 
 /**
