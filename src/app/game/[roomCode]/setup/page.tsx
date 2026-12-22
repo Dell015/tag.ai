@@ -4,24 +4,27 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { DeckPile } from '@/components/setup/DeckPile';
 import { DeckStrip } from '@/components/setup/DeckStrip';
-import { Avatar, Button, Icon, Screen, Sheet, Splash, toast } from '@/components/ui';
+import { Avatar, Button, Icon, InfoTip, Screen, Sheet, Splash, toast } from '@/components/ui';
 import { useRoom } from '@/hooks/use-room';
 import { useRequireProfile } from '@/lib/use-profile';
 import { startGameOnline } from '@/lib/data/game-sync';
-import { rooms, type RoomConfig } from '@/lib/data/rooms';
+import { rooms, skipTopics, type RoomConfig } from '@/lib/data/rooms';
 import { MIN_OWN_CARDS, enoughPlayers, startGame } from '@/lib/data/start-game';
 import { availableSources } from '@/lib/data/game-source';
 import { picksPool } from '@/lib/data/game-pool';
-import { DECK_BY_ID, FREE_CARDS, PLAYABLE_DECKS, deckPool, deckPrice, isPlayable, deckItemId, ownsDeck, type DeckId } from '@/lib/game/decks';
+import { DECK_BY_ID, FREE_CARDS, PLAYABLE_DECKS, deckPool, deckPrice, isPlayable, deckItemId, newCards, ownsDeck, type DeckId } from '@/lib/game/decks';
 import { useProfileStore } from '@/stores/profile-store';
 import { useShopStore } from '@/stores/shop-store';
 import { buildLibrary } from '@/lib/data/start-game';
+import { TopicPicker } from '@/components/TopicPicker';
+import { expandComfortFilters, isCardFiltered, topicLabel } from '@/lib/game/comfort-filters';
+import { ROOMS_ON } from '@/lib/features';
 import { cn } from '@/lib/cn';
 import { haptic } from '@/lib/haptics';
 
 /**
  * Setup is one page (D96): pick the decks, choose non-drinking or not, start. Players and seats are set in the
- * lobby, topics to skip live in each player's Settings, and there is no pot: decks you own play in full, the rest
+ * lobby, topics to skip start from the host's Settings and the table can change them here (D100). Decks you own play in full, the rest
  * give their free starter cards (D95). The decks are colour strips that slide out when picked; explanations sit
  * behind the i button, and unlocking happens in a sheet here (D98).
  */
@@ -38,26 +41,28 @@ export default function SetupPage() {
   /** Online: the account whose phone runs the game. Defaults to the host. */
   const [phone, setPhone] = useState('');
   const [info, setInfo] = useState(false);
+  const [topics, setTopics] = useState(false);
   const [unlock, setUnlock] = useState<DeckId | null>(null);
   const library = useMemo(() => buildLibrary(), []);
   const sizes = useMemo(() => Object.fromEntries(PLAYABLE_DECKS.map((d) => [d.id, deckPool(d, library).length])) as Record<DeckId, number>, [library]);
 
   if (!ready || !profile || status === 'loading') return <Splash />;
-  if (status === 'missing' || !room) { router.replace('/'); return <Splash />; }
+  if (status === 'missing' || !room || (room.online && !ROOMS_ON)) { router.replace('/'); return <Splash />; }
   if (room.status === 'active' && !starting.current) { router.replace(`/game/${code}`); return <Splash />; }
 
   const isHost = room.hostId === profile.id;
-  const online = !!room.online;
+  const online = ROOMS_ON && !!room.online;
   const cfg = room.config;
   const set = (patch: Partial<RoomConfig>) => rooms.update(code, (r) => ({ ...r, config: { ...r.config, ...patch } }));
   const accountPlayers = room.players.filter((p) => !p.isGuest);
   const phoneId = accountPlayers.some((p) => p.userId === phone) ? phone : profile.id;
 
-  // Retired decks (Icebreaker, Family) drop out of rooms saved before they were retired.
-  const picks = cfg.picks ? { ...cfg.picks, decks: cfg.picks.decks.filter(isPlayable) } : { decks: [] as DeckId[], sources: [] };
   const sources = availableSources();
-  const pool = picksPool(picks, library, owned);
-  const poolSize = pool.length;
+  // Retired decks (Icebreaker, Family) drop out of rooms saved before they were retired.
+  const picks = cfg.picks ? { ...cfg.picks, decks: cfg.picks.decks.filter(isPlayable), sources: cfg.picks.sources.filter((p) => sources.some((x) => x.kind === p.kind && x.id === p.id)) } : { decks: [] as DeckId[], sources: [] };
+  const skips = skipTopics(room);
+  const skipped = expandComfortFilters(skips);
+  const poolSize = picksPool(picks, library, owned).filter((c) => !isCardFiltered(c, skipped)).length;
   const setPicks = (next: typeof picks) => set({ picks: next, potStyle: 'solo', source: undefined, basket: {}, playerBaskets: {} });
   const allDecks = PLAYABLE_DECKS.filter((d) => d.id !== 'chaos').map((d) => d.id);
   const toggleDeck = (id: DeckId) => {
@@ -87,13 +92,13 @@ export default function SetupPage() {
     if (startGame(room, trashed)) router.push(`/game/${code}/play`); else starting.current = false;
   };
 
-  const blocked = !enoughPlayers(room) ? 'Add at least 2 players' : poolSize === 0 ? 'Pick a deck' : poolSize < MIN_OWN_CARDS ? `Pick at least ${MIN_OWN_CARDS} cards` : null;
+  const blocked = !enoughPlayers(room) ? 'Add a player' : poolSize === 0 ? 'Pick a deck' : poolSize < MIN_OWN_CARDS ? 'Pick more cards' : null;
   const picked = picks.decks.filter((x) => x !== 'chaos').length + picks.sources.length;
   const everything = picks.decks.includes('chaos');
   const footer = isHost ? (
     <>
       <div className="mb-3 flex min-h-tap items-center justify-between gap-3">
-        <span className="text-base font-semibold text-muted" aria-live="polite">{poolSize > 0 ? `${poolSize} cards` : 'No decks picked'}</span>
+        <span className="text-base font-semibold text-muted" aria-live="polite">{poolSize > 0 ? `${poolSize} ${poolSize === 1 ? 'card' : 'cards'}` : 'No decks picked'}</span>
         <button onClick={() => { haptic('tap'); set({ nonDrinkingMode: !cfg.nonDrinkingMode }); }} role="switch" aria-checked={cfg.nonDrinkingMode}
           className={cn('flex min-h-tap shrink-0 items-center gap-2 rounded-xl border-2 px-3 text-base font-extrabold transition-colors', cfg.nonDrinkingMode ? 'border-ok bg-ok/15' : 'border-line')}>
           Non-drinking
@@ -125,7 +130,7 @@ export default function SetupPage() {
         <p className="text-lg text-muted">The host is picking the decks.</p>
         <p className="mt-4 text-xl font-bold">{picks.decks.includes('chaos') ? 'Shuffle everything' : [...picks.decks.map((id) => DECK_BY_ID[id]?.name ?? id), ...picks.sources.map((s) => s.name)].join(', ') || 'No decks yet'}</p>
         {cfg.nonDrinkingMode && <p className="mt-6 rounded-xl border-2 border-ok bg-ok/15 p-4 text-lg font-bold">Non-drinking mode is on. Drinks become dares.</p>}
-        <p className="mt-6 text-base text-muted">Topics you do not want to talk about are left out for everyone. Set them in <Link href="/me/settings" className="font-bold text-accent underline underline-offset-4">Settings</Link>.</p>
+        <p className="mt-6 text-base text-muted">Skipped topics apply to everyone. Set yours in <Link href="/me/settings" className="font-bold text-accent underline underline-offset-4">Settings</Link>.</p>
       </Screen>
     );
   }
@@ -165,6 +170,12 @@ export default function SetupPage() {
           </section>
         )}
 
+        <section aria-label="Topics to skip" className="flex items-center gap-1 rounded-xl border-2 border-line pl-3">
+          <span className="min-w-0 flex-1 py-2 text-base font-bold">Topics to skip: <span className="text-muted">{skips.length === 0 ? 'None' : skips.length <= 2 ? skips.map(topicLabel).join(', ') : `${skips.length} topics`}</span></span>
+          <InfoTip k="topics" className="text-muted" />
+          <button onClick={() => { haptic('tap'); setTopics(true); }} className="min-h-tap shrink-0 px-4 text-base font-extrabold text-accent">Choose</button>
+        </section>
+
         {online && accountPlayers.length > 1 && (
           <section aria-label="Which phone runs the game">
             <h3 className="text-3xl">Which phone runs the game?</h3>
@@ -182,14 +193,19 @@ export default function SetupPage() {
         )}
       </div>
 
+      <Sheet open={topics} onClose={() => setTopics(false)} title="Topics to skip">
+        <p className="mb-4 text-base text-muted">For the whole table, this game only.</p>
+        <TopicPicker value={cfg.comfortFilters} onChange={(t) => set({ comfortFilters: t, topicsSet: true })} />
+        <div className="mt-5 pb-2"><Button size="lg" full onClick={() => setTopics(false)}>Done</Button></div>
+      </Sheet>
+
       <Sheet open={info} onClose={() => setInfo(false)} title="How decks work">
         <ul className="space-y-4 pb-4 text-lg">
-          <li><b>Free cards.</b> <span className="text-muted">Every deck gives {FREE_CARDS} free cards. Tap the lock to unlock the rest for good.</span></li>
+          <li><b>Free cards.</b> <span className="text-muted">{FREE_CARDS} in every deck. Tap the lock to unlock the rest.</span></li>
           <li><b>Shuffle everything.</b> <span className="text-muted">Mixes every card you can play.</span></li>
           <li><b>No repeats.</b> <span className="text-muted">Cards come in random order, once each.</span></li>
-          <li><b>Non-drinking.</b> <span className="text-muted">Every drink becomes a dare the group picks.</span></li>
+          <li><b>Non-drinking.</b> <span className="text-muted">Every drink becomes a dare.</span></li>
           <li><b>Your cards.</b> <span className="text-muted">Liked cards and <Link href="/stacks" className="font-bold text-accent underline underline-offset-4">decks you make</Link> show up here too.</span></li>
-          <li><b>Topics to skip.</b> <span className="text-muted">Set them in <Link href="/me/settings" className="font-bold text-accent underline underline-offset-4">Settings</Link>.</span></li>
         </ul>
       </Sheet>
 
@@ -197,12 +213,13 @@ export default function SetupPage() {
         {unlock && (
           <>
             <p className="-mt-2 text-lg text-muted">{DECK_BY_ID[unlock].blurb}. All {lockedSize} cards, yours for good.</p>
-            <p className="mt-3 text-lg font-bold">You have {profile.coins} coins.</p>
+            <p className="mt-3 text-lg font-bold">{newCards(unlock, library, owned)} of these are new to you.</p>
+            <p className="mt-1 text-lg">You have {profile.coins} coins.</p>
             <div className="mt-5 space-y-3 pb-2">
               {profile.coins >= price
                 ? <Button size="lg" full onClick={buyDeck}>Unlock for {price} coins</Button>
-                : <Link href="/shop?tab=coins" className="block"><Button size="lg" full>Get coins, it costs {price}</Button></Link>}
-              <Button full variant="secondary" onClick={() => setUnlock(null)}>Keep the {Math.min(FREE_CARDS, lockedSize)} free cards</Button>
+                : <Link href="/shop?tab=coins" className="block"><Button size="lg" full>Get coins</Button></Link>}
+              <Button full variant="secondary" onClick={() => setUnlock(null)}>Not now</Button>
             </div>
           </>
         )}
