@@ -11,6 +11,7 @@ import { AuthSync } from "@/components/AuthSync";
 import { AgeGateOverlay } from "@/components/AgeGateOverlay";
 import { BrandIntro } from "@/components/brand/BrandIntro";
 import { SwRegister } from "@/components/ui/SwRegister";
+import { InstallPrompt } from "@/components/InstallPrompt";
 
 const SITE = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
   applicationName: "TagAi",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
-  appleWebApp: { capable: true, title: "TagAi", statusBarStyle: "black" },
+  appleWebApp: { capable: true, title: "TagAi", statusBarStyle: "default" },
   openGraph: {
     type: "website", siteName: "TagAi", title: "TagAi, take the card or take the shot",
     description: "The drinking game for Filipino barkadas.",
@@ -42,6 +43,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body className="antialiased">
+        {/* A solid strip at the very top. iOS 26 blurs the clock and battery of a Home Screen app unless the page has one (D100). */}
+        <div aria-hidden className="status-strip" />
         <StoreHydrator />
         <AuthSync />
         <SettingsApplier />
@@ -50,6 +53,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <BrandIntro />
         <OfflineBanner />
         <SwRegister />
+        <InstallPrompt />
         <ToastHost />
       </body>
     </html>

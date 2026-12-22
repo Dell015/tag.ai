@@ -1,5 +1,5 @@
 'use client';
-import { REF_KEY, claimReferral } from '@/lib/supabase/referral';
+import { REF_KEY, claimReferral, settleReferral } from '@/lib/supabase/referral';
 import { useEffect } from 'react';
 import { supabaseConfigured } from '@/lib/supabase/config';
 import { getBrowserClient } from '@/lib/supabase/browser';
@@ -70,6 +70,7 @@ export function AuthSync() {
       if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') void refreshAccount();
     });
     // Friends see you as online while the app is open. Supabase calls only run when awaited, so this one is awaited.
+    let settled = false;
     const ping = async () => {
       if (document.visibilityState !== 'visible' || useAccountStore.getState().status !== 'signedIn') return;
       await sb.rpc('touch_presence' as never);
@@ -81,6 +82,7 @@ export function AuthSync() {
           await claimReferral(ref);
         }
       } catch { /* private mode */ }
+      if (!settled) { settled = true; if (await settleReferral()) await refreshAccount(); }
     };
     void ping();
     const beat = setInterval(() => void ping(), 45000);

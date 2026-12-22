@@ -11,11 +11,19 @@ export async function claimReferral(code: string): Promise<boolean> {
   return data === true;
 }
 
-/** Asks the server to pay the invite reward if this player was invited and has now played. Safe to call any time. */
+/** A game just finished: if this player was invited, the server notes it and pays both sides once their account is an hour old (migration 045). */
 export async function rewardReferral(): Promise<boolean> {
   const sb = getBrowserClient();
   if (!sb) return false;
   const { data } = await sb.rpc('reward_referral' as never);
+  return data === true;
+}
+
+/** Pays a finished first game that was waiting for the hour to pass. Called once when the app opens. */
+export async function settleReferral(): Promise<boolean> {
+  const sb = getBrowserClient();
+  if (!sb) return false;
+  const { data } = await sb.rpc('settle_referral' as never);
   return data === true;
 }
 
