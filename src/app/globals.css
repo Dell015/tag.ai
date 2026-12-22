@@ -104,6 +104,12 @@ h1, h2, h3, .display {
 
 :focus-visible { outline: 3px solid rgb(var(--accent)); outline-offset: 3px; border-radius: 6px; }
 
+/* iOS 26 looks for a fixed, full-width, solid box at the top of a Home Screen app and paints the status bar in its
+   colour. Without one it lays a frosted blur over the clock, island and battery (D65, D100). It must stay fixed, solid,
+   over 10px tall and not see-through. The screens start at least 14px down, so it never covers anything. */
+.status-strip { position: fixed; top: 0; left: 0; right: 0; z-index: 20; height: max(env(safe-area-inset-top), 12px); background-color: rgb(var(--bg)); pointer-events: none; }
+@media (min-width: 1024px) { .status-strip { display: none; } }
+
 .safe-top    { padding-top: max(env(safe-area-inset-top), 14px); }
 /* Tab screens already have the top bar, which handles the notch. */
 [data-topbar] .safe-top { padding-top: 0.5rem; }
