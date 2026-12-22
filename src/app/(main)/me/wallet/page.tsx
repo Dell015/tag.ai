@@ -15,7 +15,7 @@ export default function WalletPage() {
     <Screen title="Wallet" back="/me">
       <p className="text-base font-bold text-muted">Balance</p>
       <CoinAmount value={Number(formatPot(profile.coins))} className="display text-7xl" />
-      <Link href="/shop" className="mt-5 block"><Button size="lg" full>Buy coins</Button></Link>
+      <Link href="/shop?tab=coins" className="mt-5 block"><Button size="lg" full>Get coins</Button></Link>
       <h2 className="mb-1 mt-9 text-3xl">History</h2>
       {rows.length === 0 ? <EmptyState title="No activity yet." /> : (
         <ul>

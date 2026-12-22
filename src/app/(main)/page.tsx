@@ -12,12 +12,13 @@ import { rooms } from '@/lib/data/rooms';
 import { LAST_ROOM_KEY } from '@/lib/data/start-game';
 import { useGameStore } from '@/stores/game-store';
 import { useEffect, useState } from 'react';
+import { ROOMS_ON } from '@/lib/features';
 
 const TIPS = [
-  'Friends without the app can be added by name. Friends with it join by code or QR.',
-  'Skip is always allowed. Nobody has to answer.',
-  'Every deck gives 30 free cards. Unlock one in the Shop to play all of it.',
-  'Turn on non-drinking mode and every drink becomes a dare.',
+  "Your friends don't need the app.",
+  'Skipping a card is always free.',
+  'Every deck has 30 free cards to try.',
+  'Not drinking? Swap every drink for a dare.',
 ];
 
 export default function HomePage() {
@@ -61,20 +62,20 @@ export default function HomePage() {
   const cardTotal = useGameStore((s) => s.cardCountTarget);
 
   const rows: { key: string; title: string; sub: string; hot?: boolean; href?: string; onClick?: () => void }[] = [
-    ...(resume ? [{ key: 'resume', title: 'Resume game', sub: `Card ${cardNo} of ${cardTotal}`, hot: true, href: `/game/${resume}/play` }] : []),
-    { key: 'game', title: 'Drinking game', sub: 'Truths, dares and sides to pick. Play on one phone or online.', onClick: host },
-    { key: 'join', title: 'Join a room', sub: 'Got a code or a QR from a friend?', href: '/join' },
+    ...(resume ? [{ key: 'resume', title: 'Resume', sub: `Card ${cardNo} of ${cardTotal}`, hot: true, href: `/game/${resume}/play` }] : []),
+    { key: 'game', title: 'Start a game', sub: 'Truths, dares and votes on one phone.', onClick: host },
+    ...(ROOMS_ON ? [{ key: 'join', title: 'Join a room', sub: 'Got a code or a QR from a friend?', href: '/join' }] : []),
   ];
 
   return (
-    <div className="mx-auto flex overflow-x-clip min-h-[calc(100dvh-5.5rem-max(env(safe-area-inset-bottom),14px))] max-w-md flex-col px-4 pb-3 safe-top lg:grid lg:min-h-dvh lg:max-w-5xl lg:grid-cols-2 lg:content-center lg:gap-x-16 lg:px-10">
+    <div className="mx-auto flex overflow-x-clip min-h-[calc(100dvh-9.5rem-max(env(safe-area-inset-top),12px)-max(env(safe-area-inset-bottom),14px))] max-w-md flex-col px-4 pb-3 safe-top lg:grid lg:min-h-dvh lg:max-w-5xl lg:grid-cols-2 lg:content-center lg:gap-x-16 lg:px-10">
       <section className="mt-2 lg:col-start-1 lg:row-start-1 lg:self-end">
         <p className="text-lg text-muted">Kumusta, {profile.username}.</p>
         <h1 className="mt-3 text-[3.4rem] leading-[0.9] lg:text-[5rem]">Who&apos;s drinking<br />tonight?</h1>
       </section>
 
       <div className="flex flex-1 items-center justify-center overflow-x-clip py-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:scale-110">
-        <Dealt className="scale-[0.8] sm:scale-100" />
+        <Dealt className="scale-[0.8] [@media(max-height:700px)]:-my-8 sm:scale-100" />
       </div>
 
       <section aria-label="Choose a game" className="space-y-3 pb-2 lg:col-start-1 lg:row-start-2 lg:mt-8 lg:self-start">

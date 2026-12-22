@@ -33,7 +33,7 @@ export default function LeaderboardPage() {
   if (!signedIn) {
     return (
       <Screen title="Leaderboard" back="/me">
-        <EmptyState art={<Spot name="trophy" />} title="Sign in to see rankings." body="Rankings come from cards players post and cheer in the Cards tab."
+        <EmptyState art={<Spot name="trophy" />} title="Sign in for rankings" body="See the most cheered cards and players."
           action={<Link href="/welcome?next=/me/leaderboard" className="block"><Button size="lg" full>Sign in</Button></Link>} />
       </Screen>
     );
@@ -44,7 +44,7 @@ export default function LeaderboardPage() {
       <SegmentedControl<Range> label="Time range" value={range} onChange={setRange} options={[{ id: 'week', label: 'This week' }, { id: 'all', label: 'All time' }]} />
       {posts && cards.length === 0 ? (
         <div className="mt-6">
-          <EmptyState art={<Spot name="bubble" />} title="No rankings yet." body="Post a card and cheer the ones you like in the Cards tab. The most cheered show up here." />
+          <EmptyState art={<Spot name="bubble" />} title="No rankings yet." body="Cheer cards in the Cards tab to start one." />
           <Link href="/cards" className="mt-4 block text-center font-bold underline">Open Cards</Link>
         </div>
       ) : (

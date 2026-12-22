@@ -17,7 +17,7 @@ export function AddToStackSheet({ open, cardIds, onClose }: { open: boolean; car
     const s = await create('New deck');
     if (!s) return;
     add(s.id, cardIds);
-    toast('Added to your new deck. Rename it in Decks.', { tone: 'ok' });
+    toast('Added to your new deck.', { tone: 'ok' });
     onClose();
   };
 
@@ -34,7 +34,7 @@ export function AddToStackSheet({ open, cardIds, onClose }: { open: boolean; car
         ))}
       </ul>
       <div className="mt-4 space-y-3 pb-2">
-        <Button size="lg" full onClick={fresh}>New deck with this card</Button>
+        <Button size="lg" full onClick={fresh}>Make new deck</Button>
         <Button full variant="secondary" onClick={onClose}>Cancel</Button>
       </div>
     </Sheet>

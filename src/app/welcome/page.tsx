@@ -72,10 +72,10 @@ function WelcomeInner() {
         <h1 className="mt-12 text-[3rem] leading-[0.95]">
           Pass the phone.<br />Answer the card.<br />Take the shot.
         </h1>
-        <p className="mt-4 max-w-[18rem] text-lg text-muted">A drinking game for the barkada. Pass one phone, or everyone joins on theirs.</p>
+        <p className="mt-4 max-w-[18rem] text-lg text-muted">A drinking game for the barkada, on one phone.</p>
         <div className="mt-auto space-y-3 pt-8">
           <Button size="lg" full onClick={() => setStep(1)}>Get started</Button>
-          {supabaseConfigured && <Button full variant="secondary" onClick={() => { setError(''); setCreating(false); setStep(6); }}>I already have an account</Button>}
+          {supabaseConfigured && <Button full variant="secondary" onClick={() => { setError(''); setCreating(false); setStep(6); }}>Sign in</Button>}
           <p className="text-center text-sm text-muted">For ages 18 and up. Drink responsibly.</p>
         </div>
       </div>
@@ -155,7 +155,7 @@ function WelcomeInner() {
     const pwOk = password.length >= 8;
     const submit = async () => {
       if (busy) return;
-      const eErr = emailLooksValid(email) ? null : 'Enter the email you use, like you@email.com.';
+      const eErr = emailLooksValid(email) ? null : 'Enter your full email, like you@email.com.';
       const pErr = creating ? (pwOk ? null : 'Use at least 8 characters.') : (password ? null : 'Enter your password.');
       setEmailErr(eErr); setPwErr(pErr); setError('');
       if (eErr || pErr) return;
@@ -192,7 +192,7 @@ function WelcomeInner() {
               helper={fix && !emailErr ? <button type="button" className="font-bold text-accent underline" onClick={() => setEmail(fix)}>Did you mean {fix}?</button> : undefined}
             />
             <AuthField
-              label="Password" type="password" autoComplete={creating ? 'new-password' : 'current-password'} value={password} placeholder={creating ? 'At least 8 characters' : 'Your password'} error={pwErr}
+              label="Password" type="password" autoComplete={creating ? 'new-password' : 'current-password'} value={password} placeholder={creating ? 'New password' : 'Your password'} error={pwErr}
               onChange={(e) => { setPassword(e.target.value); setPwErr(null); }}
               helper={creating && !pwErr ? <span className={`flex items-center gap-1.5 ${pwOk ? 'text-ok' : ''}`}><Icon name={pwOk ? 'check' : 'minus'} size={16} />8 or more characters</span> : undefined}
             />
@@ -210,7 +210,7 @@ function WelcomeInner() {
   }
 
   return (
-    <AuthShell step={3} onBack={supabaseConfigured ? undefined : () => setStep(1)} title="What do your friends call you?">
+    <AuthShell step={3} onBack={supabaseConfigured ? undefined : () => setStep(1)} title="Pick a nickname">
       <form className="mt-6 flex flex-1 flex-col" noValidate onSubmit={async (e) => {
         e.preventDefault();
         if (!valid || busy) return;
@@ -232,7 +232,7 @@ function WelcomeInner() {
         <div className="mt-auto pt-8">
           {error && <ErrorNote>{error}</ErrorNote>}
           <Button size="lg" full type="submit" className="mt-4" disabled={!valid || busy}>{busy ? 'Saving' : 'Start playing'}</Button>
-          <p className="mt-3 text-center text-sm text-muted">You start with {WELCOME_COINS} free coins. By continuing you accept the <Link href="/legal/terms" className="underline">Terms</Link> and <Link href="/legal/privacy" className="underline">Privacy</Link> notes.</p>
+          <p className="mt-3 text-center text-sm text-muted">By continuing you accept the <Link href="/legal/terms" className="underline">Terms</Link> and <Link href="/legal/privacy" className="underline">Privacy</Link> notes.</p>
         </div>
       </form>
     </AuthShell>

@@ -14,7 +14,7 @@ export default function Page() {
         <li>That you confirmed you are 18 or older. We never store your birth date: it is checked on your phone and thrown away.</li>
         <li>Your coins: every top up, gift and spend, so your balance is always right.</li>
         <li>Coin purchases: the package, the reference code and the receipt screenshot if you upload one. Receipts are private; only the admin can open them.</li>
-        <li>What you add: cards you post or suggest, cheers, reports, saved and trashed cards, your own decks.</li>
+        <li>What you add: cards you post or suggest, cheers, reports, liked and trashed cards, your own decks.</li>
         <li>Friends and rooms: who you are friends with, the rooms you join and when you were last online (friends see an online dot).</li>
         <li>A record of important actions (coins, payments, reports, admin changes) so mistakes and abuse can be traced.</li>
       </ul>],

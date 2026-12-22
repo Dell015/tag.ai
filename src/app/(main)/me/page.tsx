@@ -12,6 +12,7 @@ import { supabaseConfigured } from '@/lib/supabase/config';
 import { useShopStore } from '@/stores/shop-store';
 import { useAccountStore } from '@/stores/account-store';
 import { itemById } from '@/lib/data/shop-catalogue';
+import { ROOMS_ON } from '@/lib/features';
 
 export default function MePage() {
   const profile = useProfileStore((s) => s.profile)!;
@@ -69,14 +70,14 @@ export default function MePage() {
           className="h-cta min-w-0 flex-1 rounded-xl border-2 border-line bg-transparent px-4 text-3xl font-extrabold focus:border-accent"
         />
       </div>
-      <button onClick={() => setEditing((v) => !v)} className="mt-4 h-tap text-base font-extrabold text-accent">{editing ? 'Done' : /^[pd]:/.test(profile.avatar) ? 'Use a colour instead of a photo' : 'Change colour'}</button>
+      <button onClick={() => setEditing((v) => !v)} className="mt-4 h-tap text-base font-extrabold text-accent">{editing ? 'Done' : /^[pd]:/.test(profile.avatar) ? 'Use a colour' : 'Change colour'}</button>
       {editing && <div className="mb-2"><AvatarPicker value={profile.avatar} onChange={(a) => void save({ avatar: a })} /></div>}
 
-      <p className="mt-1 text-sm text-muted">This is the name and photo your friends see.</p>
+      <p className="mt-1 text-sm text-muted">Other players see this.</p>
 
       <Link href="/me/wallet" aria-label="Balance, open your wallet" className="mt-5 flex items-center justify-between rounded-2xl border-b-4 border-black/35 bg-[#FFC72C] px-5 py-4 text-[#181310] active:translate-y-px">
         <div>
-          <p className="text-sm font-extrabold">Balance, tap for history</p>
+          <p className="text-sm font-extrabold">Your coins</p>
           <CoinAmount value={profile.coins} className="display text-[2.6rem]" />
         </div>
         <CoinStack count={stackFor(profile.coins)} size={72} />
@@ -85,15 +86,15 @@ export default function MePage() {
       <Section className="mt-6" title="Your stuff">
         <Plate>
           <ListRow icon="plus" tone="green" label="Suggest a card" hint="Write a card for the game" href="/me/suggest" />
-          {connected && <ListRow icon="users" tone="green" label="Friends" hint={requests ? `${requests} new ${requests === 1 ? 'request' : 'requests'}` : 'See who is online, invite them to a room'} value={requests || undefined} href="/me/friends" />}
-          <ListRow icon="users" tone="blue" label="Invite friends" hint="You and a friend each get 30 coins" href="/me/referral" />
-          <ListRow icon="plus" tone="yellow" label="Redeem a code" hint="Voucher or friend code" href="/me/redeem" />
+          {ROOMS_ON && connected && <ListRow icon="users" tone="green" label="Friends" hint={requests ? `${requests} new ${requests === 1 ? 'request' : 'requests'}` : 'See who is online, invite them to a room'} value={requests || undefined} href="/me/friends" />}
+          <ListRow icon="users" tone="blue" label="Invite friends" hint="You each get 30 coins" href="/me/referral" />
+          <ListRow icon="plus" tone="yellow" label="Redeem a code" hint="Voucher or invite code" href="/me/redeem" />
         </Plate>
       </Section>
       <Section title="App">
         <Plate>
-          <ListRow icon="sliders" tone="green" label="Settings" hint="Game defaults, playing, display" href="/me/settings" />
-          <ListRow icon="info" tone="blue" label="Help" hint="How to play and answers to common questions" href="/help" />
+          <ListRow icon="sliders" tone="green" label="Settings" hint="Game, cards and display" href="/me/settings" />
+          <ListRow icon="info" tone="blue" label="Help" hint="How to play" href="/help" />
         </Plate>
       </Section>
     </Screen>

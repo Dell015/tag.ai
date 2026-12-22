@@ -84,14 +84,14 @@ export default function CardsPage() {
     const r = await reportPost(p.id);
     if (!r.ok) { toast(r.error ?? 'Could not report.', { tone: 'warn' }); return; }
     setPosts((cur) => cur?.filter((x) => x.id !== p.id) ?? cur);
-    toast('Reported. It is hidden for you.', {});
+    toast('Reported and hidden.', {});
   };
 
   const reportWho = async (p: FeedPost, kind: 'player' | 'photo', reason: string | null) => {
     setWho(null);
     const r = await reportPlayer(p.authorId, kind, reason, p.id);
     if (!r.ok) { toast(r.error ?? 'Could not report.', { tone: 'warn' }); return; }
-    toast('Reported. An admin will look at it.', { tone: 'ok' });
+    toast('Reported. An admin will check it.', { tone: 'ok' });
   };
 
   const remove = async (p: FeedPost) => {
@@ -116,7 +116,7 @@ export default function CardsPage() {
   if (!supabaseConfigured || !signedIn) {
     return (
       <Screen title="Cards">
-        <EmptyState art={<Spot name="cards" />} title="Sign in to see cards." body="Cards posted by other players show up here once you are signed in."
+        <EmptyState art={<Spot name="cards" />} title="Sign in for cards" body="See and cheer cards from other players."
           action={<Link href="/welcome?next=/cards" className="block"><Button size="lg" full>Sign in</Button></Link>} />
       </Screen>
     );
@@ -135,7 +135,7 @@ export default function CardsPage() {
 
       {error && <p role="alert" className="mt-4 text-base font-bold text-danger">{error}</p>}
       {posts && posts.length === 0 && !error && (
-        <EmptyState art={<Spot name="cards" />} title={active > 0 ? 'No cards match.' : sort === 'top' ? 'No cheers yet.' : 'No cards yet.'} body="Post a truth, a dare or a rule. The most cheered cards each month become a deck in the shop."
+        <EmptyState art={<Spot name="cards" />} title={active > 0 ? 'No cards match.' : sort === 'top' ? 'No cheers yet.' : 'No cards yet.'} body="Post a truth, a dare or a rule."
           action={<Button size="lg" onClick={() => setCompose(true)}>Post a card</Button>} />
       )}
       <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -171,8 +171,8 @@ export default function CardsPage() {
             {more.mine
               ? <Button full variant="danger" onClick={() => { setDel(more); setMore(null); }}>Delete my card</Button>
               : <>
-                <Button full variant="secondary" onClick={() => void report(more)}>Report this card</Button>
-                <Button full variant="secondary" onClick={() => { setWho(more); setMore(null); }}>Report this player</Button>
+                <Button full variant="secondary" onClick={() => void report(more)}>Report card</Button>
+                <Button full variant="secondary" onClick={() => { setWho(more); setMore(null); }}>Report player</Button>
               </>}
             <Button full variant="ghost" onClick={() => setMore(null)}>Close</Button>
           </div>
@@ -181,9 +181,9 @@ export default function CardsPage() {
       <Sheet open={!!who} onClose={() => setWho(null)} title={who ? `Report ${who.authorName}` : undefined}>
         {who && (
           <div className="space-y-3 pb-2">
-            <p className="-mt-2 text-base text-muted">Only admins see this. The player is not told.</p>
+            <p className="-mt-2 text-base text-muted">Only admins see this.</p>
             {REPORT_REASONS.map((r) => <Button key={r} full variant="secondary" onClick={() => void reportWho(who, 'player', r)}>{r}</Button>)}
-            <Button full variant="secondary" onClick={() => void reportWho(who, 'photo', 'Photo')}>Their photo is not OK</Button>
+            <Button full variant="secondary" onClick={() => void reportWho(who, 'photo', 'Photo')}>Report photo</Button>
             <Button full variant="ghost" onClick={() => setWho(null)}>Cancel</Button>
           </div>
         )}

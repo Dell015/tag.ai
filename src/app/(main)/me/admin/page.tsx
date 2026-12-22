@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Badge, Button, Chip, ConfirmSheet, EmptyState, Screen, Sheet, TextField, toast } from '@/components/ui';
 import { Select } from '@/components/ui/Select';
 import { adminCodes, adminCreateCode, adminSetCodeActive, type AdminCode } from '@/lib/supabase/codes';
-import { adminDismissReports, adminPhotos, adminPlayerReports, adminRemovePhoto, type PhotoPlayer, type ReportedPlayer } from '@/lib/supabase/moderation';
+import { adminCardReports, adminDismissReports, adminPhotos, adminResolveCard, adminPlayerReports, adminRemovePhoto, type PhotoPlayer, type ReportedCard, type ReportedPlayer } from '@/lib/supabase/moderation';
 import { Avatar } from '@/components/ui';
 import { CardReview } from '@/components/admin/CardReview';
 import { AuditLog } from '@/components/admin/AuditLog';
@@ -100,6 +100,39 @@ function Photos() {
   );
 }
 
+function ReportedCards() {
+  const [items, setItems] = useState<ReportedCard[] | null>(null);
+  const [ask, setAsk] = useState<ReportedCard | null>(null);
+  const load = useCallback(async () => { const r = await adminCardReports(); setItems(r.ok ? r.data ?? [] : []); }, []);
+  useEffect(() => { void load(); }, [load]);
+  if (!items || items.length === 0) return null;
+  const act = async (c: ReportedCard, retire: boolean) => {
+    const r = await adminResolveCard(c.cardId, retire);
+    if (!r.ok) { toast(r.error ?? 'Failed.', { tone: 'warn' }); return; }
+    toast(retire ? 'Card taken out' : 'Dismissed', { tone: 'ok' }); void load();
+    if (retire) void refreshContent(true);
+  };
+  return (
+    <section aria-label="Reported game cards" className="mb-6">
+      <h2 className="mb-2 text-2xl">Reported game cards</h2>
+      <ul className="space-y-3">
+        {items.map((c) => (
+          <li key={c.cardId} className="rounded-2xl border-2 border-line/60 bg-panel p-4">
+            <p className="text-lg font-bold leading-snug">{c.text || 'Wild card'}</p>
+            <p className="mt-1 text-sm text-muted">{c.cardId}, {c.reports} {c.reports === 1 ? 'report' : 'reports'}{c.live ? '' : ', not in the game'}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {c.live && <Button variant="danger" onClick={() => setAsk(c)}>Take out</Button>}
+              <Button variant="secondary" onClick={() => void act(c, false)}>Dismiss</Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <ConfirmSheet open={!!ask} title="Take this card out?" body="It leaves every deck. You can put it back in Admin, Cards." confirmLabel="Take out" danger
+        onConfirm={() => { if (ask) void act(ask, true); }} onClose={() => setAsk(null)} />
+    </section>
+  );
+}
+
 function ReportedPosts() {
   const [items, setItems] = useState<ReportedPost[] | null>(null);
   const load = useCallback(async () => { const r = await adminReportedPosts(); setItems(r.ok ? r.data ?? [] : []); }, []);
@@ -177,7 +210,7 @@ function Queue() {
           </button>
           {open === s.id && (
             <div className="mt-4">
-              <p className="mb-1.5 text-base font-bold text-muted">Heat (leave empty to use the deck default)</p>
+              <p className="mb-1.5 text-base font-bold text-muted">Intensity (leave empty to use the deck default)</p>
               <div className="flex gap-2">{[1, 2, 3, 4, 5].map((n) => <Chip key={n} selected={intensity === n} onClick={() => setIntensity(intensity === n ? undefined : n)}>{n}</Chip>)}</div>
               <p className="mb-1.5 mt-4 text-base font-bold text-muted">Category (leave empty for the default)</p>
               <div className="flex flex-wrap gap-2">{CATEGORIES.map((c) => <Chip key={c.id} selected={category === c.id} onClick={() => setCategory(category === c.id ? undefined : c.id)}>{c.label}</Chip>)}</div>
@@ -386,7 +419,7 @@ function Coins() {
   };
   return (
     <div>
-      <p className="text-base text-muted">For beta testing, before payments exist. Use the email the player signed in with. The coins are added to their ledger as a top up.</p>
+      <p className="text-base text-muted">Use the email the player signed in with. The coins show in their wallet history.</p>
       <form className="mt-3 space-y-3" onSubmit={(e) => { e.preventDefault(); if (valid) setAsk(true); }}>
         <TextField label="Player email" type="email" inputMode="email" autoCapitalize="none" value={email} maxLength={120} onChange={(e) => setEmail(e.target.value)} />
         <TextField label="Coins" inputMode="numeric" helper="Whole number, 1 to 10000." error={tooMany ? 'Most you can give at once is 10000.' : null} value={amount} maxLength={5} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))} />
@@ -507,7 +540,8 @@ export default function AdminPage() {
       <div className="mt-4">
         <Select label="Section" value={tab} onChange={(e) => setTab(e.target.value as Tab)} options={TABS} />
       </div>
-      <div className="mt-4">{tab === 'review' ? <CardReview /> : tab === 'queue' ? <><ReportedPlayers /><ReportedPosts /><Queue /></> : tab === 'pay' ? <Payments /> : tab === 'audit' ? <AuditLog /> : tab === 'cards' ? <Cards /> : tab === 'coins' ? <Coins /> : tab === 'codes' ? <Codes /> : tab === 'photos' ? <Photos /> : tab === 'mail' ? <Mail /> : <Words />}</div>
+      <div className="mt-4">{tab === 'review' ? <CardReview /> : tab === 'queue' ? <><ReportedPlayers /><ReportedCards />
+      <ReportedPosts /><Queue /></> : tab === 'pay' ? <Payments /> : tab === 'audit' ? <AuditLog /> : tab === 'cards' ? <Cards /> : tab === 'coins' ? <Coins /> : tab === 'codes' ? <Codes /> : tab === 'photos' ? <Photos /> : tab === 'mail' ? <Mail /> : <Words />}</div>
     </Screen>
   );
 }

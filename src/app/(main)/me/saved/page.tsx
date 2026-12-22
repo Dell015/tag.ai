@@ -4,7 +4,7 @@ import { SavedList } from '@/components/library/SavedList';
 
 export default function SavedPage() {
   return (
-    <Screen title="Saved cards" back="/me">
+    <Screen title="Liked cards" back="/me">
       <SavedList />
     </Screen>
   );

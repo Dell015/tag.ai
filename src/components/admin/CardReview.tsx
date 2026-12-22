@@ -133,7 +133,7 @@ function ReviewCards() {
           <div className="pt-8">
             <p className={cn('display break-words leading-tight', cardTextClass(current.text.length, true))}>{current.text}</p>
           </div>
-          <p className="mt-4 text-base font-bold opacity-80">{meta?.label ?? current.kind}, {deckName(current.deckId)}{current.heat ? `, heat ${current.heat}` : ''}</p>
+          <p className="mt-4 text-base font-bold opacity-80">{meta?.label ?? current.kind}, {deckName(current.deckId)}{current.heat ? `, intensity ${current.heat}` : ''}</p>
         </motion.div>
       </div>
 

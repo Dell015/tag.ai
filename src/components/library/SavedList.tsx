@@ -23,7 +23,7 @@ export function SavedList() {
 
   if (all.length === 0) {
     return (
-      <EmptyState art={<Spot name="cards" />} title="No liked cards yet." body="Tap Like on a card during a game and it shows up here."
+      <EmptyState art={<Spot name="cards" />} title="No liked cards yet." body="Tap Like in a game to keep a card."
         action={<Link href="/" className="block"><Button size="lg" full>Start a game</Button></Link>} />
     );
   }
@@ -47,7 +47,7 @@ export function SavedList() {
   return (
     <>
       <div className="flex gap-2">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search saved cards" aria-label="Search saved cards" className="h-tap min-w-0 flex-1 rounded-xl border-2 border-line bg-transparent px-4 text-lg placeholder:text-muted/60 focus:border-accent" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search liked cards" aria-label="Search liked cards" className="h-tap min-w-0 flex-1 rounded-xl border-2 border-line bg-transparent px-4 text-lg placeholder:text-muted/60 focus:border-accent" />
       </div>
       {usedCats.length > 1 && (
         <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 scrollbar-none">
@@ -59,7 +59,7 @@ export function SavedList() {
       {flat ? (
         <ul className="mt-2">
           {cards.map(row)}
-          {cards.length === 0 && <li className="py-8 text-lg text-muted">No saved cards match.</li>}
+          {cards.length === 0 && <li className="py-8 text-lg text-muted">No matches.</li>}
         </ul>
       ) : (
         <div className="mt-4">

@@ -30,7 +30,6 @@ export interface Settings {
   undoSeconds: 3 | 5 | 8;
   confirmTrash: boolean;
   showPips: boolean;
-  showRules: boolean;
   leftHanded: boolean;
   // Display
   textSize: TextSize;
@@ -59,7 +58,6 @@ export const DEFAULT_SETTINGS: Settings = {
   undoSeconds: 5,
   confirmTrash: false,
   showPips: true,
-  showRules: true,
   leftHanded: false,
   textSize: 'normal',
   motion: 'system',

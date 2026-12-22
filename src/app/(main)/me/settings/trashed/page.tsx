@@ -15,7 +15,7 @@ export default function TrashedPage() {
     <Screen title="Trashed" back="/me/settings"
       footer={cards.length > 1 ? <Button full variant="secondary" className="mb-4" onClick={() => ids.forEach(untrash)}>Restore all</Button> : undefined}>
       {cards.length === 0 ? (
-        <EmptyState art={<Spot name="bottle" />} title="Nothing trashed." body="Cards you trash during a game show up here so you can bring them back." />
+        <EmptyState art={<Spot name="bottle" />} title="Nothing trashed." body="Cards you trash go here." />
       ) : (
         <ul>
           {cards.map((c) => (

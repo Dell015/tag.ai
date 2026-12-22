@@ -22,7 +22,7 @@ export default function RedeemPage() {
     void refreshAccount();
     const msg = r.data.type === 'voucher'
       ? `${r.data.coins} coins added to your wallet.`
-      : `${r.data.name ?? 'Your friend'} is now linked to you. You both get 30 coins after your first game.`;
+      : `Linked to ${r.data.name ?? 'your friend'}. You each get 30 coins after your first game.`;
     setDone(msg);
     toast('Code redeemed', { tone: 'ok' });
   };
@@ -30,7 +30,7 @@ export default function RedeemPage() {
   if (!signedIn) {
     return (
       <Screen title="Redeem a code" back="/me">
-        <EmptyState art={<Spot name="ticket" />} title="Sign in to redeem a code." body="Vouchers and friend codes add coins to your account, so you need one first."
+        <EmptyState art={<Spot name="ticket" />} title="Sign in to redeem" body="Codes add coins to your account."
           action={<Link href="/welcome?next=/me/redeem" className="block"><Button size="lg" full>Sign in</Button></Link>} />
       </Screen>
     );
@@ -38,7 +38,7 @@ export default function RedeemPage() {
 
   return (
     <Screen title="Redeem a code" back="/me">
-      <p className="text-base text-muted">Type a voucher code, or the code of the friend who invited you.</p>
+      <p className="text-base text-muted">Enter a voucher or a friend&apos;s invite code.</p>
       <form className="mt-4 space-y-3" onSubmit={(e) => { e.preventDefault(); if (code.trim() && signedIn) void submit(); }}>
         <TextField label="Code" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={code} maxLength={24} error={error} onChange={(e) => { setCode(e.target.value.toUpperCase()); setError(null); }} />
         <Button full type="submit" disabled={!code.trim() || busy || !signedIn}>{busy ? 'Checking' : 'Redeem'}</Button>

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Button, Icon, toast } from '@/components/ui';
+import { Button, Icon, InfoTip, toast } from '@/components/ui';
 import { createPost } from '@/lib/supabase/account';
 import { KIND_META } from '@/lib/game/card-kinds';
 import { DECK_BY_ID } from '@/lib/game/decks';
@@ -101,7 +101,7 @@ export function PostComposer({ open, onClose, adultOk, onPosted }: { open: boole
                   )}
                   {step === 1 && (
                     <>
-                      <h2 className="mb-4 text-[2.1rem]">Which deck is it for?</h2>
+                      <h2 className="mb-4 text-[2.1rem]">Pick a deck</h2>
                       <div className="grid grid-cols-2 gap-3">
                         {SUGGEST_DECKS.filter((d) => d !== 'adult' || adultOk).map((d) => (
                           <button key={d} data-deck={d} onClick={() => { haptic('tap'); setDeck(d); }} aria-pressed={deck === d}
@@ -116,7 +116,7 @@ export function PostComposer({ open, onClose, adultOk, onPosted }: { open: boole
                   {step === 2 && (
                     <>
                       <h2 className="mb-1.5 text-[2.1rem]">Write it</h2>
-                      <p className="text-base text-muted">Say it plainly, like &quot;take a shot&quot;. At least {MIN_LEN} characters. 5 cards a day, and everyone sees your name on it.</p>
+                      <p className="flex items-center text-base text-muted">{MIN_LEN} to {MAX_LEN} characters. Everyone sees your name.<InfoTip k="posting" /></p>
                     </>
                   )}
                 </motion.div>

@@ -25,7 +25,7 @@ export default function InGameStackPage() {
   const [adding, setAdding] = useState<string | null>(null);
   const cards = useMemo(() => (deck ? deckPool(deck, libraryCards(adultOn)) : []), [deck, adultOn]);
 
-  if (!deck) return <Screen title="Deck" back="/stacks"><EmptyState title="No such deck." action={<Link href="/stacks"><Button>Back to Decks</Button></Link>} /></Screen>;
+  if (!deck) return <Screen title="Deck" back="/stacks"><EmptyState title="Deck not found" action={<Link href="/stacks"><Button>Open Decks</Button></Link>} /></Screen>;
   return (
     <Screen title={deck.name} back="/stacks">
       <p className="text-lg text-muted">{deck.blurb}. {cards.length} cards.</p>

@@ -75,7 +75,7 @@ export function AgeForm({ onAdult, onUnderage, busy }: { onAdult: () => void; on
           <div className="flex h-full items-center rounded-card border-2 border-dashed border-line px-4 text-lg font-medium text-muted">Tap the day you were born.</div>
         )}
       </div>
-      <p className="mt-3 text-base text-muted">We only use this to check your age. We do not keep your birth date.</p>
+      <p className="mt-3 text-base text-muted">We only check your age. We don&apos;t keep your birth date.</p>
       {error && <p role="alert" className="mt-3 text-base font-bold text-danger">{error}</p>}
       <div className="mt-auto pt-6">
         <Button size="lg" full type="submit" disabled={busy || !sel}>Continue</Button>

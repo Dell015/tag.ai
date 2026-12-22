@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { DeckArt } from '@/components/ui/DeckArt';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Button, Icon, Screen, Section, Sheet, TextField } from '@/components/ui';
+import { Button, Icon, InfoTip, Screen, Section, Sheet, TextField } from '@/components/ui';
 import { useProfileStore } from '@/stores/profile-store';
 import { useStackStore } from '@/stores/stack-store';
 import { libraryCards } from '@/lib/data/card-pool';
@@ -45,7 +45,7 @@ export default function StacksPage() {
 
   return (
     <Screen title="Decks" wide>
-      <p className="text-base text-muted">Pick a deck before each game, or build your own from cards you like.</p>
+      <p className="text-base text-muted">Play a deck or build your own.</p>
 
       <Section title="Yours">
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6 lg:gap-4">
@@ -66,7 +66,7 @@ export default function StacksPage() {
         </div>
       </Section>
 
-      <Section title="TagAi decks" hint={`Every deck gives ${FREE_CARDS} free cards. Unlock one in the Shop to play all of it.`}>
+      <Section title="TagAi decks" hint={`${FREE_CARDS} free cards each.`} action={<InfoTip k="free" />}>
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6 lg:gap-4">
           {decks.map((d, i) => (
             <motion.div key={d.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 28, delay: Math.min(i, 9) * 0.035 }}>
@@ -77,13 +77,6 @@ export default function StacksPage() {
               </Link>
             </motion.div>
           ))}
-        </div>
-      </Section>
-
-      <Section title="Community">
-        <div className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-line/80 p-4">
-          <Icon name="users" size={26} className="shrink-0 text-muted" />
-          <p className="text-sm text-muted"><b className="block text-base text-text">Monthly deck</b>Still being built. The best community cards will land here.</p>
         </div>
       </Section>
 

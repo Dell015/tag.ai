@@ -46,12 +46,12 @@ export const useStackStore = create<StackState>()(
       stacks: [],
       setAll: (stacks) => set({ stacks }),
       create: async (name = 'New stack') => {
-        if (get().stacks.length >= MAX_STACKS) { toast(`You can have up to ${MAX_STACKS} stacks.`, { tone: 'warn' }); return null; }
+        if (get().stacks.length >= MAX_STACKS) { toast(`You can have up to ${MAX_STACKS} decks.`, { tone: 'warn' }); return null; }
         const n = cleanName(name) || 'New stack';
         let id = uid();
         if (isConnected()) {
           const r = await createStackRemote(n);
-          if (!r.ok || !r.data) { toast(r.error ?? 'Could not create the stack.', { tone: 'warn' }); return null; }
+          if (!r.ok || !r.data) { toast(r.error ?? 'Could not make the deck.', { tone: 'warn' }); return null; }
           id = r.data;
         }
         const s: Stack = { id, name: n, cardIds: [], updatedAt: Date.now() };

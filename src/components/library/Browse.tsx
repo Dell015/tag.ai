@@ -12,13 +12,13 @@ import { PEOPLE_BANDS, fitsPlayers, peopleLabel } from '@/lib/game/players-neede
 import { cn } from '@/lib/cn';
 
 const HEATS = [
-  { id: 'any', label: 'Any heat', test: () => true },
+  { id: 'any', label: 'Any intensity', test: () => true },
   { id: 'mild', label: 'Mild, 1 to 2', test: (n: number) => n <= 2 },
   { id: 'mid', label: 'Medium, 3', test: (n: number) => n === 3 },
   { id: 'hot', label: 'Hot, 4 to 5', test: (n: number) => n >= 4 },
 ];
 
-/** Every card in the app, filed by group and category, with a heat filter and search. */
+/** Every card in the app, filed by group and category, with an intensity filter and search. */
 export function Browse() {
   const saved = useProfileStore((s) => s.savedCardIds);
   const save = useProfileStore((s) => s.saveCard);
@@ -41,7 +41,7 @@ export function Browse() {
           <p className="text-xl font-bold leading-snug">{fillDrink(c.text, false)}</p>
           <p className="mt-1 text-base text-muted">{c.adult ? '18+, ' : ''}{c.cardType === 'action' ? 'Dare, ' : ''}intensity {c.intensity} of 5{peopleLabel(c) ? `, ${peopleLabel(c)}` : ''}</p>
         </div>
-        <button onClick={() => (on ? unsave(c.id) : save(c.id))} aria-pressed={on} aria-label={on ? 'Remove from saved' : 'Save card'}
+        <button onClick={() => (on ? unsave(c.id) : save(c.id))} aria-pressed={on} aria-label={on ? 'Remove like' : 'Like card'}
           className={cn('flex h-tap w-tap shrink-0 items-center justify-center rounded-xl border-2', on ? 'border-accent bg-accent text-onaccent' : 'border-line text-muted')}>
           <Icon name="heart" size={22} filled={on} />
         </button>

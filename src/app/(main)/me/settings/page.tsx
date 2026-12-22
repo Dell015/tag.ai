@@ -3,8 +3,9 @@ import { useAccountStore } from '@/stores/account-store';
 import { signOutServer } from '@/lib/supabase/account';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
-import { Button, Chip, ConfirmSheet, ListRow, Plate, Screen, Section, SegmentedControl, Sheet, TextField, Toggle } from '@/components/ui';
-import { PRESET_TOPICS, topicLabel, normalizeTopic } from '@/lib/game/comfort-filters';
+import { Button, ConfirmSheet, InfoTip, ListRow, Plate, Screen, Section, SegmentedControl, Sheet, TextField, Toggle } from '@/components/ui';
+import { TopicPicker } from '@/components/TopicPicker';
+import type { InfoKey } from '@/lib/copy/info';
 import { MAX_CUSTOM_RULES } from '@/lib/game/setup-options';
 import { useSettingsStore, type MotionPref, type TextSize } from '@/stores/settings-store';
 import { useProfileStore } from '@/stores/profile-store';
@@ -28,10 +29,10 @@ function Block({ label, hint, children }: { label: string; hint?: string; childr
   );
 }
 
-function ToggleRow({ label, hint, k }: { label: string; hint?: string; k: 'vibration' | 'sounds' | 'keepAwake' | 'swipe' | 'confirmTrash' | 'showPips' | 'showRules' | 'leftHanded' | 'highContrast' | 'nonDrinkingDefault' | 'testPurchases' }) {
+function ToggleRow({ label, hint, info, k }: { label: string; hint?: string; info?: InfoKey; k: 'vibration' | 'sounds' | 'keepAwake' | 'swipe' | 'confirmTrash' | 'showPips' | 'leftHanded' | 'highContrast' | 'nonDrinkingDefault' | 'testPurchases' }) {
   const v = useSettingsStore((s) => s[k]);
   const set = useSettingsStore((s) => s.set);
-  return <ListRow label={label} hint={hint} right={<Toggle checked={v} onChange={(x) => set(k, x)} label={label} />} />;
+  return <ListRow label={label} hint={hint} right={<>{info && <InfoTip k={info} />}<Toggle checked={v} onChange={(x) => set(k, x)} label={label} /></>} />;
 }
 
 export default function SettingsPage() {
@@ -40,53 +41,48 @@ export default function SettingsPage() {
   const signOut = useProfileStore((p) => p.signOut);
   const connected = useAccountStore((a) => a.status === 'signedIn');
   const trashedCount = useProfileStore((p) => p.trashedCardIds.length);
-  const [word, setWord] = useState('');
   const [rule, setRule] = useState('');
   const [ask, setAsk] = useState<null | 'profile'>(null);
   const [sheet, setSheet] = useState<null | 'topics' | 'rules'>(null);
 
-  const customTopics = s.skipTopics.filter((t) => !(PRESET_TOPICS as readonly string[]).includes(t) && t !== '18+ Cards');
-  const toggleTopic = (t: string) => s.set('skipTopics', s.skipTopics.includes(t) ? s.skipTopics.filter((x) => x !== t) : [...s.skipTopics, t]);
-
   return (
     <Screen title="Settings" back="/me">
       <Group title="Game defaults" hint="Used every time you start a game.">
-        <ListRow label="Topics to skip" hint="Things you do not want to talk about. Cards about them are left out of every game you are in, online too." value={s.skipTopics.length ? `${s.skipTopics.length} skipped` : 'None'} onClick={() => setSheet('topics')} />
-        <ToggleRow k="nonDrinkingDefault" label="Non-drinking by default" hint="Every drink on a card becomes a dare the group picks. You can also switch it on when you pick decks." />
-        <ListRow label="My custom rules" hint={`Your own table rules, up to ${MAX_CUSTOM_RULES}. Shown in the pause menu of games you host.`} value={s.customRules.length} onClick={() => setSheet('rules')} />
+        <ListRow label="Topics to skip" hint="Left out of every game you start." value={s.skipTopics.length ? `${s.skipTopics.length} skipped` : 'None'} onClick={() => setSheet('topics')} />
+        <ToggleRow k="nonDrinkingDefault" label="Non-drinking by default" hint="Every drink becomes a dare." info="nondrink" />
+        <ListRow label="My custom rules" hint={`Up to ${MAX_CUSTOM_RULES}. Shown in the pause menu.`} value={s.customRules.length} onClick={() => setSheet('rules')} />
       </Group>
 
       <Group title="Playing">
-        <ToggleRow k="vibration" label="Vibration" hint="Android only. iPhones do not vibrate from web apps." />
-        <ToggleRow k="sounds" label="Sounds" hint="Plays the sound in the TagAi opening animation." />
+        <ToggleRow k="vibration" label="Vibration" hint="Android only." />
+        <ToggleRow k="sounds" label="Sounds" hint="Opening animation only." />
         {s.sounds && (
           <Block label="Volume">
             <input type="range" min={0} max={1} step={0.1} value={s.volume} onChange={(e) => s.set('volume', Number(e.target.value))} aria-label="Volume" className="h-tap w-full accent-[rgb(var(--accent))]" />
           </Block>
         )}
         <ToggleRow k="keepAwake" label="Keep screen awake" hint="The screen stays on during a game." />
-        <ToggleRow k="swipe" label="Swipe gestures" hint="Swipe a card to go to the next one. Off means buttons only." />
-        <Block label="Undo time" hint="How long the Undo button stays on screen.">
+        <ToggleRow k="swipe" label="Swipe gestures" hint="Off means buttons only." />
+        <Block label="Undo time" hint="How long Undo stays on screen.">
           <SegmentedControl<'3' | '5' | '8'> label="Undo time" value={String(s.undoSeconds) as '3' | '5' | '8'} onChange={(v) => s.set('undoSeconds', Number(v) as 3 | 5 | 8)} options={[{ id: '3', label: '3 s' }, { id: '5', label: '5 s' }, { id: '8', label: '8 s' }]} />
         </Block>
-        <ToggleRow k="confirmTrash" label="Confirm before trashing" hint="Ask first. A trashed card is gone until you restore it in Settings, Trashed cards." />
-        <ToggleRow k="showPips" label="Show intensity squares" hint="Five small squares on each card. More filled means a harder card." />
-        <ToggleRow k="showRules" label="Show non-drinking label" hint="Shows Non-drinking next to the card count when the table plays without drinks." />
-        <ToggleRow k="leftHanded" label="Left-handed layout" hint="Mirrors the order of the action buttons." />
+        <ToggleRow k="confirmTrash" label="Confirm before trashing" hint="Ask before trashing a card." />
+        <ToggleRow k="showPips" label="Show intensity" hint="More filled squares means a bolder card." />
+        <ToggleRow k="leftHanded" label="Left-handed layout" hint="Flips the button order." />
       </Group>
 
       <Group title="Display and access">
-        <Block label="Card text size" hint="Makes the words on cards bigger.">
+        <Block label="Card text size">
           <SegmentedControl<TextSize> label="Card text size" value={s.textSize} onChange={(v) => s.set('textSize', v)} options={[{ id: 'normal', label: 'Normal' }, { id: 'large', label: 'Large' }, { id: 'xlarge', label: 'Extra large' }]} />
         </Block>
-        <Block label="Motion" hint="System follows your phone. Reduced keeps movement to a minimum.">
+        <Block label="Motion" hint="System follows your phone.">
           <SegmentedControl<MotionPref> label="Motion" value={s.motion} onChange={(v) => s.set('motion', v)} options={[{ id: 'system', label: 'System' }, { id: 'reduce', label: 'Reduced' }, { id: 'full', label: 'Full' }]} />
         </Block>
-        <ToggleRow k="highContrast" label="High contrast" hint="Stronger borders and lighter secondary text." />
+        <ToggleRow k="highContrast" label="High contrast" hint="Stronger borders and clearer text." />
       </Group>
 
       <Group title="Your cards and account">
-        <ListRow icon="trash" tone="orange" label="Trashed cards" hint="Cards you will not see again. Undo them here." value={trashedCount} href="/me/settings/trashed" />
+        <ListRow icon="trash" tone="orange" label="Trashed cards" hint="Bring cards back here." value={trashedCount} href="/me/settings/trashed" />
         <ListRow label={connected ? 'Sign out' : 'Reset profile'} hint={connected ? 'Your coins and cards stay in your account.' : 'Removes your name and coins from this phone.'} danger onClick={() => setAsk('profile')} />
       </Group>
 
@@ -99,18 +95,10 @@ export default function SettingsPage() {
 
 
       <Sheet open={sheet === 'topics'} onClose={() => setSheet(null)} title="Topics to skip">
-        <p className="-mt-3 mb-4 text-base text-muted">Cards on these topics never show up.</p>
-        <div className="flex flex-wrap gap-2">
-            {PRESET_TOPICS.map((t) => <Chip key={t} selected={s.skipTopics.includes(t)} onClick={() => toggleTopic(t)}>{topicLabel(t)}</Chip>)}
-            {customTopics.map((t) => <Chip key={t} selected onClick={() => toggleTopic(t)}>{t}</Chip>)}
-          </div>
-          <form className="mt-3 flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); const w = normalizeTopic(word); if (w && !s.skipTopics.includes(w)) s.set('skipTopics', [...s.skipTopics, w]); setWord(''); }}>
-            <div className="min-w-0 flex-1"><TextField label="Add a word" value={word} maxLength={20} onChange={(e) => setWord(e.target.value)} /></div>
-            <Button type="submit" variant="secondary" disabled={!word.trim()}>Add</Button>
-          </form>
+        <p className="mb-3 flex items-center text-base text-muted">Left out of every game you start.<InfoTip k="topics" /></p>
+        <TopicPicker value={s.skipTopics} onChange={(t) => s.set('skipTopics', t)} />
       </Sheet>
       <Sheet open={sheet === 'rules'} onClose={() => setSheet(null)} title="My custom rules">
-        <p className="-mt-3 mb-3 text-base text-muted">{`Up to ${MAX_CUSTOM_RULES}. They are added to every game you host.`}</p>
         <ul>
             {s.customRules.map((r) => (
               <li key={r} className="flex items-center justify-between gap-3 py-1.5">
@@ -127,7 +115,7 @@ export default function SettingsPage() {
           )}
       </Sheet>
 
-      <ConfirmSheet open={ask === 'profile'} title={connected ? 'Sign out?' : 'Reset your profile?'} body={connected ? 'Your coins and saved cards stay in your account. Sign in again with your email to get them back.' : 'Your name, coins, saved and trashed cards on this phone are removed.'} confirmLabel={connected ? 'Sign out' : 'Reset profile'} danger onConfirm={() => { if (connected) { void signOutServer().then(() => router.replace('/welcome')); return; } useWalletStore.getState().clear(); signOut(); router.replace('/welcome'); }} onClose={() => setAsk(null)} />
+      <ConfirmSheet open={ask === 'profile'} title={connected ? 'Sign out?' : 'Reset your profile?'} body={connected ? 'Your coins and liked cards stay in your account.' : 'Your name, coins, liked and trashed cards on this phone are removed.'} confirmLabel={connected ? 'Sign out' : 'Reset profile'} danger onConfirm={() => { if (connected) { void signOutServer().then(() => router.replace('/welcome')); return; } useWalletStore.getState().clear(); signOut(); router.replace('/welcome'); }} onClose={() => setAsk(null)} />
     </Screen>
   );
 }

@@ -32,7 +32,7 @@ export function AgeGateOverlay() {
       ) : (
         <>
           <h1 className="mt-8 text-6xl">When were you born?</h1>
-          <p className="mt-4 text-lg text-muted">TagAi is a drinking game, so it is for adults only. We need to check once.</p>
+          <p className="mt-4 text-lg text-muted">TagAi is a drinking game for adults. We only check once.</p>
           <AgeForm
             busy={busy}
             onAdult={async () => {
