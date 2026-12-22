@@ -46,4 +46,9 @@ describe('picksPool', () => {
     const mixOne = picksPool({ decks: [...all], sources: [] }, lib, ['deck-barkada']);
     expect(mixOne.length).toBeGreaterThan(mixFree.length);
   });
+
+  it('two locked decks that share cards still give mostly different free cards (D98)', () => {
+    const two = picksPool({ decks: ['barkada', 'spicy'], sources: [] }, buildLibrary(), []);
+    expect(two.length).toBeGreaterThanOrEqual(48);
+  });
 });

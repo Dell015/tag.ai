@@ -100,15 +100,18 @@ const rank = (s: string): number => {
   return h >>> 0;
 };
 
-/** The free starter cards of a deck: picked by card id, so every phone and every game gets the same ones. */
-export function freeCards(cards: QueuedCard[]): QueuedCard[] {
-  return [...cards].sort((a, b) => rank(a.id) - rank(b.id)).slice(0, FREE_CARDS);
+/**
+ * The free starter cards of a deck: picked by deck and card id, so every phone and every game gets the same ones,
+ * and decks that share cards do not give away the same 30 (D98).
+ */
+export function freeCards(cards: QueuedCard[], deckId: DeckId): QueuedCard[] {
+  return [...cards].sort((a, b) => rank(`${deckId}:${a.id}`) - rank(`${deckId}:${b.id}`)).slice(0, FREE_CARDS);
 }
 
 /** What a player can draw from one deck: all of it once unlocked, otherwise its free starter cards. */
 export function playPool(deck: DeckDef, library: QueuedCard[], owned: readonly string[]): QueuedCard[] {
   const all = deckPool(deck, library);
-  return ownsDeck(owned, deck.id) ? all : freeCards(all);
+  return ownsDeck(owned, deck.id) ? all : freeCards(all, deck.id);
 }
 
 /** Adds baskets together (the shared basket plus each player's own). */
