@@ -52,3 +52,30 @@ export async function adminDismissReports(userId: string): Promise<Result> {
   const { error } = await sb.rpc('admin_resolve_player' as never, { p_user: userId, p_action: 'dismiss' } as never);
   return error ? { ok: false, error: text(error) } : { ok: true };
 }
+
+// ─── Reported game cards (migration 045) ─────────────────────────────────────
+
+/** Sends a card from a running game to Admin, Queue. The text goes along, so a card from an older app still makes sense. */
+export async function reportCard(cardId: string, body: string): Promise<Result> {
+  const sb = getBrowserClient();
+  if (!sb) return noClient;
+  const { error } = await sb.rpc('report_card' as never, { p_card: cardId, p_text: body.slice(0, 300) } as never);
+  return error ? { ok: false, error: text(error) } : { ok: true };
+}
+
+export interface ReportedCard { cardId: string; text: string; reports: number; latest: string; live: boolean }
+
+export async function adminCardReports(): Promise<Result<ReportedCard[]>> {
+  const sb = getBrowserClient();
+  if (!sb) return noClient;
+  const { data, error } = await sb.rpc('admin_card_reports' as never);
+  return error ? { ok: false, error: text(error) } : { ok: true, data: (data ?? []) as unknown as ReportedCard[] };
+}
+
+/** Clears the reports on a card, and takes the card out of the game when `retire` is true. */
+export async function adminResolveCard(cardId: string, retire: boolean): Promise<Result> {
+  const sb = getBrowserClient();
+  if (!sb) return noClient;
+  const { error } = await sb.rpc('admin_resolve_card' as never, { p_card: cardId, p_retire: retire } as never);
+  return error ? { ok: false, error: text(error) } : { ok: true };
+}

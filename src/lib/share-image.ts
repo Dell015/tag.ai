@@ -1,6 +1,7 @@
 /** Draws the recap share image (1080x1920) on a canvas. No player names unless asked. */
 import type { GameMode } from '@/types/game';
 import { lockupMarkup } from '@/lib/brand/art';
+import { fillDrink } from '@/lib/game/card-kinds';
 
 const ACCENT: Record<GameMode, [string, string]> = {
   icebreaker: ['#4274FF', '#FFFFFF'], barkada: ['#FFC72C', '#181310'], lovers: ['#FF82B2', '#181310'],
@@ -32,7 +33,7 @@ function logoImage(ink: string, card: string, edge: string): Promise<HTMLImageEl
 }
 
 export interface ShareData {
-  mode: GameMode; deckName: string; played: number; skipped: number; saved: number; peak: number; cardOfTheNight?: string;
+  mode: GameMode; deckName: string; played: number; skipped: number; liked: number; /** Dares instead of shots everywhere on the image. */ nonDrinking: boolean; cardOfTheNight?: string;
 }
 
 export async function renderShareImage(d: ShareData): Promise<Blob | null> {
@@ -48,25 +49,25 @@ export async function renderShareImage(d: ShareData): Promise<Blob | null> {
   ctx.fillStyle = fg; ctx.textBaseline = 'top';
   const logo = await logoImage(fg, fg, bg);
   if (logo) ctx.drawImage(logo, 80, 60, 373, 120); else { ctx.font = font(800, 84); ctx.fillText('TagAi', 80, 90); }
-  ctx.font = font(700, 48); ctx.fillText(`${d.deckName} deck`, 80, 230);
+  ctx.font = font(700, 48); wrap(ctx, d.deckName, 920).slice(0, 2).forEach((l, i) => ctx.fillText(l, 80, 214 + i * 54));
   ctx.font = font(800, 230);
   wrap(ctx, "That's a wrap.", 920).forEach((l, i) => ctx.fillText(l, 80, 330 + i * 220));
 
-  const stats: [string, string][] = [[String(d.played), 'cards played'], [String(d.skipped), 'skipped'], [String(d.saved), 'saved'], [d.peak.toFixed(1), 'peak heat']];
+  const stats: [string, string][] = [[String(d.played), 'cards played'], [String(d.skipped), 'skipped'], [String(d.liked), 'liked']];
   stats.forEach(([v, l], i) => {
-    const x = 80 + (i % 2) * 480; const y = 880 + Math.floor(i / 2) * 270;
-    ctx.fillRect(x, y, 420, 6);
+    const x = 80 + i * 320; const y = 880;
+    ctx.fillRect(x, y, 280, 6);
     ctx.font = font(800, 150); ctx.fillText(v, x, y + 24);
     ctx.font = font(600, 44); ctx.fillText(l, x, y + 190);
   });
 
   if (d.cardOfTheNight) {
-    ctx.font = font(700, 40); ctx.fillText('Card of the night', 80, 1450);
+    ctx.font = font(700, 40); ctx.fillText('Card of the night', 80, 1240);
     ctx.font = font(800, 64);
-    wrap(ctx, d.cardOfTheNight, 920).slice(0, 4).forEach((l, i) => ctx.fillText(l, 80, 1510 + i * 74));
+    wrap(ctx, fillDrink(d.cardOfTheNight, d.nonDrinking), 920).slice(0, 4).forEach((l, i) => ctx.fillText(l, 80, 1300 + i * 74));
   }
-  ctx.font = font(800, 52); ctx.fillText('Take the card or take the shot.', 80, 1700);
-  ctx.font = font(600, 40); ctx.fillText('Drink responsibly. Get home safe.', 80, 1800);
+  ctx.font = font(800, 52); ctx.fillText(d.nonDrinking ? 'Take the card or take the dare.' : 'Take the card or take the shot.', 80, 1700);
+  ctx.font = font(600, 40); ctx.fillText(d.nonDrinking ? 'Get home safe.' : 'Drink responsibly. Get home safe.', 80, 1800);
   return new Promise((res) => c.toBlob((b) => res(b), 'image/png'));
 }
 

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useCountdown } from './ToolsSheet';
-import { KIND_META, fillDrink, type CardKind } from '@/lib/game/card-kinds';
+import { KIND_META, fillDrink, rollsPastTable, type CardKind } from '@/lib/game/card-kinds';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/cn';
 
@@ -25,6 +25,8 @@ interface StageProps {
   deck?: string;
   /** Vote countdown: the word and the line shown when it hits zero. */
   endWord?: string; endText?: string;
+  /** How many people play. */
+  players?: number;
   onResult: (r: ToolResult) => void;
   onClose: () => void;
 }
@@ -64,7 +66,7 @@ function Die({ v, landed, offset }: { v: number; landed: boolean; offset: number
   );
 }
 
-function DiceStage({ dice = 1, outcomes, nonDrinking, onResult, onClose }: StageProps) {
+function DiceStage({ dice = 1, outcomes, prompt, players = 0, nonDrinking, onResult, onClose }: StageProps) {
   const count = dice;
   const [faces, setFaces] = useState<number[]>(() => Array.from({ length: count }, () => 1 + pick(6)));
   const [landed, setLanded] = useState<ToolResult | null>(null);
@@ -82,7 +84,10 @@ function DiceStage({ dice = 1, outcomes, nonDrinking, onResult, onClose }: Stage
       if (k >= steps) {
         setFaces(final); haptic('success');
         const total = final.reduce((a, b) => a + b, 0);
-        const r: ToolResult = count === 1
+        const everyone = count === 1 && rollsPastTable(prompt, final[0], players);
+        const r: ToolResult = everyone
+          ? { label: String(final[0]), text: outcomes?.[5] ? cap(fillDrink(outcomes[5], nonDrinking)) : 'Everyone' }
+          : count === 1
           ? { label: String(final[0]), text: outcomes?.[final[0] - 1] ? cap(fillDrink(outcomes[final[0] - 1], nonDrinking)) : `You rolled ${final[0]}` }
           : { label: String(total), text: `${final[0]} and ${final[1]}. Total ${total}` };
         setLanded(r); onResult(r); return;
@@ -176,7 +181,7 @@ function BottleStage({ onClose }: StageProps) {
             <path d="M28 64c-3 8-4 20-4 34" stroke="rgb(var(--accent))" strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.55" />
           </motion.svg>
         </div>
-        <p className="mt-2 text-center text-xl font-extrabold">{spinning || !started ? 'Spinning' : 'The neck points at one of you. You decide who.'}</p>
+        <p className="mt-2 text-center text-xl font-extrabold">{spinning || !started ? 'Spinning' : 'Whoever it points at.'}</p>
       </div>
       <Footer>{!spinning && started && <><Btn onClick={onClose}>Done</Btn><Btn ghost onClick={spin}>Spin again</Btn></>}</Footer>
     </>
@@ -284,7 +289,7 @@ function VoteStage({ seconds = 3, endWord, endText, onClose }: StageProps) {
           className="display text-[10rem] leading-none">{n > 0 ? n : endWord ?? 'Point!'}</motion.p>
         {n <= 0 && <p className="mt-4 text-balance text-xl font-extrabold">{endText ?? 'Everyone points at once.'}</p>}
       </div>
-      <Footer>{n <= 0 && <><Btn onClick={onClose}>Done</Btn><Btn ghost onClick={() => setRun((r) => r + 1)}>Count down again</Btn></>}</Footer>
+      <Footer>{n <= 0 && <><Btn onClick={onClose}>Done</Btn><Btn ghost onClick={() => setRun((r) => r + 1)}>Vote again</Btn></>}</Footer>
     </>
   );
 }

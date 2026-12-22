@@ -1,15 +1,28 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Avatar, Button, Icon, Sheet } from '@/components/ui';
+import { Avatar, Button, Icon, InfoTip, Sheet } from '@/components/ui';
 import { MAX_PLAYERS, type Room } from '@/lib/data/rooms';
-import { formatPot } from '@/lib/game/pot';
 import { InviteCode } from '@/components/lobby/InviteCode';
+import { ROOMS_ON } from '@/lib/features';
 import { FOCUS_RULES, type FocusKind } from '@/lib/game/mid-game';
 
-export function PauseSheet({ open, onClose, room, players, onRemovePlayer, onEnd, pot, onTopUp, onFocus, onAddPlayer, onMove, onTools, onReport, others = [], onPass, currentIndex = 0, newIds = [] }: {
+/** One row that opens the part under it. Closed on open, so the menu always fits one screen (D100). */
+function Fold({ label, value, open, onToggle, children }: { label: string; value?: string; open: boolean; onToggle: () => void; children: React.ReactNode }) {
+  return (
+    <section className="rounded-xl border-2 border-line">
+      <button onClick={onToggle} aria-expanded={open} className="flex min-h-[3.5rem] w-full items-center justify-between gap-3 px-5 text-lg font-extrabold">
+        <span>{label}</span>
+        <span className="flex items-center gap-2 text-muted">{value}<Icon name="chevron" size={20} className={open ? 'rotate-90' : undefined} /></span>
+      </button>
+      {open && <div className="border-t-2 border-line/60 px-4 pb-4">{children}</div>}
+    </section>
+  );
+}
+
+/** Pause menu (D100): Resume, Players, Tools and End game first. Next cards, Rules and Report card sit under More. */
+export function PauseSheet({ open, onClose, room, players, onRemovePlayer, onEnd, onFocus, onAddPlayer, onMove, onTools, onReport, others = [], onPass, currentIndex = 0, newIds = [] }: {
   open: boolean; onClose: () => void; room: Room | null;
   players: { id: string; name: string; avatarUrl: string }[];
-  pot: number; onTopUp?: () => void;
   onFocus: (k: FocusKind) => void;
   onAddPlayer: (name: string) => void; onMove: (id: string, dir: -1 | 1) => void;
   onTools: () => void; onReport: () => void;
@@ -23,7 +36,9 @@ export function PauseSheet({ open, onClose, room, players, onRemovePlayer, onEnd
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [count, setCount] = useState<number | null>(null);
   const [name, setName] = useState('');
+  const [part, setPart] = useState<'players' | 'more' | null>(null);
 
+  useEffect(() => { if (open) { setPart(null); setConfirmEnd(false); } }, [open]);
   useEffect(() => {
     if (count === null) return;
     if (count === 0) { setCount(null); onClose(); return; }
@@ -32,9 +47,11 @@ export function PauseSheet({ open, onClose, room, players, onRemovePlayer, onEnd
   }, [count, onClose]);
 
   const close = () => { setConfirmEnd(false); setCount(null); onClose(); };
+  const toggle = (p: 'players' | 'more') => setPart((cur) => (cur === p ? null : p));
 
   return (
     <Sheet open={open} onClose={close} title="Paused">
+      <div className="space-y-3">
       {count !== null ? (
         <button onClick={() => setCount(null)} className="flex h-64 w-full flex-col items-center justify-center rounded-card border-2 border-line" aria-live="polite">
           <span className="display text-[9rem] leading-none">{count}</span>
@@ -44,91 +61,69 @@ export function PauseSheet({ open, onClose, room, players, onRemovePlayer, onEnd
         <Button size="lg" full onClick={() => setCount(3)}>Resume</Button>
       )}
 
-      <h3 className="mb-3 mt-8 text-3xl">Change the next cards</h3>
-      <div className="grid gap-2">
-        <Button variant="secondary" onClick={() => onFocus('deep')}>{FOCUS_RULES.deep.label}</Button>
-        <Button variant="secondary" onClick={() => onFocus('dares')}>{FOCUS_RULES.dares.label}</Button>
-      </div>
-
-      {onTopUp && (
-        <>
-          <h3 className="mb-3 mt-8 text-3xl">Pot <span className="text-xl text-muted">{formatPot(pot)} coins left</span></h3>
-          <Button variant="secondary" full onClick={onTopUp}>Add to the pot</Button>
-        </>
-      )}
-
-      {others.length > 0 && onPass && (
-        <>
-          <h3 className="mb-1 mt-8 text-3xl">Pass the game phone</h3>
-          <p className="mb-3 text-base text-muted">The game moves to their phone, right where you stopped. This phone then watches.</p>
-          <ul>
-            {others.map((p) => (
-              <li key={p.id} className="flex items-center gap-3 border-b-2 border-line/60 py-2">
-                <Avatar value={p.avatarUrl} name={p.name} size={44} />
-                <span className="min-w-0 flex-1 truncate text-xl font-bold">{p.name}</span>
-                <Button variant="secondary" size="md" onClick={() => onPass(p.id)}>Pass</Button>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-
-      <h3 className="mb-3 mt-8 text-3xl">Tools</h3>
-      <Button variant="secondary" full onClick={onTools}>Timer, coin flip, dice and more</Button>
-
-      <h3 className="mb-2 mt-8 text-3xl">Rules</h3>
-      <ul className="space-y-1 text-lg text-muted">
-        <li>Each card says what happens if you fail or refuse it.</li>
-        {room?.config.nonDrinkingMode && <li>Non-drinking mode is on.</li>}
-        {room?.config.customDrinkRules.map((r, i) => <li key={i}>{r}</li>)}
-        <li>Anyone can skip. Nobody has to answer.</li>
-      </ul>
-
-      {room?.online && (
-        <section className="mt-8" aria-label="Invite someone">
-          <h3 className="mb-3 text-3xl">Someone wants to join?</h3>
-          <InviteCode code={room.code} size={104} />
-          <p className="mt-2 text-sm text-muted">They can add to the pot but cannot change the rules. They play last, and you can move them below.</p>
-        </section>
-      )}
-
-      <h3 className="mb-1 mt-8 text-3xl">Play order</h3>
-      <p className="mb-2 text-base text-muted">Use the arrows to move someone earlier or later.</p>
+      <Fold label="Players" value={String(players.length)} open={part === 'players'} onToggle={() => toggle('players')}>
       <ul>
         {players.map((p, i) => {
           const tag = i === currentIndex ? 'Plays now' : i === (currentIndex + 1) % players.length ? 'Plays next' : null;
           return (
           <li key={p.id} className={`flex items-center gap-2 border-b-2 border-line/60 py-2 ${i === currentIndex ? 'rounded-lg bg-accent/10' : ''}`}>
             <span className="sign flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-line text-sm">{i + 1}</span>
-            <Avatar value={p.avatarUrl} name={p.name} size={44} />
+            <Avatar value={p.avatarUrl} name={p.name} size={40} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-xl font-bold">{p.name}</span>
+              <span className="block truncate text-lg font-bold">{p.name}</span>
               <span className="flex gap-2 text-sm font-bold">{tag && <span className="text-accent">{tag}</span>}{newIds.includes(p.id) && <span className="text-ok">New</span>}</span>
             </span>
-            <button aria-label={`Move ${p.name} earlier`} disabled={i === 0} onClick={() => onMove(p.id, -1)} className="flex h-tap w-11 items-center justify-center text-muted disabled:opacity-25"><Icon name="chevron" size={20} className="-rotate-90" /></button>
-            <button aria-label={`Move ${p.name} later`} disabled={i === players.length - 1} onClick={() => onMove(p.id, 1)} className="flex h-tap w-11 items-center justify-center text-muted disabled:opacity-25"><Icon name="chevron" size={20} className="rotate-90" /></button>
-            {players.length > 2 && <button aria-label={`Remove ${p.name}`} onClick={() => onRemovePlayer(p.id)} className="flex h-tap w-11 items-center justify-center text-muted"><Icon name="close" size={20} /></button>}
+            <button aria-label={`Move ${p.name} earlier`} disabled={i === 0} onClick={() => onMove(p.id, -1)} className="flex h-tap w-11 shrink-0 items-center justify-center text-muted disabled:opacity-25"><Icon name="chevron" size={20} className="-rotate-90" /></button>
+            <button aria-label={`Move ${p.name} later`} disabled={i === players.length - 1} onClick={() => onMove(p.id, 1)} className="flex h-tap w-11 shrink-0 items-center justify-center text-muted disabled:opacity-25"><Icon name="chevron" size={20} className="rotate-90" /></button>
+            {players.length > 2 && <button aria-label={`Remove ${p.name}`} onClick={() => onRemovePlayer(p.id)} className="flex h-tap w-11 shrink-0 items-center justify-center text-muted"><Icon name="close" size={20} /></button>}
           </li>
           );
         })}
       </ul>
       {players.length < MAX_PLAYERS && (
         <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (name.trim()) { onAddPlayer(name.trim()); setName(''); } }}>
-          <input value={name} maxLength={16} onChange={(e) => setName(e.target.value)} placeholder="Add a guest by name" aria-label="New player name" className="h-tap min-w-0 flex-1 rounded-xl border-2 border-line bg-transparent px-4 text-lg focus:border-accent" />
+          <input value={name} maxLength={16} onChange={(e) => setName(e.target.value)} placeholder="Player name" aria-label="Player name" className="h-tap min-w-0 flex-1 rounded-xl border-2 border-line bg-transparent px-4 text-lg focus:border-accent" />
           <Button type="submit" variant="secondary" disabled={!name.trim()}>Add</Button>
         </form>
       )}
+      {ROOMS_ON && others.length > 0 && onPass && (
+        <ul aria-label="Pass the game phone" className="mt-4">
+          {others.map((p) => (
+            <li key={p.id} className="flex items-center gap-3 py-2">
+              <span className="min-w-0 flex-1 truncate text-lg font-bold">{p.name}</span>
+              <Button variant="secondary" size="md" onClick={() => onPass(p.id)}>Pass</Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {ROOMS_ON && room?.online && <div className="mt-4"><InviteCode code={room.code} size={104} /></div>}
+      </Fold>
 
-      <div className="mt-8 space-y-3">
-        <Button variant="secondary" full onClick={onReport}>Report this card</Button>
-        {confirmEnd ? (
-          <div className="grid grid-cols-2 gap-3">
-            <Button variant="secondary" onClick={() => setConfirmEnd(false)}>Keep playing</Button>
-            <Button variant="danger" onClick={onEnd}>End it</Button>
-          </div>
-        ) : (
-          <Button variant="danger" full onClick={() => setConfirmEnd(true)}>End game</Button>
-        )}
+      <Button variant="secondary" size="lg" full onClick={onTools}>Open tools</Button>
+
+      {confirmEnd ? (
+        <div className="grid grid-cols-2 gap-3">
+          <Button variant="secondary" onClick={() => setConfirmEnd(false)}>Keep playing</Button>
+          <Button variant="danger" onClick={onEnd}>End game</Button>
+        </div>
+      ) : (
+        <Button variant="danger" size="lg" full onClick={() => setConfirmEnd(true)}>End game</Button>
+      )}
+
+      <Fold label="More" open={part === 'more'} onToggle={() => toggle('more')}>
+        <h3 className="mb-2 mt-4 text-2xl">Next cards</h3>
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="secondary" className="!px-2" onClick={() => onFocus('deep')}>{FOCUS_RULES.deep.label}</Button>
+          <Button variant="secondary" className="!px-2" onClick={() => onFocus('dares')}>{FOCUS_RULES.dares.label}</Button>
+        </div>
+        <div className="mt-4 flex items-center justify-between"><h3 className="text-2xl">Rules</h3><InfoTip k="skip" /></div>
+        <ul className="space-y-1 text-base text-muted">
+          <li>Skipping is free. Refusing costs what the card says.</li>
+          {room?.config.nonDrinkingMode && <li>Non-drinking mode is on.</li>}
+          {room?.config.customDrinkRules.map((r, i) => <li key={i}>{r}</li>)}
+        </ul>
+        <Button variant="secondary" full className="mt-4" onClick={onReport}>Report card</Button>
+      </Fold>
       </div>
     </Sheet>
   );

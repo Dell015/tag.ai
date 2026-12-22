@@ -2,13 +2,14 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ToolStage, type ToolResult } from './ToolStage';
-import type { CardKind, CardTool } from '@/lib/game/card-kinds';
+import { fillDrink, type CardKind, type CardTool } from '@/lib/game/card-kinds';
 import { haptic } from '@/lib/haptics';
 
 const LABEL: Record<string, [string, string]> = {
   dice: ['Roll the die', 'Roll again'], coin: ['Flip the coin', 'Flip again'], bottle: ['Spin the bottle', 'Spin again'],
-  wheel: ['Spin the wheel', 'Spin again'], timer: ['Open the timer', 'Open the timer'], vote: ['Count down', 'Count down again'],
+  wheel: ['Spin the wheel', 'Spin again'], timer: ['Start timer', 'Restart timer'], vote: ['Vote on 3', 'Vote again'],
 };
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 /** Tools that give one answer per card. Bottle, timer and vote can be used again. */
 const ONCE = new Set(['dice', 'coin', 'wheel']);
 
@@ -16,13 +17,16 @@ const ONCE = new Set(['dice', 'coin', 'wheel']);
  * The tool a card brings. On the card it is just a button and, afterwards, the result. The animation
  * itself plays on its own full screen (ToolStage), so nothing is squeezed into the card.
  */
-export function CardToolView({ kind, tool, outcomes, prompt, nonDrinking, onResult, deck }: {
+export function CardToolView({ kind, tool, outcomes, prompt, nonDrinking, onResult, deck, players, ending }: {
   deck?: string; kind: CardKind; tool?: CardTool; outcomes?: string[]; prompt: string; nonDrinking: boolean; onResult?: (text: string) => void;
+  players?: number; /** Vote: the word and line the countdown ends on. */ ending?: { word: string; line: string };
 }) {
   const [open, setOpen] = useState(false);
   const [result, setResult] = useState<ToolResult | null>(null);
   if (kind === 'truth' || kind === 'dare' || kind === 'rule') return null;
   const [first, again] = LABEL[kind];
+  // Both sides of a coin are on the card before the flip (D100). Skipped when the card text already says them.
+  const sides = kind === 'coin' && !result && outcomes?.length === 2 && !/heads:/i.test(prompt) ? outcomes : null;
   return (
     <div onPointerDownCapture={(e) => e.stopPropagation()} className="mt-4">
       {result && (
@@ -32,11 +36,21 @@ export function CardToolView({ kind, tool, outcomes, prompt, nonDrinking, onResu
           <span>{result.text}</span>
         </motion.p>
       )}
+      {sides && (
+        <dl className="mb-3 grid grid-cols-2 gap-2">
+          {sides.map((o, i) => (
+            <div key={i} className="rounded-xl border-2 border-current px-3 py-2">
+              <dt className="text-base font-extrabold">{i ? 'Tails' : 'Heads'}</dt>
+              <dd className="mt-0.5 text-base font-bold leading-snug">{cap(fillDrink(o.replace(/^\s*(heads|tails)\s*:\s*/i, ''), nonDrinking))}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       {!(result && ONCE.has(kind)) && (
         <button onClick={() => { haptic('tap'); setOpen(true); }} className="min-h-tap w-full rounded-xl bg-onaccent px-5 text-xl font-extrabold text-accent active:translate-y-px">{result ? again : first}</button>
       )}
       {open && (
-        <ToolStage kind={kind} deck={deck} prompt={prompt} dice={tool?.dice ?? 1} outcomes={outcomes} labels={tool?.labels} seconds={tool?.seconds} nonDrinking={nonDrinking}
+        <ToolStage kind={kind} deck={deck} prompt={prompt} dice={tool?.dice ?? 1} outcomes={outcomes} labels={tool?.labels} seconds={tool?.seconds} nonDrinking={nonDrinking} players={players} endWord={ending?.word} endText={ending?.line}
           onResult={(r) => { setResult(r); onResult?.(r.text); }} onClose={() => setOpen(false)} />
       )}
     </div>

@@ -92,6 +92,8 @@ export interface GameState {
   skipCard: () => void;
   trashCard: () => void;
   heartCard: () => void;
+  /** Takes one like off the recap count (a like that was tapped again). */
+  unheartCard: () => void;
   undoLastCard: () => void;
   /** Goes back to the previous card (up to 5 times): its player, heat and count come back. Not saved with the game. */
   prevCard: () => boolean;
@@ -340,6 +342,8 @@ export const useGameStore = create<GameState>()(
           crownImmunityRemaining: decrementCrownImmunity(state.crownImmunityRemaining),
         });
       },
+
+      unheartCard: () => set((s) => ({ heartedCount: Math.max(0, s.heartedCount - 1) })),
 
       /** Puts the table back to just before the last dismiss/skip/trash. */
       undoLastCard: () => {

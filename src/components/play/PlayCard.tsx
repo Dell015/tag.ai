@@ -11,8 +11,8 @@ import { useShopStore } from '@/stores/shop-store';
 import { itemById } from '@/lib/data/shop-catalogue';
 import { cardBack } from '@/lib/card-back';
 import { CardToolView } from './CardTools';
-import { KIND_META, fillDrink, kindOf, penaltyFor, penaltyText } from '@/lib/game/card-kinds';
-import { Icon } from '@/components/ui';
+import { KIND_META, cardLabel, fillDrink, kindOf, penaltyFor, penaltyLine, voteEnding } from '@/lib/game/card-kinds';
+import { Icon, InfoTip } from '@/components/ui';
 import { deckOf } from '@/lib/game/decks';
 import { DeckArt } from '@/components/ui/DeckArt';
 
@@ -40,10 +40,12 @@ function CardBody({ children, watch }: { children: React.ReactNode; watch: strin
  * colour (truth, dare, dice and so on). Swipe either way for the next card. The buttons underneath
  * do the same, always.
  */
-export function PlayCard({ card, revealed, onReveal, onDone, onRule, nonDrinking }: {
+export function PlayCard({ card, revealed, onReveal, onDone, onRule, nonDrinking, players = 0 }: {
   card: QueuedCard; revealed: boolean; onReveal: () => void; onDone: () => void;
   /** A rule card made its rule on the spot with a tool. */
   onRule: (text: string) => void; nonDrinking: boolean;
+  /** How many people play, so a die never asks for more than that. */
+  players?: number;
 }) {
   const swipe = useSettingsStore((st) => st.swipe);
   const showPips = useSettingsStore((st) => st.showPips);
@@ -98,9 +100,9 @@ export function PlayCard({ card, revealed, onReveal, onDone, onRule, nonDrinking
       <motion.span style={{ opacity: doneOpacity }} className="sign pointer-events-none absolute right-5 top-8 rounded-lg border-4 border-current px-3 py-1 text-xl">Next</motion.span>
       <motion.span style={{ opacity: nextOpacity }} className="sign pointer-events-none absolute left-5 top-8 rounded-lg border-4 border-current px-3 py-1 text-xl">Next</motion.span>
 
-      <div className="flex flex-1 flex-col p-6">
+      <div className="flex min-h-0 flex-1 flex-col p-6">
         <div className="flex items-center justify-between text-base font-bold">
-          {wild ? <span className="sign text-xl">Wild card</span> : <span className="flex min-w-0 flex-col"><span className="sign text-xl">{card.everyone ? 'Everyone answers' : meta.label}</span><span className="mt-1 text-sm font-bold opacity-75">{deckName ?? card.category.replace(/_/g, ' ')}{card.adult ? ', 18+' : ''}</span></span>}
+          {wild ? <span className="flex items-center"><span className="sign text-xl">Wild card</span><InfoTip k="wild" /></span> : <span className="flex min-w-0 flex-col"><span className="sign text-xl">{cardLabel(card)}</span><span className="mt-1 text-sm font-bold opacity-75">{deckName ?? card.category.replace(/_/g, ' ')}{card.adult ? ', 18+' : ''}</span></span>}
           {!wild && showPips && (
             <span className="flex gap-1" role="img" aria-label={`Intensity ${card.intensity} of 5`}>
               {[1, 2, 3, 4, 5].map((i) => <span key={i} className={cn('h-3 w-3 rounded-sm border-2 border-current', i <= card.intensity ? 'bg-current' : 'opacity-40')} />)}
@@ -108,22 +110,22 @@ export function PlayCard({ card, revealed, onReveal, onDone, onRule, nonDrinking
           )}
         </div>
         {wild ? (
-          <div className="flex min-h-0 flex-1 flex-col justify-center overflow-y-auto scrollbar-none">
+          <CardBody watch={card.id}>
             <h2 className="display text-[4.2rem] leading-[0.9]">{wild.title}</h2>
             <p className="mt-4 text-balance text-2xl font-bold leading-snug">{wildDescription(card.wildCardType!, nonDrinking)}</p>
-            <WildExtras key={card.id} type={card.wildCardType!} prompt={wildDescription(card.wildCardType!, nonDrinking)} nonDrinking={nonDrinking} />
-          </div>
+            <WildExtras key={card.id} type={card.wildCardType!} prompt={wildDescription(card.wildCardType!, nonDrinking)} nonDrinking={nonDrinking} players={players} />
+          </CardBody>
         ) : (
           <CardBody watch={card.id}>
             <p className="display text-balance" style={{ lineHeight: 1.02, fontSize: `calc(${(meta.tool || card.tool?.via) ? Math.min(sizeFor(text.length), 2.6) : sizeFor(text.length)}rem * var(--card-scale, 1))` }}>{text}</p>
-            {(meta.tool || card.tool?.via) && <CardToolView key={card.id} deck={card.deckId} kind={card.tool?.via ?? kind} tool={card.tool} outcomes={card.outcomes} prompt={text} nonDrinking={nonDrinking} onResult={kind === 'rule' ? (t) => onRule(t.replace(/^(Heads|Tails): /, '')) : undefined} />}
-            {kind === 'rule' && <p className="mt-4 text-lg font-extrabold">Stays on until the next wild card.</p>}
+            {(meta.tool || card.tool?.via) && <CardToolView key={card.id} deck={card.deckId} kind={card.tool?.via ?? kind} tool={card.tool} outcomes={card.outcomes} prompt={text} players={players} ending={voteEnding(card)} nonDrinking={nonDrinking} onResult={kind === 'rule' ? (t) => onRule(t.replace(/^(Heads|Tails): /, '')) : undefined} />}
+            {kind === 'rule' && <p className="mt-4 flex items-center text-lg font-extrabold">On until the next wild card.<InfoTip k="wild" /></p>}
             {kind === 'dare' && dareSeconds(text) && <TimerChip key={card.id} seconds={dareSeconds(text)!} />}
           </CardBody>
         )}
         <p className={cn('mt-3 flex items-center gap-2 rounded-lg px-3 py-2 text-base font-extrabold', wild ? 'bg-bg text-text' : 'bg-onaccent text-accent')}>
-          <Icon name="shot" size={22} className="shrink-0" />
-          <span>Fail or refuse: {penaltyText(wild ? WILD_CARD_DEFINITIONS[card.wildCardType!].penalty ?? 2 : penaltyFor(card), nonDrinking, wild ? undefined : card)}</span>
+          {!nonDrinking && <Icon name="shot" size={22} className="shrink-0" />}
+          <span>{penaltyLine(wild ? WILD_CARD_DEFINITIONS[card.wildCardType!].penalty ?? 2 : penaltyFor(card), nonDrinking, wild ? undefined : card)}</span>
         </p>
       </div>
     </motion.div>
