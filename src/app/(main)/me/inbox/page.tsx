@@ -8,6 +8,7 @@ import { claimMessage, markInboxRead } from '@/lib/supabase/account';
 import { refreshAccount } from '@/components/AuthSync';
 import { useInboxStore } from '@/stores/inbox-store';
 import { cn } from '@/lib/cn';
+import { ROOMS_ON } from '@/lib/features';
 
 const when = (t: number) => {
   const m = Math.round((Date.now() - t) / 60000);
@@ -23,7 +24,7 @@ export default function InboxPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [requests, setRequests] = useState<Friend[]>([]);
   const loadRequests = async () => { const r = await listFriends(); if (r.ok) setRequests((r.data ?? []).filter((f) => f.relation === 'incoming')); };
-  useEffect(() => { if (supabaseConfigured) void loadRequests(); }, []);
+  useEffect(() => { if (ROOMS_ON && supabaseConfigured) void loadRequests(); }, []);
   const answer = async (f: Friend, accept: boolean) => {
     const r = await answerFriend(f.id, accept);
     if (!r.ok) { toast(r.error, { tone: 'warn' }); return; }
@@ -55,9 +56,9 @@ export default function InboxPage() {
   return (
     <Screen title="Notifications" back="/me">
       {!supabaseConfigured ? (
-        <EmptyState art={<Spot name="bell" />} title="No notifications yet." body="Friend requests, room invites, coin gifts and payment updates show up here once you are signed in." />
+        <EmptyState art={<Spot name="bell" />} title="No notifications yet." body="Coin gifts and payment updates show up here." />
       ) : loaded && messages.length === 0 && requests.length === 0 ? (
-        <EmptyState art={<Spot name="bell" />} title="Nothing yet." body="Friend requests, room invites and coin gifts show up here." />
+        <EmptyState art={<Spot name="bell" />} title="Nothing yet." body="Coin gifts and payment updates show up here." />
       ) : (
         <>
         {requests.length > 0 && (
@@ -86,7 +87,7 @@ export default function InboxPage() {
                 <span className="shrink-0 pt-0.5 text-xs font-bold text-muted">{when(m.at)}</span>
               </div>
               {m.body && <p className="mt-2 whitespace-pre-wrap text-base text-muted">{m.body}</p>}
-              {m.link && (
+              {ROOMS_ON && m.link && (
                 <Link href={m.link} className="mt-3 block"><Button full>Join the room</Button></Link>
               )}
               {m.coins > 0 && (

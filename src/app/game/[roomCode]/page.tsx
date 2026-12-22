@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { Button, ConfirmSheet, Icon, Screen, Splash } from '@/components/ui';
+import { Button, ConfirmSheet, Icon, InfoTip, Screen, Splash } from '@/components/ui';
+import { ROOMS_ON } from '@/lib/features';
 import { PlayerRow } from '@/components/lobby/PlayerRow';
 import { LiveView } from '@/components/lobby/LiveView';
 import { FriendInviteSheet } from '@/components/lobby/FriendInviteSheet';
@@ -42,7 +43,7 @@ export default function LobbyPage() {
     if (room.online) {
       const have = JSON.stringify([...(room.skips?.[profile.id] ?? [])].sort());
       if (have !== skipKey && account === 'signedIn') void setSkipsOnline(code, want);
-    } else if (room.hostId === profile.id && JSON.stringify([...room.config.comfortFilters].sort()) !== skipKey) {
+    } else if (!room.config.topicsSet && room.hostId === profile.id && JSON.stringify([...room.config.comfortFilters].sort()) !== skipKey) {
       rooms.update(code, (r) => ({ ...r, config: { ...r.config, comfortFilters: want } }));
     }
   }, [room, profile, skipKey, code, account]);
@@ -50,11 +51,12 @@ export default function LobbyPage() {
 
   if (!ready || !profile || status === 'loading') return <Splash />;
 
-  if (status === 'missing' || !room) {
+  // Online rooms are hidden (D100): one left over from before is treated as closed.
+  if (status === 'missing' || !room || (room.online && !ROOMS_ON)) {
     return (
       <Screen title="Game not found" back="/">
-        <p className="text-lg text-muted">This room is closed, or the host removed you. Ask for a new code, or start a game from home.</p>
-        <Link href="/" className="mt-6 block"><Button full>Back home</Button></Link>
+        <p className="text-lg text-muted">This game is closed. Start a new one.</p>
+        <Link href="/" className="mt-6 block"><Button full>Go home</Button></Link>
       </Screen>
     );
   }
@@ -77,7 +79,7 @@ export default function LobbyPage() {
       return (
         <Screen title="Game on" back="/">
           {mine ? (
-            <Link href={`/game/${code}/play`} className="mt-2 block"><Button size="lg" full>Continue the game</Button></Link>
+            <Link href={`/game/${code}/play`} className="mt-2 block"><Button size="lg" full>Resume</Button></Link>
           ) : (
             <LiveView room={room} myId={profile.id} />
           )}
@@ -87,7 +89,7 @@ export default function LobbyPage() {
     return (
       <Screen title="Game on" back="/">
         <p className="text-lg text-muted">{isHost ? 'Your game is running.' : "The game is being played on the host's phone."}</p>
-        {isHost && <Link href={`/game/${code}/play`} className="mt-6 block"><Button size="lg" full>Resume game</Button></Link>}
+        {isHost && <Link href={`/game/${code}/play`} className="mt-6 block"><Button size="lg" full>Resume</Button></Link>}
       </Screen>
     );
   }
@@ -128,7 +130,7 @@ export default function LobbyPage() {
         isHost ? (
           <>
             <Button size="lg" full disabled={room.players.length < 2} onClick={() => router.push(`/game/${code}/setup`)}>
-              {room.players.length < 2 ? 'Add at least 2 players' : 'Next: pick decks'}
+              {room.players.length < 2 ? 'Add a player' : 'Pick decks'}
             </Button>
           </>
         ) : (
@@ -136,13 +138,13 @@ export default function LobbyPage() {
         )
       }
     >
-      <h2 className="mb-1 mt-2 flex items-baseline justify-between text-4xl">
-        Who sits where <span className="text-lg font-bold text-muted">{room.players.length}/{MAX_PLAYERS}</span>
+      <h2 className="mt-2 flex items-center justify-between text-4xl">
+        <span className="flex items-center">Who sits where{isHost && <InfoTip k="seats" />}</span> <span className="text-lg font-bold text-muted">{room.players.length}/{MAX_PLAYERS}</span>
       </h2>
       {isHost && (
-        <div className="mb-1 flex items-start justify-between gap-3">
-          <p className="text-base text-muted">Add people in the order they sit, going clockwise. Seat 1 plays first. Use the arrows to move someone.</p>
-          {room.players.length > 2 && <button onClick={mixSeats} className="min-h-tap shrink-0 rounded-xl border-2 border-line px-3 text-base font-bold active:bg-raised">Mix up</button>}
+        <div className="mb-1 flex items-center justify-between gap-3">
+          <p className="text-base text-muted">Add players clockwise. Seat 1 starts.</p>
+          {room.players.length > 2 && <button onClick={mixSeats} className="min-h-tap shrink-0 rounded-xl border-2 border-line px-3 text-base font-bold active:bg-raised">Shuffle seats</button>}
         </div>
       )}
       <ul>
@@ -169,8 +171,8 @@ export default function LobbyPage() {
             maxLength={16}
             disabled={full}
             onChange={(e) => setGuest(e.target.value)}
-            placeholder="Add a friend by name"
-            aria-label="Guest name"
+            placeholder="Player name"
+            aria-label="Player name"
             className="h-tap min-w-0 flex-1 rounded-xl border-2 border-line bg-transparent px-4 text-lg placeholder:text-muted/60 focus:border-accent"
           />
           <Button type="submit" variant="secondary" disabled={full || !guest.trim()}><Icon name="plus" size={20} />Add</Button>
@@ -181,7 +183,7 @@ export default function LobbyPage() {
         if (offer.length === 0) return null;
         return (
           <section className="mt-3" aria-label="Played before">
-            <p className="mb-2 text-sm font-bold text-muted">Played before, tap to add</p>
+            <p className="mb-2 text-sm font-bold text-muted">Played before</p>
             <ul className="flex flex-wrap gap-2">
               {offer.map((n) => (
                 <li key={n} className="flex items-center overflow-hidden rounded-full border-2 border-line">
@@ -197,9 +199,7 @@ export default function LobbyPage() {
           </section>
         );
       })()}
-      {isHost && <p className="mt-2 text-sm text-muted">Friends without the app can be added by name. They play from this phone.</p>}
-
-      {isHost && (
+      {ROOMS_ON && isHost && (
         <section className="mt-8 rounded-xl border-2 border-line p-4" aria-label="Invite friends">
           {room.online ? (
             <div className="flex items-center gap-4">
@@ -216,8 +216,8 @@ export default function LobbyPage() {
           ) : account === 'signedIn' ? (
             <>
               <p className="text-lg font-bold">Friends with the app can join from their own phones.</p>
-              <p className="mt-1 text-base text-muted">You get a code and a QR to share. They sign up in a minute if they do not have an account. Everyone then adds to the pot from their own wallet.</p>
-              <p className="mb-3 mt-1 text-base text-muted">Playing on one phone? Skip this. Add friends by name above and you pay the pot.</p>
+              <p className="mt-1 text-base text-muted">You get a code and a QR to share.</p>
+              <p className="mb-3 mt-1 text-base text-muted">Playing on one phone? Skip this.</p>
               <Button size="lg" full onClick={invite} disabled={publishing}>{publishing ? 'Opening the room' : 'Invite friends'}</Button>
             </>
           ) : (
@@ -229,8 +229,8 @@ export default function LobbyPage() {
           )}
         </section>
       )}
-      <FriendInviteSheet open={inviting} onClose={() => setInviting(false)} code={code} inRoom={room.players.map((p) => p.userId)} />
-      <ConfirmSheet open={leaving} title="Leave this game?" body={isHost ? (room.online ? "The room closes for everyone, and the people you added are removed." : "Everyone you added will be removed.") : "You leave this room. You can join again with the code."} confirmLabel="Leave game" danger
+      {ROOMS_ON && <FriendInviteSheet open={inviting} onClose={() => setInviting(false)} code={code} inRoom={room.players.map((p) => p.userId)} />}
+      <ConfirmSheet open={leaving} title="Leave this game?" body={isHost ? (room.online ? "The room closes for everyone, and the people you added are removed." : "Your player list will be cleared.") : "You leave this room. You can join again with the code."} confirmLabel="Leave game" danger
         onConfirm={leave} onClose={() => setLeaving(false)} />
     </Screen>
   );

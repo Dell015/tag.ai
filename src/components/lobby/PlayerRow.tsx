@@ -12,7 +12,7 @@ export function PlayerRow({ name, avatar, isHost, isGuest, isYou, onRemove, seat
       <Avatar value={avatar} name={name} size={52} />
       <div className="min-w-0 flex-1">
         <div className="truncate text-2xl font-extrabold">{name}{isYou && <span className="ml-2 text-base font-semibold text-muted">you</span>}</div>
-        <div className="text-base text-muted">{seat === 1 ? 'Plays first' : isHost ? 'Host' : isGuest ? 'Guest' : 'Joined'}</div>
+        <div className="text-base text-muted">{seat === 1 ? 'Plays first' : isHost ? 'Host' : isGuest ? 'Player' : 'Joined'}</div>
       </div>
       {(onUp || onDown) && (
         <span className="flex shrink-0">

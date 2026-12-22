@@ -4,6 +4,7 @@ import { listFriends } from '@/lib/supabase/friends';
 import { useAccountStore } from '@/stores/account-store';
 import { useInboxStore } from '@/stores/inbox-store';
 import { supabaseConfigured } from '@/lib/supabase/config';
+import { ROOMS_ON } from '@/lib/features';
 
 /** What wants the player's attention: unread inbox messages and friend requests. Drives the red dots. */
 export function useNotifications() {
@@ -17,6 +18,7 @@ export function useNotifications() {
     const tick = async () => {
       if (document.visibilityState !== 'visible') return;
       void load();
+      if (!ROOMS_ON) return; // friend requests are hidden with online rooms
       const res = await listFriends();
       if (res.ok) setRequests((res.data ?? []).filter((f) => f.relation === 'incoming').length);
     };

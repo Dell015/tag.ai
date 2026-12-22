@@ -9,9 +9,24 @@ import { useProfileStore } from '@/stores/profile-store';
 import { useHydrated } from '@/lib/hydration';
 import { joinOnline } from '@/lib/data/room-sync';
 import { supabaseConfigured } from '@/lib/supabase/config';
+import { ROOMS_ON } from '@/lib/features';
 
 /** Join a friend's room: type the 6 character code, or arrive here from their QR code with the code in the link. */
+/** Old room links land here while rooms are hidden (D100). */
+function Closed() {
+  return (
+    <Screen title="Game closed" back="/">
+      <p className="text-lg text-muted">Games now run on one phone. Start a new one.</p>
+      <Link href="/" className="mt-6 block"><Button size="lg" full>Go home</Button></Link>
+    </Screen>
+  );
+}
+
 export default function JoinPage() {
+  return ROOMS_ON ? <JoinRoom /> : <Closed />;
+}
+
+function JoinRoom() {
   const router = useRouter();
   const hydrated = useHydrated();
   const profile = useProfileStore((s) => s.profile);

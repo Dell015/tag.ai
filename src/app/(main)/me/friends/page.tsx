@@ -1,12 +1,21 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Avatar, Button, ConfirmSheet, EmptyState, Icon, Screen, Spot, toast } from '@/components/ui';
 import { answerFriend, listFriends, removeFriend, requestFriend, type Friend } from '@/lib/supabase/friends';
 import { useAccountStore } from '@/stores/account-store';
 import { cn } from '@/lib/cn';
+import { ROOMS_ON } from '@/lib/features';
 
 export default function FriendsPage() {
+  const router = useRouter();
+  // Friends are hidden with online rooms (D100).
+  useEffect(() => { if (!ROOMS_ON) router.replace('/me'); }, [router]);
+  return ROOMS_ON ? <Friends /> : null;
+}
+
+function Friends() {
   const signedIn = useAccountStore((a) => a.status === 'signedIn');
   const [list, setList] = useState<Friend[] | null>(null);
   const [name, setName] = useState('');
