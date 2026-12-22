@@ -14,7 +14,7 @@ function QrPicture({ method, php, onError }: { method: PayMethod; php: number; o
   return (
     <span className="relative block aspect-square w-full overflow-hidden rounded-xl border-2 border-line bg-white">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={image(php)} alt={`${label} QR code for P${php}`} onError={onError} draggable={false}
+      <img src={image(php)} alt={`${label} QR code for ₱${php}`} onError={onError} draggable={false}
         className="absolute max-w-none" style={{ width: `${100 / c.w}%`, left: `${(-c.x / c.w) * 100}%`, top: `${(-c.y / c.w) * c.ratio * 100}%` }} />
     </span>
   );
@@ -28,11 +28,11 @@ function Qr({ method, php }: { method: PayMethod; php: number }) {
   return (
     <div className="mx-auto flex w-full max-w-[19rem] flex-col items-center">
       {bad ? (
-        <div className="flex aspect-square w-full items-center justify-center rounded-xl border-2 border-dashed border-line p-4 text-center text-base text-muted">The {cfg.label} QR is not here yet. Ask the admin to send it.</div>
+        <div className="flex aspect-square w-full items-center justify-center rounded-xl border-2 border-dashed border-line p-4 text-center text-base text-muted">This QR is not available. Try the other option.</div>
       ) : (
         <button type="button" aria-label="Show the QR bigger" onClick={() => setBig(true)} className="w-full"><QrPicture method={method} php={php} onError={() => setBad(true)} /></button>
       )}
-      {!bad && <p className="mt-2 text-sm font-semibold text-muted">Tap the QR to make it bigger</p>}
+      {!bad && <p className="mt-2 text-sm font-semibold text-muted">Tap to enlarge</p>}
       {cfg.accountName && <p className="mt-1 text-base font-semibold">{cfg.accountName}</p>}
       {big && !bad && (
         <button type="button" aria-label="Close" onClick={() => setBig(false)} className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-4 bg-black/85 p-4">
@@ -78,25 +78,25 @@ export function PayBySheet({ pkg, existing, onClose }: { pkg: CoinPackage | null
   };
 
   return (
-    <Sheet open={!!pkg || !!existing || !!thanks} onClose={() => { setThanks(null); onClose(); }} title={thanks ? 'Payment sent' : req ? `${req.coins} coins for P${req.price_php}` : pkg ? `${pkg.coins} coins for P${pkg.price}` : undefined}>
+    <Sheet open={!!pkg || !!existing || !!thanks} onClose={() => { setThanks(null); onClose(); }} title={thanks ? 'Payment sent' : req ? `${req.coins} coins for ₱${req.price_php}` : pkg ? `${pkg.coins} coins for ₱${pkg.price}` : undefined}>
       {pkg && !req && !thanks && (
         <div className="pb-2">
-          <p className="text-lg text-muted">Pay with GCash or a bank transfer by QR. We check every payment by hand and add your coins within {PAY_WAIT_MINUTES} minutes, usually faster.</p>
+          <p className="text-lg text-muted">Pay by GCash or bank transfer QR. We check it by hand and add your coins within {PAY_WAIT_MINUTES} minutes.</p>
           {error && <p role="alert" className="mt-3 text-base font-bold text-danger">{error}</p>}
           <div className="mt-6 space-y-3">
-            <Button size="lg" full disabled={busy} onClick={() => void start()}>{busy ? 'One moment' : 'Show me how to pay'}</Button>
+            <Button size="lg" full disabled={busy} onClick={() => void start()}>{busy ? 'One moment' : 'Show QR'}</Button>
             <Button full variant="secondary" onClick={onClose}>Not now</Button>
           </div>
         </div>
       )}
       {thanks && (
         <div className="pb-2">
-          <p className="display text-4xl">Thanks, we got it.</p>
-          <p className="mt-3 text-lg text-muted">We will check your payment and add <b className="text-text">{thanks.coins} coins</b> within {PAY_WAIT_MINUTES} minutes. The bell at the top lights up when they are in.</p>
+          <p className="display text-4xl">Checking your payment</p>
+          <p className="mt-3 text-lg text-muted">You&apos;ll get <b className="text-text">{thanks.coins} coins</b> within {PAY_WAIT_MINUTES} minutes. The bell lights up when they&apos;re in.</p>
           <div className="mt-5 rounded-xl border-2 border-line px-4 py-3">
             <p className="text-sm font-bold text-muted">Your code</p>
             <p className="display text-3xl tracking-wider">{thanks.ref}</p>
-            <p className="mt-1 text-base text-muted">Keep it until your coins arrive. If they do not, email {CONTACT_EMAIL} with this code.</p>
+            <p className="mt-1 text-base text-muted">Keep this code. If coins don&apos;t arrive, email it to {CONTACT_EMAIL}.</p>
           </div>
           <div className="mt-6"><Button size="lg" full onClick={() => { setThanks(null); onClose(); }}>Done</Button></div>
         </div>
@@ -104,26 +104,26 @@ export function PayBySheet({ pkg, existing, onClose }: { pkg: CoinPackage | null
       {req && !thanks && (
         <div className="pb-2">
           <ol className="space-y-3 text-lg">
-            <li><b>1.</b> Pay exactly <b>₱{req.price_php}</b> to the QR below.</li>
-            <li><b>2.</b> Type this code in the payment message, or upload your receipt, so we know it is you:
+            <li><b>1.</b> Pay exactly <b>₱{req.price_php}</b> with this QR.</li>
+            <li><b>2.</b> Put this code in the payment message, or upload your receipt.
               <button onClick={() => void copy()} className="mt-2 flex w-full items-center justify-between rounded-xl border-2 border-accent bg-accent/10 px-4 py-3">
                 <span className="display text-3xl tracking-wider">{req.ref}</span><span className="text-base font-bold text-muted">Copy</span>
               </button>
             </li>
             <li className="list-none">
               <label className={`flex min-h-[3rem] w-full cursor-pointer items-center justify-center rounded-xl border-2 border-dashed px-4 text-center text-base font-bold ${receipt === 'done' ? 'border-ok text-ok' : 'border-line'}`}>
-                {receipt === 'busy' ? 'Sending' : receipt === 'done' ? 'Receipt sent. Tap to send another.' : 'Upload my receipt'}
+                {receipt === 'busy' ? 'Sending' : receipt === 'done' ? 'Receipt sent. Tap to send another.' : 'Upload receipt'}
                 <input type="file" accept="image/*" className="sr-only" disabled={receipt === 'busy'} onChange={(e) => { void sendReceipt(e.target.files?.[0]); e.target.value = ''; }} />
               </label>
             </li>
-            <li><b>3.</b> Tap I have paid. You get a notification (the bell at the top) when your coins are in.</li>
+            <li><b>3.</b> Tap I have paid. The bell tells you when your coins are in.</li>
           </ol>
           <div className="mb-4 mt-5 max-w-md"><SegmentedControl<PayMethod> label="Pay with" value={method} onChange={setMethod} options={PAY_METHODS.map((m) => ({ id: m, label: PAY[m].label }))} /></div>
           <Qr method={method} php={req.price_php} />
-          <p className="mt-4 text-base text-muted">Paid the wrong amount or forgot the code? Email {CONTACT_EMAIL} with your payment screenshot.</p>
+          <p className="mt-4 text-base text-muted">Wrong amount or no code? Email {CONTACT_EMAIL} with a screenshot.</p>
           <div className="mt-5 space-y-3">
             <Button size="lg" full onClick={() => { void claimPayment(req.id); setThanks(req); }}>I have paid</Button>
-            <Button full variant="secondary" onClick={() => { void cancelPaymentRequest(req.id); onClose(); }}>Cancel this request</Button>
+            <Button full variant="secondary" onClick={() => { void cancelPaymentRequest(req.id); onClose(); }}>Cancel request</Button>
           </div>
         </div>
       )}

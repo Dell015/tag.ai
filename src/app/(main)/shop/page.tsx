@@ -1,13 +1,12 @@
 'use client';
-import { fillDrink } from '@/lib/game/card-kinds';
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Avatar, Badge, Button, CoinStack, PAINT, Screen, SegmentedControl, Sheet, toast } from '@/components/ui';
+import { Avatar, Badge, Button, CoinStack, InfoTip, Screen, SegmentedControl, Sheet, toast } from '@/components/ui';
 import { PayBySheet, PendingPayments } from '@/components/shop/PayBySheet';
 import { useAccountStore } from '@/stores/account-store';
 import type { PaymentRequest } from '@/lib/supabase/account';
-import { COIN_PACKAGES, PACK_CARDS, SHOP_ITEMS, packCardCount, packPreview, type CoinPackage, type ShopItem } from '@/lib/data/shop-catalogue';
+import { COIN_PACKAGES, SHOP_ITEMS, type CoinPackage, type ShopItem } from '@/lib/data/shop-catalogue';
 import { cardBack } from '@/lib/card-back';
 import { formatPot } from '@/lib/game/pot';
 import { useProfileStore } from '@/stores/profile-store';
@@ -15,11 +14,11 @@ import { useSettingsStore } from '@/stores/settings-store';
 import { useAdultOn } from '@/lib/adult';
 import { useShopStore } from '@/stores/shop-store';
 import { DeckArt } from '@/components/ui/DeckArt';
-import { FREE_CARDS, DECK_BY_ID, deckPool, type DeckId } from '@/lib/game/decks';
+import { FREE_CARDS, DECK_BY_ID, deckPool, newCards, type DeckId } from '@/lib/game/decks';
 import { buildLibrary } from '@/lib/data/start-game';
 
-type Seg = 'decks' | 'coins' | 'packs' | 'style';
-const SEGS: { id: Seg; label: string }[] = [{ id: 'decks', label: 'Decks' }, { id: 'coins', label: 'Coins' }, { id: 'packs', label: 'Packs' }, { id: 'style', label: 'Style' }];
+type Seg = 'decks' | 'coins' | 'style';
+const SEGS: { id: Seg; label: string }[] = [{ id: 'decks', label: 'Decks' }, { id: 'coins', label: 'Coins' }, { id: 'style', label: 'Style' }];
 
 function Preview({ item }: { item: ShopItem }) {
   const box = 'flex h-24 w-full items-center justify-center overflow-hidden rounded-xl bg-raised';
@@ -28,10 +27,6 @@ function Preview({ item }: { item: ShopItem }) {
   if (item.kind === 'theme') return <span className={box} style={{ background: `rgb(${item.value})` }} />;
   if (item.kind === 'deck') {
     return <span className={box}><span data-deck={item.value} className="flex h-[4.5rem] w-14 rotate-[-5deg] items-center justify-center rounded-lg border-[3px] border-[#181310] bg-accent text-onaccent"><DeckArt id={item.value ?? ''} size={40} /></span></span>;
-  }
-  if (item.kind === 'pack') {
-    const tones = Object.values(PAINT); const c = tones[Math.abs(item.id.split("").reduce((a, ch) => a + ch.charCodeAt(0), 0)) % tones.length];
-    return <span className={box}><span className="flex h-[4.5rem] w-14 rotate-[-5deg] items-center justify-center rounded-lg border-[3px] border-[#181310] text-[#181310]" style={{ background: c }}><span className="display text-3xl">{packCardCount(item.id)}</span></span></span>;
   }
   return null;
 }
@@ -56,7 +51,7 @@ function ShopInner() {
   const test = useSettingsStore((s) => s.testPurchases);
 
   const adultOn = useAdultOn();
-  const items = SHOP_ITEMS.filter((i) => (!i.adult || adultOn) && (seg === 'decks' ? i.kind === 'deck' : seg === 'packs' ? i.kind === 'pack' : seg === 'style' ? ['frame', 'back', 'theme'].includes(i.kind) : false));
+  const items = SHOP_ITEMS.filter((i) => (!i.adult || adultOn) && (seg === 'decks' ? i.kind === 'deck' : seg === 'style' ? ['frame', 'back', 'theme'].includes(i.kind) : false));
   const owned = (i: ShopItem) => shop.owned.includes(i.id);
   const equippedNow = (i: ShopItem) => shop.equipped[i.kind as 'frame' | 'back' | 'theme'] === i.id;
   const confirm = () => {
@@ -74,7 +69,7 @@ function ShopInner() {
 
       {seg === 'coins' && (
         <>
-          <p className="mb-3 text-base text-muted"><b className="text-text">You have {formatPot(coins)} coins.</b> Coins unlock decks and packs for good. Pay by GCash or bank transfer QR and we add your coins within 15 minutes.</p>
+          <p className="mb-2 flex items-center text-base font-bold">You have {formatPot(coins)} coins.<InfoTip k="coins" /></p>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
             {COIN_PACKAGES.map((p, idx) => (
               <motion.li key={p.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 28, delay: idx * 0.05 }}
@@ -90,7 +85,7 @@ function ShopInner() {
         </>
       )}
 
-      {seg === 'decks' && <p className="mb-3 text-base text-muted">Every deck gives you {FREE_CARDS} free cards. Unlock one to play all of its cards, for good, and get every new card added to it.</p>}
+      {seg === 'decks' && <p className="mb-2 flex items-center text-base text-muted">{FREE_CARDS} free cards each. Unlock the rest for good.<InfoTip k="free" /></p>}
       {seg !== 'coins' && (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
           {items.map((i, idx) => {
@@ -101,13 +96,13 @@ function ShopInner() {
                 className="flex flex-col rounded-2xl border-2 border-b-4 border-line/60 bg-panel p-2.5">
                 <Preview item={i} />
                 <p className="mt-2.5 px-1 text-lg font-extrabold leading-tight">{i.name}</p>
-                <p className="mt-0.5 flex-1 px-1 text-sm leading-snug text-muted">{i.description}{i.kind === 'pack' && ` ${packCardCount(i.id)} cards.`}{i.kind === 'deck' && ` ${deckSize(i.value)} cards, ${FREE_CARDS} free.`}</p>
+                <p className="mt-0.5 flex-1 px-1 text-sm leading-snug text-muted">{i.description}{i.kind === 'deck' && ` ${deckSize(i.value)} cards, ${FREE_CARDS} free.`}</p>
                 <div className="mt-3">
                   {have ? (
-                    i.kind === 'pack' || i.kind === 'deck' ? <p className="flex h-tap items-center justify-center rounded-xl bg-ok/15 text-base font-extrabold text-ok">{i.kind === 'deck' ? 'Unlocked' : 'Owned'}</p>
+                    i.kind === 'deck' ? <p className="flex h-tap items-center justify-center rounded-xl bg-ok/15 text-base font-extrabold text-ok">Unlocked</p>
                     : <Button full variant={equippedNow(i) ? 'primary' : 'secondary'} className="px-3" onClick={() => (equippedNow(i) ? shop.unequip(i.kind as 'frame' | 'back' | 'theme') : shop.equip(i.id))}>{equippedNow(i) ? 'Equipped' : 'Equip'}</Button>
                   ) : (
-                    <Button full variant="secondary" className="px-3" onClick={() => setItem(i)}>{i.price} coins</Button>
+                    <Button full variant="secondary" className="whitespace-nowrap !px-1 text-[0.95rem]" onClick={() => setItem(i)}>{i.kind === 'deck' ? 'Unlock' : 'Buy'}: {i.price} coins</Button>
                   )}
                   {short && <p className="mt-1.5 text-center text-xs font-bold text-muted">Need {formatPot(i.price - coins)} more</p>}
                 </div>
@@ -120,20 +115,14 @@ function ShopInner() {
       <Sheet open={!!item} onClose={() => setItem(null)} title={item ? (item.kind === 'deck' ? `Unlock ${item.name}?` : `Buy ${item.name}?`) : undefined}>
         {item && (
           <>
-            <p className="-mt-2 text-lg text-muted">{item.description}{item.kind === 'deck' && ` All ${deckSize(item.value)} cards are yours for good, plus every card we add later.`}</p>
-            {item.kind === 'pack' && (
-              <div className="mt-4 space-y-2">
-                <p className="text-base font-bold text-muted">A taste of what is inside</p>
-                {packPreview(item.id).map((c) => <p key={c.id} className="rounded-xl border-2 border-line p-3 text-lg">{fillDrink(c.text, false)}</p>)}
-                <p className="text-sm text-muted">Sample set: {PACK_CARDS[item.id]?.length} cards so far. More are added over time.</p>
-              </div>
-            )}
-            <p className="mt-5 text-xl">{item.price} coins. You will have <b>{formatPot(coins - item.price)}</b> left.</p>
+            <p className="-mt-2 text-lg text-muted">{item.kind === 'deck' ? 'All of its cards, plus every new one, for good.' : item.description}</p>
+            {item.kind === 'deck' && <p className="mt-1 text-lg font-bold">{newCards(item.value as DeckId, buildLibrary(), shop.owned)} of these are new to you.</p>}
+            <p className="mt-4 text-lg">{item.price} coins. {coins >= item.price ? <>You will have <b>{formatPot(coins - item.price)}</b> left.</> : <>You have <b>{formatPot(coins)}</b>.</>}</p>
             <div className="mt-5 space-y-3 pb-2">
               {coins >= item.price ? (
                 <Button size="lg" full onClick={confirm}>{item.kind === 'deck' ? 'Unlock' : 'Buy'} for {item.price} coins</Button>
               ) : (
-                <Button size="lg" full onClick={() => { setItem(null); setSeg('coins'); }}>Need {formatPot(item.price - coins)} more coins</Button>
+                <Button size="lg" full onClick={() => { setItem(null); setSeg('coins'); }}>Get coins</Button>
               )}
               <Button full variant="secondary" onClick={() => setItem(null)}>Not now</Button>
             </div>
@@ -144,7 +133,7 @@ function ShopInner() {
       {signedIn ? (
         <PayBySheet pkg={pkg} existing={existing} onClose={() => { setPkg(null); setExisting(null); setPayVersion((v) => v + 1); }} />
       ) : (
-        <Sheet open={!!pkg} onClose={() => setPkg(null)} title={pkg ? `${pkg.name}, P${pkg.price}` : undefined}>
+        <Sheet open={!!pkg} onClose={() => setPkg(null)} title={pkg ? `${pkg.name}, ₱${pkg.price}` : undefined}>
           {pkg && (
             <div className="space-y-3 pb-2">
               <p className="-mt-2 text-lg text-muted">{pkg.coins} coins for ₱{pkg.price}.</p>
