@@ -1,100 +1,43 @@
-# Tag.ai — Project Context (Single Source of Truth)
+# TagAi: project context (single source of truth)
 
 > Read this file first, every session. It is meant to be enough to start working with almost no questions.
-> Last updated: 2026-10-15. Owner: Randel (randelserafica1505@gmail.com, GitHub: Dell015/tag.ai).
-> Where this file disagrees with older docs (`about_tagai.md`, `build_plan.md`, `design_plan.md`, `.kiro/specs/*`), **this file wins**. Those are legacy reference (see §12).
+> Last updated: 2026-12-23. Owner: Randel (GitHub: Dell015/tag.ai).
+> Everything in `docs/old/` is history. Where it disagrees with this file, **this file wins**.
 
 ---
 
-## 1. What Tag.ai is
+## 1. What TagAi is
 
-A social drinking-game web app (PWA) for Filipino barkadas (ages 18–30), also couples, coworkers and strangers. **One phone is passed around the table.** Players draw cards face-down, tap to reveal, read aloud, swipe to dismiss. The goal is to get people off their phones and into real conversation; the phone is the "campfire".
+A drinking-game web app (PWA) for Filipino barkadas, 18 and over. **One phone is passed around the table.** Players tap a face-down card, read it aloud, do it or take the shot, and pass the phone.
 
-Core loop: sign up → host creates room (6-char code + QR) → friends join from their own phones → host configures (card count, comfort filters, game mode, drink rules) → everyone agrees to house rules → host phone runs the game, passed around → end screen.
+The loop: sign up (birth date, account, nickname), Start a game, add names in seat order, pick decks and topics to skip, play, recap.
 
-Core mechanics:
-- **Cards:** question / action / wild. Intensity 1–5. 9 categories (hot_takes, relationships, memories, confessions, dares, hypotheticals, controversial, roasts, deep_philosophical). Tagged with `topics` for comfort-filter exclusion.
-- **Gestures:** tap = flip (cards start face-down, deliberately), swipe left/right = dismiss, hold-drag to trash = permanently remove for that user, heart = save to the user's library.
-- **Heat meter (1.0–5.0):** escalation engine. Dismiss +0.3, heart +0.5, wild +0.5, skip −0.1, every 3rd skip in a row −0.5 (D87). Heat biases which cards appear; it never hard-locks them.
-- **6 game modes:** Icebreaker, Barkada, Lovers, Spicy, Chaos, Family. Each sets entry heat, intensity distribution, wild-card frequency. Family caps heat at 2.0 and only uses intensity ≤ 2.
-- **4 wild cards (changed 2026-10-16, see D27, D28, D29):** Call Out, Voice Note, Lucky Roll, Double or Nothing. One-off challenges, 2 or 3 shots if failed. Rule cards hold until the next wild card.
-- **Drink rules:** 4 templates (Classic, Chaos, Soft Mode, Points-Based) + up to 5 custom rules + a non-drinking mode. All players tap "I Agree".
-- **Comfort filters:** 10 presets + custom text topics the group wants off the table.
-- **Coins (planned, not implemented):** 1 peso = 1 coin; cards cost coins from a shared pot; new users get 10 welcome coins; PayMongo for purchases. In Phase 1 the pot is a "Free Mode" stub.
-- **Business model:** no ads, no subscriptions. Coin packs (₱20/₱49/₱99/₱199), premium themed packs, host upgrade, B2B branded bar sessions. Details in `about_tagai.md` §6, §17 (still valid as product intent).
+- **Cards:** 782 in the app, 742 on the live database until migration 049 runs. Kinds: truth, dare, dice, coin, bottle, wheel, timer, vote, rule, plus wild cards (Call Out, Voice Note, Lucky Roll, Double or Nothing). Each has a penalty line. Every card appears at most once a game, in random order.
+- **Decks:** Life, Deep, Barkada, Lovers, Spicy, Adult, and Shuffle everything. 30 free cards each; the rest unlock once with coins (50, Adult 80). **Monthly** (player cards picked by the owner) is free and shows only while it has cards.
+- **Buttons:** Trash, Skip (new card, same player), Like, Next. Undo for a few seconds. Swiping does the same as Next.
+- **Non-drinking mode:** every drink becomes a dare.
+- **Coins:** 30 after a first finished game, 30 for each side of an invite, voucher codes, or bought by GCash or bank QR and approved by hand in Admin. PayMongo (coins arrive by themselves) is built and switched off. Playing never costs coins.
+- **Community:** post cards, cheer, report. An admin reviews every suggested card before it joins a deck, and can block a player.
+- **Hidden:** online rooms, watching from another phone, friends (D100, closed on the server in D101).
 
-Design principles that still hold: face-down ritual; generous coins; every session has an arc; heat is a guide not a wall; comfort filters are sacred; friction is the enemy (sign-up < 60s, join < 30s); works without AI.
+Principles: easy to use, hard to make mistakes, sign up in under a minute, secure, works without internet once opened.
 
 ---
 
-## 2. Current status (updated 2026-10-16, deck restructure Phase 1)
+## 2. Current status (2026-12-23)
 
-**Stage A frontend is built and runs entirely on a mock data layer (localStorage + BroadcastChannel). No Supabase calls are made by any page.** After the overnight run of 2026-10-15 (milestones F1 to F9 of `docs/FRONTEND_PLAN.md`), these work end to end in a browser:
+Built and tested: everything in section 1, offline play, account deletion, crash log and stats in Admin, automatic full-game test. Beta with friends and family.
 
-- `/welcome` (intro, 18+ gate, nickname and colour, 10 welcome coins) then three tabs (since 2026-10-16): **Play** (`/`), **Shop** (`/shop`: Coins, Tools, Packs, Style), **Me** (`/me`: wallet, saved cards, leaderboard sample, invite sample, settings, help).
-- Start a game, add friends by name (one phone, no room codes), then a **4-step setup** (2026-10-16): buy cards per deck (basket, with who pays), topics, drink rules, house rules. Play: coin pot charged per card, tools tray, all nine wild-card interactions, dare timers, 3 second resume, change mood, focus next cards, add and reorder players, report a card, undo. Recap: card of the night, saved tonight, share image.
-- Settings (`/me/settings`) apply for real: vibration, sounds, wake lock, swipe off, undo time, confirm trash, pips, rules line, left-handed, text size, motion, contrast, game defaults prefill new rooms.
-- **Not built yet:** F7 real data (Discover, leaderboard and invite are labelled Sample), jsdom component tests, Filipino strings, QR invite, payments. Next: Stage B (backend), see §6.
+**Waiting:** migrations 047 to 051 are written and tested on a copy of the database. Check the changelog for whether they have run on the live one.
 
-*Historical audit below (kept so bug numbers in commits stay meaningful). Status of each bug is in the table that follows it.*
+**Built, switched off until the owner's setup:** Forgot password and Confirm email codes (`NEXT_PUBLIC_EMAILS`), CAPTCHA (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`), PayMongo (`NEXT_PUBLIC_PAYMONGO`). Steps: `docs/AUTH_SETUP.md` and `docs/PAYMONGO_SETUP.md`.
 
-**Original audit:**
+**Needs the owner (accounts, money or a decision):** own domain, Resend domain and Confirm email, a Turnstile key, leaked password protection, paid Supabase and Vercel plans before a public launch, DTI and BIR, a lawyer for Terms and Privacy, a PayMongo account.
 
-**Phase 1 ("core game loop") was generated with Kiro and is marked complete in `.kiro/specs/core-game-loop/tasks.md`, but the owner tried it on a phone and found the UI very ugly and gave up. The code was never verified end-to-end with multiple devices.** Treat everything beyond the pure game logic as "written, not trusted".
-
-### What is solid (keep)
-- `src/lib/game/*`: pure, testable logic — game modes, escalation engine, card queue builder, turn rotation, wild-card helpers. Mostly sound (see issues below).
-- `src/types/game.ts`, `src/types/supabase.ts`: types.
-- Zustand stores shape (`game-store`, `session-store`) — reasonable architecture, needs fixes.
-- `supabase/migrations/001_initial_schema.sql` and `supabase/seed/cards.sql` (131 cards: 122 questions + 9 actions; Filipino-flavored content, all 5 intensities, all 9 categories).
-- Unit tests for pure logic and some components (Vitest).
-
-### What is poor / must be rebuilt
-- **All UI.** Generic Tailwind gray/neutral styling, no design system, emoji-as-icons, tiny tap targets, not drunk-friendly. Every page and component is to be redesigned (see §7).
-- Layout/metadata still "Create Next App"; `package.json` name is `temp-next`; `README.md` is the create-next-app default.
-
-### Known bugs / gaps (found by reading the code; NOT yet reproduced at runtime)
-Numbered so they can be referenced in commits.
-
-1. **Session never hydrated.** `src/app/game/[roomCode]/page.tsx` never loads the session/host/players/roomCode from Supabase into `useSessionStore`. So `hostId`, `sessionId`, `players` stay empty → `isHost` is always false, lobby shows no players, `EndScreen` has no `sessionId`/`roomCode`.
-2. **`player_joined` is never broadcast.** The join page inserts into `session_players` then redirects; no realtime event is sent, so the lobby can't update live.
-3. **Join lookup blocked by RLS.** `sessions` SELECT policy only allows users already in `session_players`; a new joiner querying by `room_code` gets nothing → "Room not found". Needs a SECURITY DEFINER RPC (e.g. `join_session(room_code)`) or a policy change.
-4. **RLS on `users`** only allows reading your own row, so other players' usernames/avatars can't be read. Likewise `session_players` policy is self-referential.
-5. **Broken home link:** "Join a Game" links to `/game/join`, which matches the dynamic `/game/[roomCode]` route with roomCode=`join`. Needs a real `/join` page (enter code) — the existing join page lives at `/game/[roomCode]/join` and requires a code in the URL.
-6. **Comfort filter mismatch.** Preset labels ("Past Relationships", "Trauma/Mental Health", "Sexual Content", "Money/Finances", "Career/Work Stress", "Death/Loss"…) are compared case-insensitively against card `topics` that are snake_case tags (`past_relationships`, `mental_health`, `sexual_content`, `money`, `career`, `death`…). Most never match. Needs a canonical filter→tags map.
-7. **`gameMode` hardcoded to `'barkada'`** in every `calculateHeat` call in `game-store.ts` → Family heat cap (2.0) never applies.
-8. **Heat Spike does nothing to heat.** `applyWildCardEffect('heat_spike')` only sets `heatSpikeRemaining`/`preSpikeHeat`; it never raises heat by +1. Also heat-spike revert logic is applied in dismiss/trash/heart (heart shouldn't count as a "card").
-9. **`selectCardByHeat` is unused.** The queue is built once, up front, by intensity distribution; the heat meter is cosmetic and doesn't steer upcoming cards.
-10. **Trash flow is inconsistent.** `TrashZone` only supports tap/drop, not the hold-drag gesture promised in the design; trash inserts the buffer card at the *current* index then advances, which can show the wrong card; TrashZone inserts into the DB directly while a separate retry queue exists in `use-game-actions` — `use-game-actions` isn't used by the page at all.
-11. **`use-game-actions` (offline retry queue) is not wired** into the game page. Heart/trash use direct inserts.
-12. **Avatars:** stored as an emoji string in `users.avatar_url`, but rendered as `<img src>`/`next/image` in several components → broken images.
-13. **No welcome-coin DB trigger / profile row creation.** The client upserts the `users` row with `coin_balance: 10` from the setup page (client-trusted). Email-signup flow with "confirm email" enabled will leave the user without a session at `/setup`.
-14. **Wild card `id`s** are `wild-${Date.now()}-${rand}` — not UUIDs, can collide; `wild` cards have placeholder `category: 'hot_takes'`.
-15. **Queue builder** doesn't guarantee wild-card gap bounds from the spec and can return fewer than `cardCountTarget` cards if the library is small (no "not enough cards" handling as specified).
-16. `players.sort(...)` in the page mutates the store array. `HouseRules`/`LobbyPlayerList` call `channel.send` without subscribing (falls back to REST, works but is not the intended pattern). Each broadcast creates a throwaway channel.
-17. **Join mid-game, remove/add player, pause menu, mood change, skip button, top-up, recap, decks, shop, leaderboard** — none of Phases 2–7 exist.
-18. Drink-rule text is not actually applied in-game (non-drinking mode only changes labels in setup; wild card "Free Drink" always says "Everyone drinks").
-19. The 7 optional property tests in the spec are unwritten, and `fast-check` is not installed.
-20. Middleware only refreshes the Supabase session; there is **no route protection** (each page redirects itself).
-
-**Status after Stage A:**
-
-| Bug | Status |
-|---|---|
-| #1 session hydration | Fixed for the mock layer (`useRoom`). Re-verify in Stage B. |
-| #2 `player_joined` broadcast | Mock layer syncs via BroadcastChannel; real Realtime is Stage B. |
-| #3, #4, #13 RLS / join lookup / profile row | Open — Stage B (SQL + RPC). |
-| #5 `/game/join` link | Fixed: real `/join` page; `/game/[code]/join` redirects to it. |
-| #6 comfort filters, #7 family cap, #8 heat spike, #9 steering, #10 trash (store side), #14 wild ids, #15 small library | Fixed in `src/lib/game` + `game-store` (tests added). |
-| #11 offline retry queue | Open — `use-game-actions` still unused; saved/trashed cards are local in `profile-store`. |
-| #12 avatars | Fixed: avatars are emoji, rendered by `<Avatar/>`. |
-| #16 | Fixed (page rewritten). |
-| #17 | Partly: pause menu, recap, decks (UI), skip, undo exist. Mid-game join, shop purchases, leaderboard do not. |
-| #18 drink-rule text in game | Open: rules are shown in the pause sheet only. |
-| #19 property tests | Open. |
-| #20 route protection | Replaced: middleware is a pass-through; pages use `useRequireProfile`. Stage B must protect `/api/*`. |
-| #21 (new) old PassPrompt never dismissed | Fixed: `PassOverlay` calls `dismissPassPrompt`. |
-
+**Known limits**
+- Confirm email is off, so anyone can make accounts with made-up emails. The welcome coins need a finished game and a 10 minute old account, which slows that down but does not stop it.
+- The game runs on the phone. A changed copy of the app could read locked cards. Coins and unlocks are safe: they live on the server.
+- iPhone: whether the blur at the top is gone has not been confirmed on a real phone yet (the icon has to be deleted and added again).
 
 ---
 
@@ -117,7 +60,7 @@ Numbered so they can be referenced in commits.
 | D13 | **Drunk-proof rules enforced in code:** buttons ≥56px, card text ≥24px, every swipe has a button, 5s Undo toast on done/skip/trash, current player always shown, reduced-motion respected, haptics. | |
 
 | D14 | **Coin pot is required** to start a game (minimum 3 coins). Card cost per type (`lib/game/pot.ts`), wild cards free, heat up costs 2 coins, unused pot refunded at the end. The host's wallet funds the pot, guests pay the host in cash. | Owner approval 2026-10-15. |
-| D15 | **Shop catalogue** as in `docs/FRONTEND_PLAN.md` 6.3: tools, packs and cosmetics paid with coins; coin packages are real money later (Payments open soon, test purchases toggle by tapping Version five times in Settings). Pack contents are short sample sets. | Owner approval 2026-10-15. |
+| D15 | **Shop catalogue** as in `docs/old/FRONTEND_PLAN.md` 6.3: tools, packs and cosmetics paid with coins; coin packages are real money later (Payments open soon, test purchases toggle by tapping Version five times in Settings). Pack contents are short sample sets. | Owner approval 2026-10-15. |
 | D16 | **Social features are visible but labelled Sample** (Discover, leaderboard, invite) until accounts exist. | Owner approval 2026-10-15. |
 | D17 | **Own decks play alone.** Choosing "My decks" as the card source uses only those cards, so a small deck makes a shorter game. `[SLOT]` blanks are filled from three words the host types, or those cards are left out. | Decided in the run. |
 | D18 | Bottom tabs show only on the four top-level screens. Retired routes `/profile`, `/saved`, `/decks` stay as redirect stubs because the device tools cannot delete files. | |
@@ -144,7 +87,7 @@ Numbered so they can be referenced in commits.
 | D34 | **Topic deck plays, not just reads (2026-10-17).** Owner said it felt plain. Every topic has a format (agree, ab, think, story) and a "go deeper" follow-up. Agree and A or B topics count down, the table taps the split and the smaller side argues for 30 seconds. Think topics get a 60 second timer, stories spin the bottle for who tells it. Each group has its own colour (`data-group`), cards sit on a small stack, and the end screen shows the most divided and the most agreed topic. Expanded to 109 topics in D35. Guide: `docs/TOPIC_GUIDE.md`. | Owner 2026-10-17. |
 | D35 | **Topic deck knows the players (2026-10-17).** Owner said yes to names and more topics. Optional names on the setup screen (max 12, kept as `roster`). With 2+ names: speaker for think and story topics, per-player agree or disagree chips, minority players named in the verdict, and "most often on the other side" on the end screen. Deck is 109 topics. | Owner 2026-10-17. |
 | D36 | **Simple prices, no weekly reward, livelier Topic setup (2026-10-22).** Deck prices use four tiers per card: 0.1 (Icebreaker, Family, Life), 0.2 (Deep, Barkada, Lovers), 0.3 (Spicy, Social media), 0.5 (Adult, Chaos). 20 cards of an easy deck cost 2 coins. Suggestions earn no coins. Every suggested card will be reviewed by an admin before it reaches a deck (admin tool planned, also used to review Adult cards). Topic setup uses colour tiles per group. | Owner 2026-10-22. |
-| D37 | **Stage B starts with the database (2026-10-22).** Owner wants the database built (possibly by Kiro, the Supabase connector in claude.ai points at a different account than the project URL the owner gave). Spec is `docs/DATABASE_SPEC.md`: profiles, server-owned coin ledger with RPC functions, decks and cards with status (pending, approved, retired), suggestions that need admin approval, reports, shop, admin role. First sign in is email (default, owner can change), admin email to be filled in. `001_initial_schema.sql` is outdated. Supabase URL and public key are in the owner's `.env.local` (not committed). | Owner 2026-10-22. |
+| D37 | **Stage B starts with the database (2026-10-22).** Owner wants the database built (possibly by Kiro, the Supabase connector in claude.ai points at a different account than the project URL the owner gave). Spec is `docs/old/DATABASE_SPEC.md`: profiles, server-owned coin ledger with RPC functions, decks and cards with status (pending, approved, retired), suggestions that need admin approval, reports, shop, admin role. First sign in is email (default, owner can change), admin email to be filled in. `001_initial_schema.sql` is outdated. Supabase URL and public key are in the owner's `.env.local` (not committed). | Owner 2026-10-22. |
 | D38 | **Database built (2026-10-22).** Built by Claude in Supabase project `tag.ai` (ref mqdwmrokvtvtexaecqdv) after Kiro could not connect. Kiro's draft plus fixes, 13 of 13 checks pass, see `supabase/BUILD_LOG.md`. The app must use this project's URL and key in `.env.local` (replaces the acoiufj project). **Payments come last, after everything else is finished and tested** (owner 2026-10-22). | Owner 2026-10-22. |
 | D39 | **App connected to the database, first slice (2026-10-22).** Email code sign in on the welcome screen (`/welcome`), account loaded into the local stores by `AuthSync` (server wins), coins spent and refunded only through the RPC functions (local change is optimistic and undone if the server refuses), shop buys through `buy_shop_item`, saved and trashed cards written to the server. Test purchases and any local coin credit are off when signed in (payments come last). Without the two env vars the app still runs on the local mock. Old local profiles are not imported (reset). Cards, topics, suggestions, settings and the admin screen are still local, next slices. Cards belong to decks through `card_decks` (a card can be in several decks). Dashboard steps: `docs/AUTH_SETUP.md`. | Owner 2026-10-22. |
 | D40 | **Cards and topics read from the database (2026-10-24).** After sign in, `AuthSync` loads approved cards and talk topics (`loadContent`) into `lib/data/remote-content.ts`; `libraryCards` and `talkPool` use them, so retiring a card or editing a topic in the database takes effect without a release. Signed out, or if fewer than 50 cards / 20 topics come back, the bundled copies are used. The database and bundled copies matched exactly when checked (352 cards, 109 topics; the retired card is gone from both). Deck membership still comes from the rules in `lib/game/decks.ts`, which equal the `card_decks` rows. Shop packs, wild cards, Browse and Discover stay local. Real email sign in tested and working. | Owner 2026-10-24. |
@@ -208,7 +151,9 @@ Numbered so they can be referenced in commits.
 | D97 | **Declining a payment says why (2026-12-21, owner).** Admin, Payments: Decline opens a sheet with six reasons (no payment found, wrong amount, reference code missing, receipt unclear, wrong account, already counted; `src/lib/data/decline-reasons.ts`), each with what the buyer should do, plus an optional note or a reason of your own. Migration 044 keeps it on the request (`reject_reason`), sends it to the buyer's inbox ("Payment declined: REF") and returns it from my_payment_requests. The Shop shows a red notice above the tabs with the reason and Pay again (the same package) until the buyer closes it. | Owner 2026-12-21. |
 | D98 | **Pick decks as colour strips (2026-12-22, owner picked it from seven sketches).** Each deck is one strip in its colour with its art (`src/components/setup/DeckStrip.tsx`); a picked strip slides right and shows a check. Shuffle everything is first, group headings and blurbs are gone, own cards are plain strips below. The lock chip (30 free) opens an unlock sheet on the same page, which buys and picks the deck. Explanations sit behind the i button. The footer holds the card count, the non-drinking switch and Start with N decks. Free cards are now ranked by deck and card id, so decks that share cards do not give away the same 30 (Barkada and Spicy together gave 36). | Owner 2026-12-22. |
 | D99 | **Shuffle everything combines the decks (2026-12-22, owner).** Tapping it pulls every strip into one pile, riffles it twice (about 1.3 seconds) and leaves one stack with the deck colours at the edge; tapping again deals them back out, none picked (`src/components/setup/DeckPile.tsx`). Single decks cannot be changed while combined. Reduce motion skips the movement. | Owner 2026-12-22. |
-| D100 | **Wording, cards and cleanup pass, plus install prompt (2026-12-23, owner approved the text in `tagai-review.json`).** **Removed:** the pot and paid cards everywhere in play, recap and pause menu (`add_to_pot` refuses on the server), shop packs (their cards joined decks through `only`, ids kept), heat in player text (the word is intensity), the Monthly deck promise, the "Show non-drinking label" setting. **Hidden, not deleted:** online rooms, live view, game phone choice, friends: `ROOMS_ON` in `src/lib/features.ts`; `/join` links show a closed message. This hides the online parts of D72 to D77, D90, D95 and D96. **Text:** limits and one word per thing in `docs/COPY_GUIDE.md`, longer explanations behind `InfoTip` (`src/lib/copy/info.ts`). **Cards:** English text, `ask` sets the label and vote ending, `only` ties a card to one deck, 60 new cards for Deep and Spicy, 10 old ones back at intensity 2, retired cards also stay out of the bundled files (`retired-cards.ts`). Eleven live cards got new text but are in no deck (play-042, social-004, 005, 006, 012, 017, 022, 060, 064, 067, 068), waiting for the owner. **Free cards:** the decks take turns picking their 30 so each set covers its card types and no card is free twice; this replaces the D98 ranking. **Setup:** the table picks topics to skip (`config.topicsSet` stops Settings from overwriting them). **Invites:** the friend's first finished game is noted, and both sides are paid once their account is an hour old with a confirmed email (owner agreed; slows fake accounts, does not stop them). **Install:** `InstallPrompt` asks browser visitors to add TagAi to the Home Screen: real prompt on Android, steps on iPhone, "open in your browser" inside Messenger and similar. **Learning notes:** (1) A status bar blur that is not in a screenshot is drawn by iOS. Since iOS 26 a Home Screen app needs status bar style `default` and a fixed, solid, full-width strip at the top (`.status-strip`); D65 removed that strip, so its "avoid fixed elements at the top" no longer holds. The style is read only when the icon is added, so it needs a re-add. Not confirmed on a device. (2) Skipping a topic only works if the card carries the tag: `adult` alone matched no topic. (3) A report that only writes to localStorage reaches nobody: follow data to the screen that shows it. (4) When a feature goes, look for rules that used it as proof: the invite reward waited for pot spending that could no longer happen. (5) Every open sheet heard Escape on `window`; a small stack lets only the top one act. (6) React events pass up through portals, so a sheet opened from a card must stop them. (7) A flex child that scrolls needs `min-h-0` on every parent, or the last line is pushed out on short phones. | Owner 2026-12-23. Replaces the "wording only" rule for these items. |
+| D100 | **Wording, cards and cleanup pass, plus install prompt (2026-12-23, owner approved the text in `tagai-review.json`).** **Removed:** the pot and paid cards everywhere in play, recap and pause menu (`add_to_pot` refuses on the server), shop packs (their cards joined decks through `only`, ids kept), heat in player text (the word is intensity), the Monthly deck promise, the "Show non-drinking label" setting. **Hidden, not deleted:** online rooms, live view, game phone choice, friends: `ROOMS_ON` in `src/lib/features.ts`; `/join` links show a closed message. This hides the online parts of D72 to D77, D90, D95 and D96. **Text:** limits and one word per thing in `docs/COPY_GUIDE.md`, longer explanations behind `InfoTip` (`src/lib/copy/info.ts`). **Cards:** English text, `ask` sets the label and vote ending, `only` ties a card to one deck, 60 new cards for Deep and Spicy, 10 old ones back at intensity 2, retired cards also stay out of the bundled files (`retired-cards.ts`). The last eleven old cards (play-042, social-004, 005, 006, 012, 017, 022, 060, 064, 067, 068) came back at intensity 2 the same day. **Free cards:** the decks take turns picking their 30 so each set covers its card types and no card is free twice; this replaces the D98 ranking. **Setup:** the table picks topics to skip (`config.topicsSet` stops Settings from overwriting them). **Invites:** the friend's first finished game is noted, and both sides are paid once their account is an hour old with a confirmed email (owner agreed; slows fake accounts, does not stop them). **Install:** `InstallPrompt` asks browser visitors to add TagAi to the Home Screen: real prompt on Android, steps on iPhone, "open in your browser" inside Messenger and similar. **Learning notes:** (1) A status bar blur that is not in a screenshot is drawn by iOS. Since iOS 26 a Home Screen app needs status bar style `default` and a fixed, solid, full-width strip at the top (`.status-strip`); D65 removed that strip, so its "avoid fixed elements at the top" no longer holds. The style is read only when the icon is added, so it needs a re-add. Not confirmed on a device. (2) Skipping a topic only works if the card carries the tag: `adult` alone matched no topic. (3) A report that only writes to localStorage reaches nobody: follow data to the screen that shows it. (4) When a feature goes, look for rules that used it as proof: the invite reward waited for pot spending that could no longer happen. (5) Every open sheet heard Escape on `window`; a small stack lets only the top one act. (6) React events pass up through portals, so a sheet opened from a card must stop them. (7) A flex child that scrolls needs `min-h-0` on every parent, or the last line is pushed out on short phones. | Owner 2026-12-23. Replaces the "wording only" rule for these items. |
+| D101 | **Launch list, development side (2026-12-23, owner said go with all).** **Intensity** is no longer shown to players. **Next.js 16 and React 19.** **Offline:** the service worker saves every screen, a new game can start with no internet, likes and counts wait in `lib/outbox.ts`, and a server that does not answer no longer signs the player out. **Server (migration 047):** pot, room and friend functions closed; limits on invite links, renames, posts, reports, likes and photo uploads; wrong codes now really count (the error used to undo the count); nicknames can no longer be listed by players. **Coins:** the 30 welcome coins come after a first finished game (5 cards or more, account 10 minutes old), with the invite reward. **Delete account** in Settings: photos, screenshots and every row go, the action record loses the name, only reference, amount and date of paid coins stay. **Admin:** Stats (daily totals, no names) and Errors (crash log in our own database). **Colours:** white text on Deep, Spicy and blue is a step darker for contrast. Short phones get smaller card text so the tool button fits. **Removed:** Topic deck, Library and old store code, old addresses are redirects in `next.config.mjs`. Not built: the Monthly community deck (built in D102). | Owner 2026-12-23. |
+| D102 | **The rest of the build list (2026-12-23, owner said do all the build that's left).** **Block a player (048):** Admin, Players, and a button on reported players and posts. Sessions end, sign in is refused (`auth.users.banned_until`), posts are hidden, writes from a phone that is still open are refused by triggers, the player sees the reason. Admins cannot be blocked. **Lovers (049):** the 40 drafts, all of them, since the owner changed nothing in the doc. **Forgot password and Confirm email:** codes, not links, because a link opens in the browser and a Home Screen app does not share its sign in. **CAPTCHA:** Turnstile, invisible unless Cloudflare wants a tap. **Monthly deck (050):** replaces the paid stack in D42. Free for everyone; the owner picks 10 to 30 posts, fixes words and topics, and publishes; the writer's name is on the card (it follows a rename and goes when they are blocked or leave); when a new one is out the old cards move into the deck they were posted for. Writers get coins once per deck, 50 by default and set at publishing, because 300 (D42) would now unlock every deck. First three decks give the Early contributor frame. 18+ posts stay out. **PayMongo (051):** `create-checkout` and `paymongo-webhook`, all rules in `supabase/functions/_shared/paymongo.ts`. The price comes from the database, coins only after a signed message, once per page, never for less than the price; test keys work for admins only; money for a cancelled request still gives coins. **Offline:** live cards that did not ship with the app are saved on the phone. **Learning notes:** (1) A new column read in the same query as the old ones breaks everyone until the migration runs: ask for it in a separate call whose failure means "no". (2) A code that signs the player in fires the same events as a normal sign in: `pickingPassword` keeps the app from leaving the new password screen. (3) Screens that read the card library once miss cards that arrive later: use `useLibrary`. | Owner 2026-12-23. |
 
 Open / unknown (owner can't remember — decide when it comes up, then record it above):
 - Whether phone-OTP login is still wanted (docs said email/Google/phone; code has email + Google only).
@@ -218,102 +163,57 @@ Open / unknown (owner can't remember — decide when it comes up, then record it
 
 ---
 
-## 4. Tech stack & repo facts
+## 4. Tech stack and repo facts
 
-- **Next.js 14.2.35** (App Router, `src/` dir), **React 18**, **TypeScript 5** (strict), **Tailwind 3.4**, **Framer Motion 12**, **Zustand 5**, **Supabase** (`@supabase/ssr` 0.12, `@supabase/supabase-js` 2.x), `qrcode` + `qrcode.react`, **Vitest 4** (`npm test` → `vitest run`). ESLint 8 with `next/core-web-vitals`.
-- Path alias `@/*` → `src/*`.
-- Fonts today: Geist (local, `src/app/fonts`). Will change with the redesign.
-- Planned, not installed: PayMongo SDK/HTTP, `fast-check`, `satori` (recap image), `next-pwa`/service worker, `lucide-react`.
-- Git: `origin` = https://github.com/Dell015/tag.ai.git, branch `main`, a single clone commit so far. The owner's machine is Windows; repo path `C:\Users\Randel\CODE SHI\VSCODE IDE\tag.ai`.
-- Env vars (`.env.local`; example in `.env.local.example`):
-  ```
-  NEXT_PUBLIC_SUPABASE_URL=
-  NEXT_PUBLIC_SUPABASE_ANON_KEY=
-  NEXT_PUBLIC_APP_URL=http://localhost:3000   # used by /api/sessions for join URL/QR
-  # later: SUPABASE_SERVICE_ROLE_KEY, PAYMONGO_SECRET_KEY, PAYMONGO_PUBLIC_KEY, PAYMONGO_WEBHOOK_SECRET
-  ```
-- Commands: `npm install`, `npm run dev` (http://localhost:3000), `npm test`, `npm run lint`, `npm run build`.
+- **Next.js 16** (App Router, Turbopack), **React 19**, **TypeScript 5** strict, **Tailwind 3.4**, **Framer Motion 12**, **Zustand 5**, **Supabase** (Postgres, Auth, Storage, one Edge Function), **Vitest 5**, ESLint 9 (`eslint.config.mjs`). Needs **Node 22 or newer**.
+- Path alias `@/*` is `src/*`. Fonts: Archivo variable and Bungee, from npm.
+- Commands: `npm install`, `npm run dev`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`. Full game in a browser: see `e2e/README.md`.
+- Env vars (`.env.local`, never committed, never opened by Claude): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_APP_URL`, optional `NEXT_PUBLIC_CODE_SIGNIN`, `NEXT_PUBLIC_GOOGLE_SIGNIN`, `NEXT_PUBLIC_EMAILS`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_PAYMONGO` (`test` or `on`). Without the first two the app runs on a local mock with no accounts.
+- The owner is on Windows. Files use CRLF line endings.
 
-### Source map (what lives where)
+### Source map
 ```
-src/
-  middleware.ts                  Pass-through (Stage A). Re-add Supabase refresh in Stage B.
-  app/
-    layout.tsx, globals.css      Fonts, metadata, tokens, StoreHydrator, ToastHost
-    welcome/                     Splash + nickname/avatar -> local profile
-    join/                        Enter code or paste link
-    (main)/                      Layout = profile guard + BottomNav
-      page.tsx                   Home (host / join)
-      library/                   My decks, Saved, Discover; decks/new, decks/[id], decks/[id]/edit; discover/[id]
-      shop/                      Coins, Tools, Packs, Style
-      me/                        Hub; wallet/, leaderboard/, referral/, settings/, settings/trashed/
-      profile/, saved/, decks/   Redirect stubs to /me, /library?tab=saved, /library
-    help/, legal/terms, legal/privacy   Help, FAQ, draft legal pages    game/[roomCode]/             Lobby (+ guests)
-      setup/                     5-step wizard + tap-to-agree house rules + Start
-      play/                      Card game + pause sheet + recap
-      join/                      Redirects to /join?code=
-    api/sessions/route.ts        Stage B (Supabase), unused by UI
-  components/
-    ui/      Button, Sheet, Toast, Icon, Avatar (frames), AvatarPicker, Chip, Screen, Stepper, BottomNav, Logo, Splash, DeckFan, SegmentedControl, Toggle, ListRow, ConfirmSheet, EmptyState, Skeleton, TextField, NumberStepper, CoinAmount, Badge, SettingsApplier, OfflineBanner
-    play/    PlayCard, HeatBar, PassOverlay, PauseSheet, Recap, TopUpSheet, ToolsSheet, WildExtras, InstallSheet, TargetPicker
-    library/ MyDecks, Discover, SavedList, CardEditorSheet, AddToDeckSheet, common
-    lobby/   PlayerRow
-  hooks/     use-room (room <-> session-store sync), use-realtime-lobby + use-game-actions (Stage B, unused)
-  lib/
-    game/    game-modes, escalation-engine, card-queue-builder, steering, comfort-filters, turn-rotation, wild-cards, setup-options, pot, mid-game
-    data/    cards (131 generated from the seed: scripts/seed-to-ts.mjs), rooms (repository), join, start-game (buildLibrary), shop-catalogue, discover-seed
-    cn.ts, card-back.ts, share-image.ts, sound.ts, haptics.ts, hydration.ts, storage.ts, use-profile.ts, validators.ts, supabase/ (Stage B)
-  stores/    game-store (persisted, includes pot), session-store, profile-store, settings-store, wallet-store, shop-store, deck-store (all persisted), toast-store
-  types/
-scripts/seed-to-ts.mjs          Regenerates src/lib/data/cards.ts from supabase/seed/cards.sql
-supabase/                       Migration + seed (Stage B)
+src/app/            welcome (sign up), (main) tabs: home, cards, stacks (Decks), shop, me (wallet, settings, admin, ...),
+                    game/[roomCode] (lobby, setup, play), join and r/[code] (invite links), help, legal, error pages
+src/components/     by feature: play, setup, lobby, shop, cards, admin, auth, brand, ui (shared pieces)
+                    AuthSync (account in step with the server), NeedsInternet, DeleteAccount, ErrorLog, InstallPrompt
+src/lib/game/       pure game rules with tests: decks, card-queue-builder, card-kinds, wild-cards, comfort-filters, pot (old)
+src/lib/data/       card text and content: cards, tool-cards, adult-cards, social-cards, topic-cards, only-cards, start-game
+src/lib/supabase/   every call to the database, one file per area
+src/lib/            outbox (what waits for internet), error-log, build (release name), copy/info (the i buttons)
+src/stores/         Zustand stores. account-store says if the server is reachable
+public/sw.js        service worker: saves the app on the phone so it opens with no internet
+supabase/migrations numbered SQL, the history of the database. Never edit one that has run
+supabase/functions  server functions: notify-payment, create-checkout, paymongo-webhook, _shared (tested from src/lib/__tests__)
+e2e/                plays the whole app in a browser against a throwaway copy of the database
 ```
 
-### Architecture in one paragraph
-Hybrid device model. **Lobby/setup** is multi-device via Supabase Realtime *broadcast* on channel `session:{ROOMCODE}` (events: `player_joined`, `player_removed`, `setup_changed`, `rules_agreed`, `game_started`, `session_ended`). **Gameplay** is local-first on the host device: the full card queue (+20% buffer) is built once at start (`buildCardQueue`) and lives in Zustand; no network during draws. Heart/trash are meant to be fire-and-forget writes with an offline retry queue. Session end syncs `cards_played`, `heat_level`, `ended_at`.
-
-### Database (current migration)
-Enums: `card_category`, `card_type` (question/action/wild), `session_status` (lobby/active/ended), `game_mode_type`.
-Tables: `users` (id, email, username, avatar_url, coin_balance default 10), `cards` (text, card_type, intensity 1–5, category, topics[], audience_type, is_curated, deck_id/user_id nullable), `sessions` (host_id, room_code unique, status, game_mode, heat_level, card_count_target, cards_played, comfort_filters[], drink_rule_template, custom_drink_rules[], non_drinking_mode, ended_at), `session_players` (session_id, user_id, display_name, turn_order, agreed_to_rules, removed_at; unique(session_id,user_id)), `user_trashed_cards`, `saved_cards` (both unique(user_id, card_id)).
-Gaps: `cards.deck_id` has no FK (no `decks` table yet); no `coin_transactions`, `wild_card_events`, `session_cards`; no trigger creating `users` on `auth.users` insert; RLS issues in §2 #3–4. Seed: 131 cards (30/32/27/21/12 questions at intensity 1–5, 9 actions), topics are free-form snake_case tags.
+### How it works
+- **The game is local.** `start-game.ts` deals the whole stack at the start and it lives in `game-store`, saved on the phone. Nothing during a game needs the network.
+- **The server owns the account.** Coins, unlocks, likes, posts and payments. The app reads its own rows (row level security) and changes things only through database functions. `AuthSync` copies the account into the stores.
+- **Account status:** `off` (no server set up), `loading`, `signedOut`, `offline` (signed in, server not reachable: keep using the copy on the phone), `signedIn`. Never treat a failed request as signed out.
+- **No internet:** likes and game counts wait in the outbox. Screens in `NeedsInternet.tsx` say they need a connection. The service worker is network first for pages, so an update is never held back.
 
 ---
 
-## 5. Game logic reference (as implemented)
+## 5. Game rules in code
 
-- **Heat:** `calculateHeat({currentHeat,event,consecutiveSkips,gameMode})`; deltas dismiss +0.3, heart +0.5, skip −0.1 (−0.5 at every 3rd consecutive), wild_card +0.5; negative steps never scale above pace 1; clamp [1,5]; family min(…,2.0).
-- **Mode configs** (`game-modes.ts`): entry heat — icebreaker 1, barkada 2, lovers 2, spicy 3, chaos 2, family 1. Pool weights per intensity (1–5): icebreaker 40/40/20/0/0; barkada 15/15/25/25/20; lovers 10/10/40/20/20; spicy 5/5/30/30/30; chaos 20×5; family 50/50/0/0/0. Wild frequency base±variance: 6±2 (chaos 4±2). (Note: the original product doc used slightly different splits; code is authoritative.) Mode display names/taglines in code differ from the docs (e.g. Barkada is "🤙").
-- **Queue:** filter comfort topics + trashed IDs → family ≤2 → split question/action → totalNeeded = target + ceil(20%) → wild count = floor(total/base), action count ≈ total/8 → pick questions by distribution → shuffle → insert wilds at base±variance → trim → main/buffer.
-- **Turn rotation:** pure modulo over players sorted by `turnOrder`. After a dismiss/trash, a 3-second "Pass to X" overlay shows, then the next face-down card.
-- **Wild effects wired:** shuffle (next 5), heat_spike (partial, see bug #8), crown (2-card counter, no visible effect). Others are text-only instructions.
-- **Validation:** username `/^[a-zA-Z0-9_]{3,20}$/`; room code 6 chars A–Z0–9 (crypto random); card count 5–100.
+- **The stack** (`buildPoolQueue`): every card of the picked decks that fits the table (skipped topics, trashed cards, number of players), once each, random, cards not seen in recent games first. Free cards of a locked deck come from `freeCards`.
+- **Wild cards** (`placeWilds`): the first after about 12 cards, each kind once before any repeats.
+- **Intensity** (1 to 5) stays behind the scenes: deck filters, penalties and "5 deep questions" use it. Players never see it (D101).
+- **Penalties:** `penaltyFor` and `penaltyLine` in `card-kinds.ts`.
+- **Old and unused at play time:** heat (`escalation-engine.ts`, `steering.ts`) and the coin pot (`pot.ts`). Games saved long ago still open because of them.
+- **Names:** 2 to 16 letters, numbers or underscores. Game codes: 6 characters.
 
 ---
 
 ## 6. Roadmap
 
-Revised plan after the 2026-10-15 decisions. Original 7 phases remain in `build_plan.md` as feature inventory.
-
-**Stage A — Frontend rebuild with mock data. The full build spec and milestone order (F1 to F10) is `docs/FRONTEND_PLAN.md`; follow it. Owner direction 2026-10-15: focus purely on the frontend before any backend work.**
-- A0. Design system: tokens, fonts, primitives (Button, Sheet, Toast, Avatar, Chip, Card), motion presets, icon set. Pick the visual direction (§7) and record it.
-- A1. App shell + routing + mock data layer (`src/lib/data/` repository interface with an in-memory/mock implementation and a `localStorage` "fake multiplayer"; swappable for Supabase later).
-- A2. Screens: splash/onboarding, sign-up/login, profile setup, home, join (enter code/scan QR), lobby, setup wizard (6 steps), house rules, game screen (card stack, flip, swipe, trash, heart, heat, pass prompt, wild overlay, action cards), pause menu, end/recap, profile, saved cards, shop (UI only), decks/discover (UI only).
-- A3. Polish: motion, haptics (`navigator.vibrate`), sound hooks, accessibility, PWA manifest/icons, empty states, loading/error states, responsive 360–430px.
-- A4. Component tests for critical flows (Vitest + Testing Library) and fix the pure-logic bugs (#7, #8, #9, #14, #15).
-
-Stage A leftovers: QR code for the invite (low value while play is single-phone), sound hooks, component tests for the new screens (needs jsdom + Testing Library), a visual review on a real phone. Done since: target picker on wild cards, rule line during play, first-game swipe hint, Resume button on home, screen wake lock, branded 404/error pages, PNG PWA icons, single bottom toast.
-
-**Stage B — Backend wiring (CURRENT NEXT)**
-- New Supabase project; fix migration/RLS (#3, #4, #13), `join_session` RPC, profile trigger, realtime hydration (#1, #2), route protection, replace mock repository with Supabase implementation, offline sync queue wiring (#10, #11).
-- Verify with 2+ real devices.
-
-**Stage C — Original Phases 2–7:** coin pot & PayMongo, mid-game controls & escalation, deck builder, community/leaderboard/recap image, PWA polish/B2B/security/perf. Priority order TBD by owner.
-
-**Stage D — Deferred:** AI features (cost + moderation unresolved; see `about_tagai.md` §16).
+See `docs/ROADMAP.md`.
 
 ---
 
-## 7. UI/UX direction (replaces `design_plan.md`)
+## 7. UI/UX direction
 
 Owner brief (2026-10-15): **modern, aesthetic, super easy to navigate for drunk people. It must not look "AI-made".**
 
@@ -341,38 +241,32 @@ Sources used when deciding the above: thefountaininstitute.com "7 signs a UI has
 - Language/UI copy: English with light Taglish where natural; Philippine context (₱, barkada, inuman). Keep card content culturally relevant to the Philippines.
 - TypeScript strict; no `any`; functional components; `'use client'` only where needed. Keep pure game logic in `src/lib/game` free of React and network calls and covered by Vitest.
 - Components in PascalCase; folders by feature (`game`, `lobby`, `setup`, plus new `ui` for primitives). Animations with Framer Motion on `transform`/`opacity` only.
-- State: Zustand for local/gameplay state; Supabase is source of truth for persistent data (after Stage B). Never trust the client for coin math (server-side only, Stage C).
+- State: Zustand on the phone; Supabase is the truth for accounts. Never trust the phone with coins.
 - Don't commit secrets. `.env.local` is gitignored.
 - Before finishing any task: `npm run lint`, `npm test`, and `npm run build` should pass. If something can't be run, say so.
-- Commit small, descriptive messages. Ask before force-pushing, rewriting history or adding heavy dependencies. Owner is on Windows — avoid shell-specific scripts (use Node scripts or document PowerShell).
+- **Claude never commits or pushes.** Give the owner the git commands. Ask before adding heavy dependencies. The owner is on Windows: avoid shell-specific scripts.
 - Update **§2 (status), §3 (decisions) and §11 (changelog) in this file at the end of every session** so the next session starts informed.
 - When a requirement is unclear, make the most reasonable product-minded call, state it, and record it in §3 — don't stall on questions the docs can answer.
 
 ---
 
-## 9. Environment & deployment
+## 9. Environment and deployment
 
-- Vercel project: https://vercel.com/dels-projects-8a034708/tag-ai (team "del's projects"). Production URL: _unknown — fill in_. Needs env vars set in Vercel (see §4).
-- Supabase: **new project to be created** (old one is unusable). After creating: run `supabase/migrations/*.sql` then `supabase/seed/cards.sql` in the SQL editor; enable Email auth (decide whether "Confirm email" is on — turn it off for development); configure Google OAuth (redirect `…/auth/callback`); add site URL + redirect URLs for localhost and the Vercel domain; Realtime is used in broadcast mode (no table replication needed). Project ref/URL: _unknown — fill in_.
-- PayMongo: no account/keys yet (Stage C).
-
----
-
-## 10. Kiro → Claude Code transition (burn-down plan)
-
-Owner has **~1000 Kiro credits left (expiring)** and wants to use them fully, then switch entirely to Claude Code.
-
-- Use Kiro for **bulk, well-specified frontend work in Stage A** (screens/components from a clear spec). It's credit-metered, so give it large, self-contained specs.
-- Prepared for Kiro: `.kiro/steering/project.md` tells Kiro to read this file. Next step: create `.kiro/specs/frontend-rebuild/` (requirements → design → tasks) once the visual direction in §7 is chosen, then let Kiro execute the task list.
-- Use Claude Code for design decisions, architecture, the mock data layer, logic bug fixes, tests, review of Kiro's output, and everything in Stage B onward.
-- Always review Kiro's output against §7 and §8 — the last Kiro run produced an unusable UI. Don't let it overwrite `src/lib/game/*` without tests passing.
-- After the credits are gone, delete `.kiro/` or archive it; this file remains the source of truth.
+- Vercel project `tag-ai` (team "del's projects"), live address `https://tag-ai.vercel.app`. A push to `main` deploys. **Only the owner commits and pushes.**
+- Supabase project `mqdwmrokvtvtexaecqdv` (free plan). Database changes are new migrations, shown to the owner and approved before they run.
+- Email: the Edge Function `notify-payment` mails the owner through Resend when a buyer says they paid.
+- Payments: `docs/PAYMONGO_SETUP.md`. Secrets for server functions live in Supabase, Edge Functions, Secrets, and only the owner types them.
+- When something goes wrong: `docs/WHEN_THINGS_GO_WRONG.md`.
 
 ---
 
 ## 11. Changelog / session log
 
-- **2026-12-23 (wording, cards and cleanup)** — D100: approved text everywhere, info buttons, pot and packs gone, rooms and friends hidden, card pass with 60 new cards, balanced free cards, card reports reach Admin, invites pay again, install prompt, iPhone status bar fix (needs a re-added icon). Migrations 045 and 046 written, NOT applied yet: run them after the app update is live. 359 tests pass, build OK.
+- **2026-12-23 (the rest of the build list)** — D102. Migrations 048 to 051 written and tested on a copy of the database, **NOT applied yet: run 047 to 051 in order once the new version is live.** Functions `create-checkout` and `paymongo-webhook` written, not deployed. 330 tests pass, 25 browser checks on the app as it is live and 39 with the switches on, about 240 database checks, no accessibility faults on 60 screens, `npm audit` shows 0 problems.
+
+- **2026-12-23 (launch list)** — D101. Migration 047 written and tested on a copy of the database (124 checks), **NOT applied yet: run it once the new version is live.** 299 tests pass, 25 browser checks pass, no accessibility faults found on 40 screens, `npm audit` shows 0 problems.
+
+- **2026-12-23 (wording, cards and cleanup)** — D100: approved text everywhere, info buttons, pot and packs gone, rooms and friends hidden, card pass with 60 new cards, balanced free cards, card reports reach Admin, invites pay again, install prompt, iPhone status bar fix (needs a re-added icon). Migrations 045 and 046 applied the same day: 742 live cards, equal to the app's. 359 tests pass, build OK.
 
 - **2026-12-22 (pick decks redesign)** — Colour strips, unlock sheet, i button, footer non-drinking switch; free cards of different decks overlap less (D98). 342 tests pass, build OK.
 
@@ -389,7 +283,7 @@ Owner has **~1000 Kiro credits left (expiring)** and wants to use them fully, th
 
 - **2026-10-22 (database built)** — Schema, security rules, 353 cards, 109 topics, 21 shop items and checks are live in the tag.ai Supabase project (D38). Payments moved to the very end.
 
-- **2026-10-22 (QA, prices, roadmap)** — Four deck price tiers (D36), weekly reward removed, colourful Topic setup, database spec for Kiro (D37, `docs/DATABASE_SPEC.md`), QA pass (`docs/QA_2026-10-22.md`: 7 fixes, must-fix list incl. Next.js security upgrade) and `docs/ROADMAP.md` (milestones to friends alpha, accounts, payments with PayMongo, public beta). 242 tests pass, lint clean, build OK.
+- **2026-10-22 (QA, prices, roadmap)** — Four deck price tiers (D36), weekly reward removed, colourful Topic setup, database spec for Kiro (D37, `docs/old/DATABASE_SPEC.md`), QA pass (`docs/old/QA_2026-10-22.md`: 7 fixes, must-fix list incl. Next.js security upgrade) and `docs/ROADMAP.md` (milestones to friends alpha, accounts, payments with PayMongo, public beta). 242 tests pass, lint clean, build OK.
 
 - **2026-10-16 (full-screen tools, suggestions)** — Tools animate on their own screen, bottle is random and players decide who, Freeze and Dance Off and dance cards removed, Double or Nothing added, suggest-a-card page with likes and weekly top contributor reward. Tests pass, lint clean.
 
@@ -407,7 +301,7 @@ Owner has **~1000 Kiro credits left (expiring)** and wants to use them fully, th
 
 - **2026-10-15 (overnight run, F1 to F9)** — Autonomous run per `docs/OVERNIGHT_RUN.md`, files written straight into the owner's folder. F1 shell (4 tabs, 12 shared components). F2 settings store and page with every row applied, Me hub, trashed cards. F3 wallet ledger and coin pot (`lib/game/pot.ts`, pot step, per-card charge, low and empty states, top up, refund, wallet history; 20+ new tests). F4 shop (catalogue, buy and equip, avatar frames, card backs, accent themes, packs feed the Auto pool). F5 play depth (tools tray, wild-card flows, dare timers, 3 s resume, change mood, focus next cards, add and reorder players, report card; `lib/game/mid-game.ts` with tests). F6 library (deck store, editor with `[SLOT]`, saved list with search, filter and multi-select, card source step). Extras: Help and FAQ, draft legal pages, 18+ gate, Discover, leaderboard and invite samples, recap upgrades and share image, install and offline prompts, sounds (off by default), home tips. 161 tests pass, lint clean, build OK.
 
-- **2026-10-15 (plan)** — Wrote `docs/FRONTEND_PLAN.md`: sitemap, every screen and control, settings list, shop catalogue, coin pot rules, data model, milestones F1 to F10, QA checklist, open questions.
+- **2026-10-15 (plan)** — Wrote `docs/old/FRONTEND_PLAN.md`: sitemap, every screen and control, settings list, shop catalogue, coin pot rules, data model, milestones F1 to F10, QA checklist, open questions.
 
 - **2026-10-15 (polish)** — Player-facing wild card copy (`wildDescription`, non-drinking aware), `TargetPicker`, `ruleLine`, wake lock hook, not-found/error pages, PNG icons + apple-touch-icon, one toast at a time anchored above the action buttons, Resume game on home. Files are now written straight into the owner's folder (no more patches or commit instructions: owner's request).
 
@@ -419,12 +313,6 @@ Owner has **~1000 Kiro credits left (expiring)** and wants to use them fully, th
 
 ---
 
-## 12. Legacy documents (reference only)
+## 12. Old documents
 
-| File | Still useful for | Outdated parts |
-|---|---|---|
-| `about_tagai.md` | Product vision, coin economy, wild/action card lists, business model, deck/community features, go-to-market | Mode pool percentages and some names (code is authoritative), AI/tech-stack details are aspirational |
-| `build_plan.md` | Feature inventory for Phases 2–7, planned schema additions (decks, coin_transactions, wild_card_events, saved_cards), Realtime event list | Folder structure, Phase 1 checkboxes, time estimates |
-| `design_plan.md` | Screen inventory (shop, deck builder, recap, pause menu), component ideas, animation timings | **Entire visual language** (colors/fonts/spacing) — replaced by §7 |
-| `.kiro/specs/core-game-loop/*` | Detailed Phase 1 requirements & the 19 correctness properties (good test ideas) | Marked "done" but unverified; many items buggy (§2) |
-| `README.md` | Nothing (default template) — to be replaced | All |
+Everything in `docs/old/` is history: the first product vision (`about_tagai.md`), the first plans, the first database spec and old QA reports.

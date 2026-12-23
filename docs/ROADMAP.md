@@ -1,69 +1,30 @@
-# Roadmap: from today to telling someone to try it
+# Roadmap: what is left before release
 
-Written 2026-10-22. Order matters: each step unlocks the next. Update this file when a step is done.
+Updated 2026-12-23. The first roadmap is in git history. Done items are not listed.
 
-## The short answer
+## Before the public launch
 
-- **You can let friends try it before the database and before payments.** The drinking game and the Topic deck run on one phone and need no server. Put it on Vercel, give friends a link, give them free coins. That is **Milestone 1** and it is a few days of work.
-- **Payments come after the database**, because a payment must credit coins on a server that players cannot edit. They do not come last: they come before a public launch, not before friends try it.
+These need an account, money or a decision from the owner.
 
-## Milestone 1: Friends alpha (tell 5 to 10 friends)
+1. **Own domain** (about PHP 600 a year). Then in Vercel: add the domain and set `NEXT_PUBLIC_APP_URL`. In Supabase: change the Site URL and the redirect list. In Google Cloud: add it to the sign in client.
+2. **Resend domain.** Emails can then reach every player, not only the owner. Then follow `docs/AUTH_SETUP.md`: Forgot password and Confirm email are built and wait for a switch.
+3. **CAPTCHA** (Cloudflare Turnstile, free). Built, waits for a key: `docs/AUTH_SETUP.md`.
+4. **Supabase Pro** (about USD 25 a month): daily backups, no pause after a week of silence, leaked password protection. **Vercel Pro** once money comes in, since the free plan is for non-commercial use.
+5. **DTI and BIR registration** before selling coins to strangers. Ask an accountant about receipts.
+6. **A lawyer** reads Terms and Privacy. Then the "Draft" badge comes off (`src/components/legal/LegalPage.tsx`).
+7. **Two step sign in** on GitHub, Vercel, Supabase, Google, Resend and the GCash and bank accounts.
+8. **Three real phones**, one full game each: an iPhone, a mid-range Android, a cheap Android. Include one game with the internet off.
+9. **Review the cards** nobody has looked at yet: Admin, Review cards.
 
-Goal: real people on real phones at a real table, free coins, no accounts.
+## After people play it
 
-1. Fix the "Must fix before telling friends" list in `docs/QA_2026-10-22.md` (security upgrade, real legal text, real-phone test, recap check, feedback link). Seven small QA issues were already fixed on 2026-10-22.
-2. Upgrade Next.js (`npm audit` reports a critical issue in Next 14.2.35, fix is a major upgrade) and re-run lint, tests and build.
-3. Fix the small tap targets and low-contrast labels from the QA list. (Pinch zoom was unlocked on 2026-10-22.)
-4. Deploy to Vercel (project `tag-ai` exists). Set the real production URL in `CLAUDE.md` section 9.
-5. Add a way for testers to tell you what broke: a "Send feedback" link in Me that opens a Google Form or WhatsApp/Messenger chat.
-6. Replace the draft Terms and Privacy text with a plain honest version (what stays on the phone, no data collected yet). Keep the 18+ and "drink responsibly" lines.
-7. Test on three real phones: an iPhone (Safari), a mid-range Android (Chrome), and a low-end Android. Play one full 30 minute game each.
+Look at Admin, Stats before choosing. In rough order of value for the work:
 
-Done when: five friends played a full game and you collected their feedback.
-
-## Milestone 2: Database and accounts
-
-Status 2026-10-22: database built (`supabase/BUILD_LOG.md`), email sign in, coins, shop, saved and trashed cards connected. Still to do: dashboard email setup (`docs/AUTH_SETUP.md`), cards and topics read from the database, suggestions and likes, settings mirror, admin screen, real two-phone test.
-
-Goal: real accounts, coins nobody can edit, a shared card library, and suggestions you can review.
-
-1. Kiro builds the database from `docs/DATABASE_SPEC.md` (only touches `supabase/`). You review the SQL and run the six checks at the bottom of the spec.
-2. Claude wires the app to it: sign in (email first), profile, coins through the server functions, cards loaded from the database, suggestions and likes.
-3. Admin screen in the app: approve or reject suggested cards, handle reports, retire cards, edit the blocked-word list. Also the Adult card review you wanted.
-4. Move the Next.js API routes that need secrets onto the server only; confirm no secret is in the browser bundle.
-5. Migrate friends from alpha: their local coins and saved cards import once on first sign in (or reset, your call).
-
-Done when: two phones on different accounts see the same suggestions, an edited local balance does nothing, and you can approve a card from the admin screen.
-
-## Milestone 3: Public beta
-
-1. Real offline support (a service worker; today the app shows an offline banner but does not cache pages).
-2. Error monitoring (Sentry or similar) and basic privacy-friendly analytics so you can see where players quit.
-3. Backups on in Supabase, rate limits on sign in and suggestions.
-4. Final Terms and Privacy reviewed by a lawyer who knows Philippine rules (Data Privacy Act, online content, minors and alcohol, coins and e-money; see "Legal checks").
-5. Data deletion: a "Delete my account" button that really deletes.
-6. Content pass: review all Adult cards with the admin screen; keep the hard limits in `docs/CARD_GUIDE.md`.
-7. Your own domain, social preview image, a landing page that explains the game in one screen.
-8. Support channel (an email or Messenger page) written in the app.
-
-## Milestone 4: Launch and growth
-
-Content (Life and Deep decks, Social media deck, "Why?" cards, new card types), a weekly suggestions highlight, referral, B2B bar sessions, optional native app wrappers. Do these after real players tell you what they want.
-
-## Milestone 5: Payments (PayMongo), the very last step
-
-See "How you receive payments" below. Steps:
-
-1. Register the business: DTI Certificate of Business Name Registration and BIR Certificate of Registration (Form 2303). Ask an accountant how to register and what taxes apply to you.
-2. Open and activate a PayMongo account (government ID, DTI, BIR 2303).
-3. Build checkout in test mode: a server route creates a PayMongo Checkout Session for a coin package, the player pays on PayMongo's page, a **webhook** tells your server, and the server credits the coins. The app never credits coins from the browser.
-4. Make credits safe: the webhook is verified, a payment id can only credit once, failed and cancelled payments credit nothing, refunds take coins back.
-5. Write a refund and support policy (what happens if coins are bought by mistake), and put it in the Terms.
-6. Go through PayMongo's go-live checklist, do one small real payment per method, refund it, confirm the records match.
-
-Done when: you pay ₱20 with GCash on your own phone and 20 coins appear, and a refund removes them.
-
-Owner decision 2026-10-22: payments are built at the very end, when everything else is complete. Until then coins are free (welcome gift and hand-inserted test top ups).
+- The first Monthly deck: Admin, Monthly deck, once there are 10 good posts.
+- PayMongo, so coins arrive without the owner approving each payment. Built, waits for an account: `docs/PAYMONGO_SETUP.md`.
+- English, Taglish or Tagalog interface.
+- Online rooms again: built, hidden, and closed on the server. `047_launch_server.sql` says how to open them.
+- Bar and brand sessions.
 
 ## How you receive payments
 
@@ -78,7 +39,7 @@ Fees as listed on PayMongo's site (percentages exclude VAT; check the live rate 
 | GCash | 2.23% |
 | Cards | about 3.1% to 3.5% plus a fixed ₱13 to ₱15 |
 
-What that means for your packs (₱20, ₱49, ₱99, ₱199): on GCash the fee is about ₱0.45 on ₱20, which is fine. On a card, the fixed fee alone eats about 70% of a ₱20 pack and 30% of a ₱49 pack. **Offer GCash, Maya and QR Ph only at first, no cards.** It is also less work (no card security rules).
+What that means for your packs (₱10, ₱20, ₱50, ₱100): on GCash the fee is about ₱0.22 on ₱10, which is fine. On a card, the fixed fee alone is more than a ₱10 pack costs and a quarter of a ₱50 pack. PayMongo may not accept payments as small as ₱10 on every method: the first live test will tell. **Offer GCash, Maya and QR Ph only at first, no cards.** It is also less work (no card security rules).
 
 What you need: DTI business name registration, BIR certificate (Form 2303), a government ID, and a bank or wallet to receive payouts. You do not need a company (SEC); a sole proprietorship is enough to start.
 

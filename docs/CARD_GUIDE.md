@@ -344,7 +344,7 @@ A card added to the database starts `pending` unless the running app already und
 | Everyone answers | `kind: 'truth'`, `everyone: true`. Write a question. | no countdown |
 | Vote | `kind: 'vote'` alone: "Who here...?" and what the winner does. | Point! |
 
-**Cards for one deck.** `only: 'deep'` puts a card in that deck and no other. Shuffle everything still deals it. New ones go at the end of `ONLY_CARDS` in `src/lib/data/only-cards.ts`.
+**Cards for one deck.** `only: 'deep'` puts a card in that deck and no other. Shuffle everything still deals it. New ones go at the end of `ONLY_CARDS` in `src/lib/data/only-cards.ts`. `only: 'monthly'` and `by` (the writer's name) are set by Admin, Monthly deck and never written by hand.
 
 **Free cards.** Each deck's 30 free cards are spread over its card types, and no card is free in two decks. They are worked out from the cards, so adding cards can change which ones are free.
 

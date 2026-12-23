@@ -45,7 +45,6 @@ Payment, the age check, delete warnings, Help and the legal pages may be longer,
 | Everyone answers | The whole table plays | group card |
 | Resume | Go back to a game | continue |
 | Go home | Leave to the first screen | back home |
-| Intensity | How bold a card is, 1 to 5 | heat |
 
 "Friend" is fine for the invite link, because that person is not at the table yet.
 
