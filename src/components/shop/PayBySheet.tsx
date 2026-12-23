@@ -1,11 +1,13 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Icon, SegmentedControl, Sheet, toast } from '@/components/ui';
 import { PAY, PAY_METHODS, PAY_WAIT_MINUTES, type PayMethod } from '@/lib/pay-config';
 import { CONTACT_EMAIL } from '@/lib/contact';
 import { receiptJpeg } from '@/lib/avatar-photo';
+import { refreshAccount } from '@/components/AuthSync';
 import { useAccountStore } from '@/stores/account-store';
 import { cancelPaymentRequest, claimPayment, createPaymentRequest, myPaymentRequests, uploadReceipt, type PaymentRequest } from '@/lib/supabase/account';
+import { openPayPage, payOnlineFor, startCheckout } from '@/lib/supabase/pay-online';
 import type { CoinPackage } from '@/lib/data/shop-catalogue';
 
 /** The QR cut out of the screenshot and zoomed to fill its box. Tap it to see it bigger. */
@@ -44,7 +46,10 @@ function Qr({ method, php }: { method: PayMethod; php: number }) {
   );
 }
 
-/** Beta coin purchase: shows the notice, makes a reference code, shows the QR. The admin credits the coins by hand. */
+/**
+ * Buying coins. By QR: makes a reference code, shows the QR, and the admin adds the coins by hand. Online, once it is set
+ * up: PayMongo's page, and the coins come by themselves (D102).
+ */
 export function PayBySheet({ pkg, existing, onClose }: { pkg: CoinPackage | null; existing?: PaymentRequest | null; onClose: () => void }) {
   const [req, setReq] = useState<PaymentRequest | null>(null);
   const [busy, setBusy] = useState(false);
@@ -53,6 +58,7 @@ export function PayBySheet({ pkg, existing, onClose }: { pkg: CoinPackage | null
   const [receipt, setReceipt] = useState<'none' | 'busy' | 'done'>('none');
   const [thanks, setThanks] = useState<PaymentRequest | null>(null);
   const userId = useAccountStore((st) => st.userId);
+  const online = payOnlineFor(useAccountStore((st) => st.isAdmin));
 
   useEffect(() => { if (existing) setReq(existing); else if (!pkg) { setReq(null); setError(null); setReceipt('none'); } }, [pkg, existing]);
 
@@ -63,6 +69,19 @@ export function PayBySheet({ pkg, existing, onClose }: { pkg: CoinPackage | null
     setBusy(false);
     if (r.ok && r.data) setReq(r.data); else setError(r.error ?? 'Could not start. Try again.');
   };
+  const payOnline = async () => {
+    if (!pkg) return;
+    setBusy(true); setError(null);
+    const r = await startCheckout(pkg.id);
+    if (r.ok && r.data) { openPayPage({ checkout_url: r.data.url }); return; } // stays busy while the page opens
+    setBusy(false); setError(r.error ?? 'Could not start. Try again.');
+  };
+  // Coming back from the payment page can show this one as it was left, still busy.
+  useEffect(() => {
+    const wake = () => { if (document.visibilityState === 'visible') setBusy(false); };
+    window.addEventListener('pageshow', wake); document.addEventListener('visibilitychange', wake);
+    return () => { window.removeEventListener('pageshow', wake); document.removeEventListener('visibilitychange', wake); };
+  }, []);
   const sendReceipt = async (file: File | undefined) => {
     if (!file || !req || !userId) return;
     if (!file.type.startsWith('image/')) { toast('Pick a screenshot or photo of your receipt.', {}); return; }
@@ -81,10 +100,12 @@ export function PayBySheet({ pkg, existing, onClose }: { pkg: CoinPackage | null
     <Sheet open={!!pkg || !!existing || !!thanks} onClose={() => { setThanks(null); onClose(); }} title={thanks ? 'Payment sent' : req ? `${req.coins} coins for ₱${req.price_php}` : pkg ? `${pkg.coins} coins for ₱${pkg.price}` : undefined}>
       {pkg && !req && !thanks && (
         <div className="pb-2">
-          <p className="text-lg text-muted">Pay by GCash or bank transfer QR. We check it by hand and add your coins within {PAY_WAIT_MINUTES} minutes.</p>
+          <p className="text-lg text-muted">{online ? <>Pay online and get your coins right away. Or pay by QR: we check it by hand, within {PAY_WAIT_MINUTES} minutes.</> : <>Pay by GCash or bank transfer QR. We check it by hand and add your coins within {PAY_WAIT_MINUTES} minutes.</>}</p>
+          {online && <p className="mt-2 text-base text-muted">The payment page is run by PayMongo. TagAi never sees your card or wallet details.</p>}
           {error && <p role="alert" className="mt-3 text-base font-bold text-danger">{error}</p>}
           <div className="mt-6 space-y-3">
-            <Button size="lg" full disabled={busy} onClick={() => void start()}>{busy ? 'One moment' : 'Show QR'}</Button>
+            {online && <Button size="lg" full disabled={busy} onClick={() => void payOnline()}>{busy ? 'One moment' : 'Pay online'}</Button>}
+            <Button size="lg" full variant={online ? 'secondary' : 'primary'} disabled={busy} onClick={() => void start()}>{busy && !online ? 'One moment' : online ? 'Pay by QR' : 'Show QR'}</Button>
             <Button full variant="secondary" onClick={onClose}>Not now</Button>
           </div>
         </div>
@@ -141,10 +162,30 @@ const seenDeclines = (): string[] => { try { const v = JSON.parse(localStorage.g
 export function PendingPayments({ version, onOpen, onRetry }: { version: number; onOpen: (r: PaymentRequest) => void; onRetry?: (r: PaymentRequest) => void }) {
   const [all, setAll] = useState<PaymentRequest[]>([]);
   const [seen, setSeen] = useState<string[]>([]);
-  useEffect(() => { setSeen(seenDeclines()); void myPaymentRequests().then((r) => { if (r.ok) setAll(r.data ?? []); }); }, [version]);
+  const before = useRef<PaymentRequest[]>([]);
+  const load = useCallback(async () => {
+    const r = await myPaymentRequests();
+    if (!r.ok) return;
+    const now = r.data ?? [];
+    // Paid while the player was away: on some phones the payment page opens on top of the app and is closed by hand.
+    const paid = now.filter((x) => x.via === 'paymongo' && x.status === 'paid' && before.current.some((y) => y.id === x.id && y.status === 'pending'));
+    before.current = now;
+    setAll(now);
+    if (paid.length > 0) { toast(`${paid.reduce((n, x) => n + x.coins, 0)} coins added`, { tone: 'ok' }); void refreshAccount(); }
+  }, []);
+  useEffect(() => { setSeen(seenDeclines()); void load(); }, [version, load]);
+  const online = all.some((x) => x.status === 'pending' && x.via === 'paymongo');
+  useEffect(() => {
+    if (!online) return;
+    const look = () => { if (document.visibilityState === 'visible') void load(); };
+    const t = setInterval(look, 10_000);
+    document.addEventListener('visibilitychange', look);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', look); };
+  }, [online, load]);
   const rows = all.filter((x) => x.status === 'pending');
   const week = Date.now() - 7 * 86400000;
   const declined = all.filter((x) => x.status === 'rejected' && !seen.includes(x.id) && Date.parse(x.handled_at ?? x.created_at) > week);
+  const cancel = async (r: PaymentRequest) => { const x = await cancelPaymentRequest(r.id); if (!x.ok) toast(x.error ?? 'Could not cancel.', { tone: 'warn' }); setAll((cur) => cur.filter((y) => y.id !== r.id)); };
   const close = (id: string) => { const next = [...seen, id].slice(-30); setSeen(next); try { localStorage.setItem(SEEN_KEY, JSON.stringify(next)); } catch { /* private mode */ } };
   if (rows.length === 0 && declined.length === 0) return null;
   return (
@@ -152,7 +193,7 @@ export function PendingPayments({ version, onOpen, onRetry }: { version: number;
     {declined.map((r) => (
       <section key={r.id} role="alert" className="mb-3 rounded-xl border-2 border-danger p-3">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="text-xl font-extrabold">Payment declined: {r.ref}</h3>
+          <h2 className="text-xl font-extrabold">Payment declined: {r.ref}</h2>
           <button onClick={() => close(r.id)} aria-label="Close" className="-m-2 flex h-tap w-tap shrink-0 items-center justify-center text-muted"><Icon name="close" size={18} /></button>
         </div>
         <p className="mt-1 text-base text-muted">₱{r.price_php} for {r.coins} coins</p>
@@ -162,12 +203,17 @@ export function PendingPayments({ version, onOpen, onRetry }: { version: number;
     ))}
     {rows.length > 0 && (
     <section className="mb-5 rounded-xl border-2 border-line p-3">
-      <h3 className="text-xl font-extrabold">Waiting for payment</h3>
+      <h2 className="text-xl font-extrabold">Waiting for payment</h2>
       <ul className="mt-2 divide-y divide-line/60">
         {rows.map((r) => (
           <li key={r.id} className="flex items-center justify-between gap-3 py-2">
             <span className="text-base"><b>{r.ref}</b>, {r.coins} coins for ₱{r.price_php}</span>
-            <button className="shrink-0 text-base font-bold underline" onClick={() => onOpen(r)}>Details</button>
+            {r.via === 'paymongo' ? (
+              <span className="flex shrink-0 gap-2">
+                <button className="min-h-tap min-w-tap text-base font-bold underline" onClick={() => { if (!openPayPage(r)) toast('That page is gone. Start again.', {}); }}>Pay</button>
+                <button className="min-h-tap text-base font-bold text-muted underline" onClick={() => void cancel(r)}>Cancel</button>
+              </span>
+            ) : <button className="shrink-0 text-base font-bold underline" onClick={() => onOpen(r)}>Details</button>}
           </li>
         ))}
       </ul>

@@ -1,727 +1,446 @@
 -- 046 (2026-12-23, D100): the approved card pass. Run after 045 and after the app update is live. Safe to run twice.
--- 419 cards change (wording, topics, intensity or deck), 60 are new, 7 leave the game. No row is deleted and no retired
--- card comes back: only cards that are live now are changed. The same rows ship in src/lib/data.
+-- New wording for 271 cards, 60 new cards, 7 taken out, 21 old ones back at intensity 2. No row is deleted and no retired card
+-- comes back: only cards that are live now are changed. The same rows ship in src/lib/data.
 
--- 1. Cards that change. pack_id is cleared, so the old pack cards belong to a deck (extra.only) and keep their ids.
-update public.cards c
-set text = x.text, intensity = x.intensity, topics = x.topics, adult = x.adult, extra = x.extra, pack_id = null
-from jsonb_to_recordset($j$[
-{"id":"card-001","text":"Jollibee is better than McDo. Fight me.","intensity":2,"topics":["food","opinions"],"adult":false,"extra":{}},
-{"id":"card-100","text":"Rice is not optional. It is a human right. Agree or disagree?","intensity":2,"topics":["food","culture","opinions"],"adult":false,"extra":{}},
-{"id":"card-103","text":"Is courtship still worth it, or is it outdated?","intensity":2,"topics":["dating","culture","opinions"],"adult":false,"extra":{}},
-{"id":"card-106","text":"What gossip did you spread that you feel bad about?","intensity":3,"topics":["friends","guilt","honesty"],"adult":false,"extra":{}},
-{"id":"card-124","text":"What is the most high-maintenance thing about you?","intensity":2,"topics":["self_awareness","humor","culture"],"adult":false,"extra":{}},
-{"id":"card-138","text":"What kind of tito or tita do you want to be someday? Are you on your way there?","intensity":2,"topics":["future","self_awareness"],"adult":false,"extra":{}},
-{"id":"card-141","text":"Are you actually happy, or just used to it?","intensity":3,"topics":["self_awareness","purpose"],"adult":false,"extra":{}},
-{"id":"card-142","text":"If your life stays exactly like this for 10 more years, are you okay with that?","intensity":3,"topics":["future","purpose"],"adult":false,"extra":{}},
-{"id":"card-146","text":"Do you love your job, or just the salary?","intensity":3,"topics":["work","career","money"],"adult":false,"extra":{}},
-{"id":"card-155","text":"At what age did you think your life would be all figured out? Is it?","intensity":3,"topics":["future","purpose"],"adult":false,"extra":{}},
-{"id":"card-156","text":"What do you keep telling yourself is fine when it isn't?","intensity":3,"topics":["honesty","self_awareness"],"adult":false,"extra":{}},
-{"id":"card-168","text":"Where will this barkada be in 10 years? Will we still be together?","intensity":3,"topics":["friends","future"],"adult":false,"extra":{}},
-{"id":"card-184","text":"Your life has a reset button, but you'd lose everyone you know. Do you press it?","intensity":4,"topics":["choices","relationships"],"adult":false,"extra":{}},
-{"id":"card-186","text":"Tabo or bidet? Defend your answer.","intensity":2,"topics":["opinions","culture"],"adult":false,"extra":{}},
-{"id":"card-187","text":"Ketchup or gravy on fried chicken? You can't say both.","intensity":2,"topics":["food","opinions"],"adult":false,"extra":{}},
-{"id":"card-188","text":"Is it okay to wear tsinelas (slippers) to the mall?","intensity":2,"topics":["opinions","culture"],"adult":false,"extra":{}},
-{"id":"card-190","text":"Should videoke be banned after 10 PM?","intensity":2,"topics":["culture","opinions"],"adult":false,"extra":{}},
-{"id":"card-191","text":"Does Christmas really start in September?","intensity":2,"topics":["celebrations","culture"],"adult":false,"extra":{}},
-{"id":"card-192","text":"Your 13th month pay: save it or enjoy it?","intensity":2,"topics":["money","work"],"adult":false,"extra":{}},
-{"id":"card-194","text":"The store gave you too much change. Do you give it back?","intensity":2,"topics":["money","values"],"adult":false,"extra":{}},
-{"id":"card-195","text":"Should fireworks be banned on New Year's Eve?","intensity":2,"topics":["celebrations","opinions"],"adult":false,"extra":{}},
-{"id":"card-201","text":"Should godparents give money every Christmas until the kid turns 18?","intensity":2,"topics":["money","celebrations"],"adult":false,"extra":{}},
-{"id":"card-203","text":"A friend who owes you money just posted their Boracay trip. Can you ask for it in the comments?","intensity":2,"topics":["money","friends"],"adult":false,"extra":{}},
-{"id":"card-206","text":"What matters more, a diploma or street smarts?","intensity":2,"topics":["career","school"],"adult":false,"extra":{}},
-{"id":"card-213","text":"Is it wrong to come home from abroad without gifts for everyone?","intensity":2,"topics":["family","culture"],"adult":false,"extra":{}},
-{"id":"card-230","text":"Is it okay to use a connection to get a job?","intensity":3,"topics":["career","values"],"adult":false,"extra":{}},
-{"id":"play-040","text":"You have 60 seconds. Confess something you have never told this group. Stay silent and {drink}.","intensity":5,"topics":["games"],"adult":false,"extra":{"tool":{"seconds":60}}},
-{"id":"play-042","text":"Who here would win a singing contest? The winner picks someone to {drink}.","intensity":1,"topics":["games"],"adult":false,"extra":{"tool":{"seconds":3}}},
-{"id":"play-043","text":"Who here is most likely to be late to their own wedding? Most votes: {drink}.","intensity":2,"topics":["games"],"adult":false,"extra":{"tool":{"seconds":3}}},
-{"id":"play-046","text":"Who here is most likely to text their ex tonight? Most votes: {drink}.","intensity":3,"topics":["games","past_relationships"],"adult":false,"extra":{"tool":{"seconds":3}}},
-{"id":"play-049","text":"Roll the die. For that many turns, no English. Slip and {drink}.","intensity":3,"topics":["games"],"adult":false,"extra":{"tool":{"dice":1}}},
-{"id":"play-066","text":"Every penalty is doubled until the next wild card.","intensity":4,"topics":["games"],"adult":false,"extra":{"rule":"Every penalty is doubled"}},
-{"id":"play-080","text":"No savings by 30 means you made bad choices. Thumbs up or down. Smaller side: 30 seconds to change minds, or {drink}.","intensity":3,"topics":["games","money"],"adult":false,"extra":{"tool":{"seconds":30},"people":{"min":3,"max":null}}},
-{"id":"play-081","text":"It's better to be single than to settle. Thumbs up or down. Smaller side: 30 seconds to change minds, or {drink}.","intensity":3,"topics":["games","relationships"],"adult":false,"extra":{"tool":{"seconds":30},"people":{"min":3,"max":null}}},
-{"id":"play-082","text":"You don't need a college degree to succeed. Thumbs up or down. Smaller side: 30 seconds to change minds, or {drink}.","intensity":3,"topics":["games","career"],"adult":false,"extra":{"tool":{"seconds":30},"people":{"min":3,"max":null}}},
-{"id":"play-083","text":"Married couples shouldn't live with their parents. Thumbs up or down. Smaller side: 30 seconds to change minds, or {drink}.","intensity":3,"topics":["games","family"],"adult":false,"extra":{"tool":{"seconds":30},"people":{"min":3,"max":null}}},
-{"id":"play-084","text":"Career matters more than marriage.","intensity":3,"topics":["games","career","relationships"],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true}},
-{"id":"play-085","text":"Being kind matters more than being smart.","intensity":3,"topics":["games","values"],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true}},
-{"id":"play-086","text":"Life in the province beats life in Manila.","intensity":3,"topics":["games","lifestyle"],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true}},
-{"id":"play-087","text":"Social media is ruining relationships.","intensity":3,"topics":["games","social_media","relationships"],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true}},
-{"id":"play-088","text":"What is the best thing that could happen to you in the next 10 years?","intensity":3,"topics":["games","future"],"adult":false,"extra":{"everyone":true}},
-{"id":"play-092","text":"Give a reason for every answer until the next wild card. No \"because\", take {shot}.","intensity":2,"topics":["games"],"adult":false,"extra":{"rule":"Give a reason for every answer. Slip and take {shot}"}},
-{"id":"social-001","text":"What did you buy that you will never, ever buy again?","intensity":1,"topics":["social_media","money"],"adult":false,"extra":{}},
-{"id":"social-002","text":"What do you do when you're burned out?","intensity":2,"topics":["social_media","mental_health"],"adult":false,"extra":{}},
-{"id":"social-003","text":"Do you talk to yourself when you cook or when you're alone?","intensity":2,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-004","text":"What skill outside your course or job is worth learning?","intensity":1,"topics":["social_media","career"],"adult":false,"extra":{}},
-{"id":"social-005","text":"What is expensive and \"premium\" but not actually good?","intensity":1,"topics":["social_media","money"],"adult":false,"extra":{}},
-{"id":"social-006","text":"What do people always get wrong about your course or job?","intensity":1,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-007","text":"What is the brutal truth about job hunting that nobody tells you?","intensity":2,"topics":["social_media","career"],"adult":false,"extra":{}},
-{"id":"social-008","text":"What life lesson did you learn this year?","intensity":1,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-009","text":"What do you like to mix or pair with alcohol?","intensity":3,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-010","text":"What is one thing you did that really moved your life forward?","intensity":1,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-011","text":"What do you need to hear right now?","intensity":2,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-012","text":"Naku, important question: what food tastes better the next day?","intensity":1,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-013","text":"What did you buy without checking reviews that turned out great?","intensity":1,"topics":["social_media","money"],"adult":false,"extra":{}},
-{"id":"social-014","text":"What do you do when school or work has drained you?","intensity":1,"topics":["social_media","work"],"adult":false,"extra":{}},
-{"id":"social-015","text":"How do you get angry in a healthy way?","intensity":2,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-016","text":"What is easy for other people but hard for you?","intensity":2,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-017","text":"What is a quiet sign that someone is really smart?","intensity":1,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-018","text":"What hard truth did you learn this year?","intensity":2,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-019","text":"What is a bad habit of yours that you already know about?","intensity":3,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-020","text":"What is the hardest truth about life to accept?","intensity":3,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-021","text":"Have you ever felt like the odd one out? When?","intensity":2,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-022","text":"What is your best hygiene tip? Sige, share it.","intensity":1,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-023","text":"Do you believe that what is meant for you will come to you?","intensity":2,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-024","text":"What moment in your life made you believe in God?","intensity":3,"topics":["social_media","religion"],"adult":false,"extra":{}},
-{"id":"social-025","text":"What is your biggest regret this year?","intensity":3,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-026","text":"What do you do alone that you would never admit?","intensity":4,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-027","text":"What secret do you want to tell but can't yet?","intensity":4,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-028","text":"When did you last cry, and why?","intensity":3,"topics":["social_media","mental_health"],"adult":false,"extra":{}},
-{"id":"social-029","text":"What is the biggest lie you told your parents?","intensity":4,"topics":["social_media","family"],"adult":false,"extra":{}},
-{"id":"social-030","text":"What are you still hiding from your family?","intensity":4,"topics":["social_media","family"],"adult":false,"extra":{}},
-{"id":"social-031","text":"What is the wildest thing you did while drunk? Grabe, details please.","intensity":3,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-032","text":"Do you delete photos with an ex even after a good breakup? Why or why not?","intensity":3,"topics":["social_media","past_relationships"],"adult":false,"extra":{}},
-{"id":"social-033","text":"Where did you fall short in your last relationship?","intensity":4,"topics":["social_media","past_relationships"],"adult":false,"extra":{}},
-{"id":"social-034","text":"Who was more at fault with your ex, you or them?","intensity":4,"topics":["social_media","past_relationships"],"adult":false,"extra":{}},
-{"id":"social-035","text":"Why do you think people stay in relationships that drain them?","intensity":3,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-036","text":"What is your unpopular opinion about romance?","intensity":3,"topics":["social_media","relationships"],"adult":false,"extra":{}},
-{"id":"social-037","text":"What is the clearest sign that a couple won't last?","intensity":3,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-038","text":"What is your own red flag in relationships?","intensity":3,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-039","text":"What is the most toxic thing you did to an ex?","intensity":4,"topics":["social_media","past_relationships"],"adult":false,"extra":{}},
-{"id":"social-040","text":"Have you ever ghosted someone? Uy, be honest. Why?","intensity":3,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-041","text":"What do you do when you like someone who doesn't like you back?","intensity":3,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-042","text":"What is the worst date you have been on?","intensity":2,"topics":["social_media","past_relationships"],"adult":false,"extra":{}},
-{"id":"social-043","text":"What is the hardest part of being single?","intensity":2,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-044","text":"What is the hardest part of being in a relationship?","intensity":2,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-045","text":"Someone gives you a million pesos to start a business. What do you build?","intensity":1,"topics":["social_media","money"],"adult":false,"extra":{}},
-{"id":"social-046","text":"You wake up a billionaire. What do you buy first, and why?","intensity":1,"topics":["social_media","money"],"adult":false,"extra":{}},
-{"id":"social-047","text":"If you could go back to one day in your life, which one?","intensity":2,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-048","text":"If you could erase one memory, what would it be?","intensity":3,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-049","text":"If you had one week to live, what would you do first?","intensity":3,"topics":["social_media","death"],"adult":false,"extra":{}},
-{"id":"social-050","text":"If you swapped lives with someone here for a day, who and why?","intensity":2,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-051","text":"If you could read one person's mind right now, whose, and what do you want to know?","intensity":4,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-052","text":"Would you leave social media for a year for a million pesos?","intensity":2,"topics":["social_media","money"],"adult":false,"extra":{}},
-{"id":"social-053","text":"What is the worst job or side job you have had?","intensity":1,"topics":["social_media","work"],"adult":false,"extra":{}},
-{"id":"social-054","text":"What is the best thing you have ever eaten? Sarap, right?","intensity":1,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-055","text":"What is the worst trip you have been on?","intensity":1,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-056","text":"What is the scariest thing that has happened to you?","intensity":2,"topics":["social_media","fears"],"adult":false,"extra":{}},
-{"id":"social-057","text":"What is the worst gift you have received, and what did you do with it?","intensity":1,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-058","text":"What was your unluckiest moment this year? Malas!","intensity":2,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-059","text":"What is the most embarrassing thing that happened to you in front of a crowd?","intensity":2,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-060","text":"What is the most annoying thing about riding a jeep or the MRT?","intensity":1,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-061","text":"What is the most annoying habit of someone you've lived with?","intensity":2,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-062","text":"What is the most annoying part of being an adult that nobody warned you about?","intensity":2,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-063","text":"What kind of person would you hate to travel with?","intensity":2,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-064","text":"What is the hardest thing to put up with in the Philippines?","intensity":1,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-065","text":"Which college course is secretly not worth it?","intensity":3,"topics":["social_media","career"],"adult":false,"extra":{}},
-{"id":"social-066","text":"What screams \"trying to look rich\" in the Philippines?","intensity":2,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-067","text":"What is the weirdest first name you have come across?","intensity":1,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-068","text":"What free thing in the Philippines should everyone take advantage of?","intensity":1,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-069","text":"What is the craziest gossip you've heard about a celebrity? No names.","intensity":3,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-070","text":"What is the biggest gossip about this group that they don't know yet?","intensity":4,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-071","text":"Who is the biggest gossip in your group, and what is their latest story?","intensity":3,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-072","text":"What high school gossip turned out to be true?","intensity":2,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-073","text":"What gossip about you do you want to correct?","intensity":3,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-074","text":"What do you swear you saw, but have no proof of?","intensity":2,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-075","text":"What is the worst thing you have done that you have told no one?","intensity":5,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-076","text":"What have you stolen, even something small, that nobody knows about?","intensity":4,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-077","text":"What is the biggest lie you told a friend?","intensity":4,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-078","text":"Who do you regret hurting?","intensity":4,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-079","text":"What sorry have you still not said?","intensity":4,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-080","text":"What big favor have you never paid back?","intensity":3,"topics":["social_media","family"],"adult":false,"extra":{}},
-{"id":"social-081","text":"Tell the player on your right something you always wanted to say but never did.","intensity":4,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-082","text":"Share some gossip in 20 seconds. No names.","intensity":3,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-083","text":"Act out your worst first impression with someone new. The group rates it.","intensity":2,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-084","text":"Give a 20 second speech about the best thing that happened to you this year.","intensity":2,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-085","text":"Tell the player on your left a hard truth. They have to say thank you.","intensity":5,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-086","text":"Tell the group your biggest regret in 30 seconds. No filter.","intensity":4,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-087","text":"Confess something this group doesn't know. If you have nothing, take 2 {shots}.","intensity":4,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-088","text":"Rate each player as a friend from 1 to 10 and say why.","intensity":4,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-089","text":"Copy the biggest gossip in the group while they tell a story.","intensity":3,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-090","text":"Tell the player on your right your first impression of them. Hala, no filter.","intensity":4,"topics":["social_media"],"adult":false,"extra":{}},
-{"id":"social-091","text":"Roll the die. Answer that many questions from the group.","intensity":3,"topics":["social_media"],"adult":false,"extra":{"tool":{"dice":1}}},
-{"id":"social-092","text":"Roll the die. That many players share something they've been hiding.","intensity":5,"topics":["social_media"],"adult":false,"extra":{"tool":{"dice":1},"people":{"min":3,"max":null}}},
-{"id":"social-093","text":"Flip the coin for yourself.","intensity":4,"topics":["social_media"],"adult":false,"extra":{"outcomes":["Heads: a truth. The group asks you.","Tails: a dare. The group picks it."]}},
-{"id":"social-094","text":"Flip the coin for the player on your left. No excuses.","intensity":3,"topics":["social_media"],"adult":false,"extra":{"outcomes":["Heads: a truth. The group asks them.","Tails: a dare. The group picks it."]}},
-{"id":"social-095","text":"Pick a player you want to know better. Flip the coin for them.","intensity":3,"topics":["social_media"],"adult":false,"extra":{"outcomes":["Heads: a truth. The group asks them.","Tails: a dare. The group picks it."]}},
-{"id":"social-096","text":"Spin the wheel. Which question do you answer?","intensity":3,"topics":["social_media"],"adult":false,"extra":{"tool":{"labels":["Worst thing you bought","Your worst date","Your worst habit","A hard truth","Gossip to correct","Free pass"]}}},
-{"id":"social-097","text":"Spin the wheel. Time to confess.","intensity":4,"topics":["social_media"],"adult":false,"extra":{"tool":{"labels":["A regret","A secret","Your last cry","Your red flag","Take 2 {shots}","Free pass"]}}},
-{"id":"social-098","text":"You have 30 seconds. Tell us about your worst date without stopping. Stop and {drink}.","intensity":3,"topics":["social_media","past_relationships"],"adult":false,"extra":{"tool":{"seconds":30}}},
-{"id":"social-099","text":"You have 20 seconds. Name your bad habits. Fewer than three and you {drink}.","intensity":4,"topics":["social_media"],"adult":false,"extra":{"tool":{"seconds":20}}},
-{"id":"social-101","text":"Spin the bottle. Tell the player it lands on your first impression of them. No filter.","intensity":4,"topics":["social_media"],"adult":false,"extra":{"people":{"min":3,"max":null}}},
-{"id":"social-102","text":"Who here is the biggest gossip? They tell us the latest story.","intensity":3,"topics":["social_media"],"adult":false,"extra":{"tool":{"seconds":3},"people":{"min":3,"max":null}}},
-{"id":"social-103","text":"Who here is most likely to ghost someone? They tell us their worst ghosting story.","intensity":4,"topics":["social_media"],"adult":false,"extra":{"tool":{"seconds":3},"people":{"min":3,"max":null}}},
-{"id":"social-104","text":"Who here has the worst taste in exes? They {drink}.","intensity":4,"topics":["social_media","past_relationships"],"adult":false,"extra":{"tool":{"seconds":3},"people":{"min":3,"max":null}}},
-{"id":"social-105","text":"Who here tries hardest to look rich? Most votes takes {shot}.","intensity":3,"topics":["social_media"],"adult":false,"extra":{"tool":{"seconds":3},"people":{"min":3,"max":null}}},
-{"id":"social-106","text":"Who here is best at keeping a secret? They tell us one of their own.","intensity":3,"topics":["social_media"],"adult":false,"extra":{"tool":{"seconds":3},"people":{"min":3,"max":null}}},
-{"id":"social-108","text":"No English until the next wild card. Any other language counts. Slip and take {shot}.","intensity":2,"topics":["social_media"],"adult":false,"extra":{"rule":"No English. Slip and take {shot}"}},
-{"id":"topic-001","text":"It is okay to lie to someone you love to protect them.","intensity":3,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-002","text":"If a friend cheats, you have to tell their partner.","intensity":3,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-003","text":"You can forgive someone who never said sorry.","intensity":3,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-004","text":"People should be judged by their usual self, not their worst moment.","intensity":3,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-005","text":"Keeping a friend's secret is always the loyal thing to do.","intensity":3,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-006","text":"A person can be good without believing in anything.","intensity":3,"topics":["religion"],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-007","text":"You should return a wallet full of cash with no ID in it.","intensity":3,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-008","text":"It is fine to cut someone off after one big betrayal.","intensity":3,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-009","text":"It is wrong to take credit for a group project you barely worked on.","intensity":3,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-010","text":"Being too honest is just being rude.","intensity":3,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-011","text":"You should always tell a friend when they are making a mistake.","intensity":3,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-012","text":"Is it worse to hurt someone on purpose or by not caring?","intensity":3,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-013","text":"Cheating on a test is okay if the test is unfair.","intensity":3,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-014","text":"We do not choose who we fall for. It just happens.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-015","text":"Success is mostly luck.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-016","text":"If you could see how your life ends, would you look?","intensity":2,"topics":["death"],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-017","text":"Everything happens for a reason.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-018","text":"There is one person out there for everyone.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-019","text":"Is there anything after we die?","intensity":2,"topics":["religion","death"],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-020","text":"If you replayed your life from the start, how much would change?","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-021","text":"Where you were born decides most of how your life goes.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-022","text":"If you could ask one person from your past one question and get the whole truth, who and what?","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-023","text":"Meeting the right person at the wrong time is the saddest thing there is.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-024","text":"What is one thing that was pure luck and changed everything for you?","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-025","text":"If every part of you was slowly replaced, would you still be you?","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-026","text":"You are the same person online as in real life.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-027","text":"People can really change.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-028","text":"What would you do if nobody could ever find out?","intensity":3,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-029","text":"You know yourself better than your best friend knows you.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-030","text":"You become more like your parents as you get older.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-031","text":"What is a belief you used to hold strongly and no longer do?","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-032","text":"First impressions are usually right.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-033","text":"What do you pretend to be fine with that you are not?","intensity":3,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-034","text":"It is easier to be honest with strangers than with the people closest to you.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-035","text":"AI will make life better for most of us.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-036","text":"You can be real friends with someone you have never met.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-037","text":"Rich people should not be able to buy their way out of every problem.","intensity":2,"topics":["money"],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-038","text":"Life would be better with no phones, if everyone agreed.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-039","text":"Be loved by many, or loved deeply by one?","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"rather"}},
-{"id":"topic-040","text":"A country should put the environment ahead of jobs.","intensity":2,"topics":["politics"],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-041","text":"What will people in 50 years find strange about how we live?","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-042","text":"Remote work is better for people than working in an office.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-043","text":"Students should be graded less and taught more.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-044","text":"Online reviews have made us worse at deciding for ourselves.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-045","text":"Everyone should spend a year serving their country or community.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-046","text":"What is a job that will not exist when your children are adults?","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-047","text":"Having children is a bigger decision than getting married.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-048","text":"What would you tell yourself at 18?","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-049","text":"What is something you did not value until it was gone?","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-050","text":"What does a good life look like to you, and is it the one you are living?","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-051","text":"Which small decision changed your life the most?","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-052","text":"What are you proud of that nobody around you knows about?","intensity":3,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-053","text":"What is the best advice you ever ignored?","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-054","text":"Who has been the biggest influence on who you are today?","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-055","text":"What did you want to be when you were ten, and what happened?","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-056","text":"What is something you used to be afraid of that does not scare you now?","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-057","text":"What habit would you give up first if you could?","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-058","text":"What is the best thing that happened to you this year?","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-059","text":"Banana ketchup beats tomato ketchup.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-060","text":"Leaving a group chat without saying anything is rude.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-061","text":"Splitting the bill evenly is the fair way.","intensity":2,"topics":["money"],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-062","text":"Skipping someone's videoke song is rude.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-063","text":"People who are always early are more respectful, not just anxious.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-064","text":"Being left on read, or being ghosted. Which is worse?","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"rather"}},
-{"id":"topic-065","text":"Sweet spaghetti is the right kind of spaghetti.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-066","text":"Karaoke is better when you are bad at it.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-067","text":"Rice is needed in every proper meal.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-068","text":"It is rude to be on your phone at the dinner table.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-069","text":"Replying to a message right away is more polite than waiting.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-070","text":"Halo-halo is better without the beans.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-071","text":"It is fine to mute the group chat.","intensity":2,"topics":["money"],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-072","text":"Eating alone in a restaurant is more peaceful than awkward.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-073","text":"Group photos should be taken once, not ten times.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-074","text":"Bringing food to a party is a must, even if the host says not to.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-075","text":"Sleeping in on weekends is better than any plan.","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree"}},
-{"id":"topic-076","text":"Last meal on earth: fried chicken or sinigang?","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"rather"}},
-{"id":"topic-077","text":"Would you rather know every truth, or be happy believing a lie?","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"rather"}},
-{"id":"topic-078","text":"Would you rather have a job you love that pays little, or one you hate that pays well?","intensity":2,"topics":["money","career"],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"rather"}},
-{"id":"topic-079","text":"Would you rather lose all your memories, or never make a new one?","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"rather"}},
-{"id":"topic-080","text":"Would you rather be famous and disliked, or unknown and adored by a few?","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"rather"}},
-{"id":"topic-081","text":"Would you rather always say what you think, or never speak again?","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"rather"}},
-{"id":"topic-082","text":"Would you rather read minds, or turn invisible?","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"rather"}},
-{"id":"topic-083","text":"Would you rather always arrive 20 minutes early, or always be 10 minutes late?","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"rather"}},
-{"id":"topic-084","text":"Would you rather give up your phone for a year, or give up rice for a year?","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"rather"}},
-{"id":"topic-085","text":"Would you rather live in the city, always busy, or in the province, quiet and far from everyone?","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"rather"}},
-{"id":"topic-086","text":"Marry someone your family loves and you like, or someone you love and your family hates?","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"rather"}},
-{"id":"topic-087","text":"Would you rather know the day you will die, or never know?","intensity":2,"topics":["death"],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"rather"}},
-{"id":"topic-088","text":"Would you rather speak every language, or play every instrument perfectly?","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"rather"}},
-{"id":"topic-089","text":"Would you rather never have to sleep, or never have to eat?","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"rather"}},
-{"id":"topic-090","text":"Would you rather relive your best day once a year, or skip your worst day for good?","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"rather"}},
-{"id":"topic-091","text":"Would you rather be rich and always alone, or poor and surrounded by people who love you?","intensity":2,"topics":["money"],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"rather"}},
-{"id":"topic-092","text":"Would you rather have an hour with someone you lost, or an hour with your future self?","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"rather"}},
-{"id":"topic-093","text":"Would you rather everyone could hear your thoughts for a day, or you could hear everyone else's?","intensity":2,"topics":[],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"rather"}},
-{"id":"topic-094","text":"Tell the story of the best day you have had with someone at this table.","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-095","text":"Tell us about a time you were completely wrong and found out the hard way.","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-096","text":"Describe the strangest person you have ever met.","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-097","text":"Tell us about the most memorable trip you have taken, and why.","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-098","text":"Tell us about a time a stranger changed your day.","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-099","text":"Tell us about a time you were scared and it turned out fine.","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-100","text":"Tell us about the best meal of your life and who you shared it with.","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-101","text":"Tell us about someone who shaped who you are.","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-102","text":"Tell us about a time you got completely lost.","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-103","text":"Tell us about the most embarrassing thing that happened to you at school or work.","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-104","text":"Tell us about a time you had to say goodbye to someone or something that mattered.","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-105","text":"Tell us about the kindest thing someone has done for you.","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-106","text":"Tell us about a job, school or place you thought you would hate and ended up loving.","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-107","text":"Tell us about a time you laughed so hard you could not stop.","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-108","text":"Tell us about a risk you took that you are glad you took.","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"topic-109","text":"Tell us about the first time you felt properly grown up.","intensity":2,"topics":[],"adult":false,"extra":{"everyone":true}},
-{"id":"adult-001","text":"What is the most embarrassing thing that has happened to you in bed?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-002","text":"Who in this room would you swipe right on? Say it out loud.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-003","text":"Rate your last kiss from 1 to 10. Be honest.","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-004","text":"What is the boldest place you have ever kissed someone?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-005","text":"Name an ex you still check on social media.","intensity":4,"topics":["adult","past_relationships"],"adult":true,"extra":{}},
-{"id":"adult-006","text":"What is a turn-on you are willing to say out loud in front of everyone?","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-008","text":"Which person here do you think kisses the best, and why?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-009","text":"What is the most scandalous message in your phone right now? Describe it, no showing.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-010","text":"Have you ever had a one-night stand? Tell the story or {drink}.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-012","text":"Which celebrity would you not say no to?","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-013","text":"What is the first thing you notice about someone you find attractive?","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-014","text":"What is the longest you have stayed in a situationship?","intensity":3,"topics":["adult","past_relationships"],"adult":true,"extra":{}},
-{"id":"adult-016","text":"What is your biggest bedroom red flag in a partner?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-019","text":"Have you ever been caught kissing or doing something you should not? Where were you?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-022","text":"Give the person across from you your best pickup line.","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-023","text":"Whisper something flirty to the person on your left. They decide if you {drink}.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-025","text":"Offer a 10-second shoulder massage to anyone who says yes.","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-027","text":"How many people have you slept with? Say the number or take 2 {shots}.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-028","text":"What is your favourite thing about sex, in one sentence?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-029","text":"Have you ever had sex somewhere you could have been caught? Where?","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-030","text":"What is the longest you have gone without sex, and how did you cope?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-031","text":"Have you ever faked it? Answer or {drink}.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-032","text":"Rate yourself in bed from 1 to 10. The group can disagree.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-033","text":"What is the best sex you have had? No names, just why it was good.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-034","text":"What is one thing you wish a partner would try more often?","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-035","text":"What is one thing you would never do in bed, no matter who asked?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-036","text":"Tell the story of a hookup you regretted the next morning.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-037","text":"What is the strangest place you have had sex?","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-038","text":"Slow and romantic or fast and wild? Pick one and defend it.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-039","text":"How many dates is too soon to sleep with someone?","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-040","text":"Have you ever had a friends with benefits setup? How did it end?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-041","text":"What is the most awkward thing that has happened during sex?","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-042","text":"What is a fantasy you are willing to say out loud in front of this group?","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-043","text":"Have you ever sent a nude? Answer or {drink}.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-044","text":"Have you ever been attracted to someone in this room? Answer or {drink}.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-045","text":"What is your biggest turn-off in bed?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-046","text":"Morning, afternoon or night? Say when you like it best.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-047","text":"Have you ever hooked up with an ex after you broke up? Tell the story.","intensity":5,"topics":["adult","sexual_content","past_relationships"],"adult":true,"extra":{}},
-{"id":"adult-048","text":"What is the most adventurous thing you have tried in bed?","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-049","text":"Would you give up sex or your phone for a year?","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-050","text":"Who here would you least expect to be wild in bed? Explain.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-051","text":"What is the first thing you do after sex?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-052","text":"What is something about sex you learned the hard way?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-054","text":"What is a guilty pleasure turn-on you rarely admit?","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-055","text":"Who here do you think has the most experience? Why?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-056","text":"Have you ever slept with a friend's ex? Answer or take 2 {shots}.","intensity":5,"topics":["adult","sexual_content","past_relationships"],"adult":true,"extra":{}},
-{"id":"adult-057","text":"Which do you rate higher, kissing or sex? Explain.","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-058","text":"What is a rule you have for hooking up that you broke once?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-059","text":"Have you ever been walked in on? Who walked in?","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-060","text":"What is the pettiest reason you stopped seeing someone after sleeping together?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-061","text":"Great sex with bad conversation, or great conversation with bad sex?","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-062","text":"What is the most you have spent trying to impress someone you wanted to sleep with?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-063","text":"What is the worst excuse you have used to leave a date early?","intensity":5,"topics":["adult"],"adult":true,"extra":{}},
-{"id":"adult-064","text":"Which famous person would you sleep with if nobody would ever know?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-065","text":"What do you think is the most overrated thing about sex?","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-066","text":"What is the most attractive thing someone can do in bed that is not about skill?","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-067","text":"What is your type? Physical and personality, say both.","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-068","text":"What do you find attractive that most people do not?","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-069","text":"Do you prefer to take the lead or be led? Say why.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-070","text":"Lights on or lights off? Defend your answer.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-071","text":"What is the most attractive thing someone can wear? Be specific.","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-072","text":"What is a green flag in bed that most people miss?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-073","text":"Do you like talking during sex or staying quiet? What do you say?","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-074","text":"What is the sexiest thing a partner can say to you?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-075","text":"What is one thing you want to try in bed but have not asked for yet?","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-076","text":"What is a dealbreaker in bed that would end things for you?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-077","text":"How important is sex in a relationship to you, from 1 to 10? Why?","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-078","text":"How often is too often, and how rarely is too rarely?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-079","text":"Do you prefer a one-night stand or something that builds? Why?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-080","text":"What is your love language, and what does it look like in bed?","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-081","text":"Who in this room is closest to your type? Say it or {drink}.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-082","text":"What is the one thing you miss about an ex, and the one thing you do not?","intensity":4,"topics":["adult","past_relationships"],"adult":true,"extra":{}},
-{"id":"adult-083","text":"How many exes do you still talk to, and are you really over them?","intensity":4,"topics":["adult","past_relationships"],"adult":true,"extra":{}},
-{"id":"adult-084","text":"Which ex was the best in bed? Do not name them, just say what made it good.","intensity":5,"topics":["adult","sexual_content","past_relationships"],"adult":true,"extra":{}},
-{"id":"adult-085","text":"Which ex was the worst in bed? Say what went wrong, no names.","intensity":5,"topics":["adult","sexual_content","past_relationships"],"adult":true,"extra":{}},
-{"id":"adult-086","text":"What is the longest relationship you have had, and why did it end?","intensity":3,"topics":["adult","past_relationships"],"adult":true,"extra":{}},
-{"id":"adult-087","text":"Who ended it with your last ex, and what was the real reason?","intensity":4,"topics":["adult","past_relationships"],"adult":true,"extra":{}},
-{"id":"adult-088","text":"Have you ever cheated or been cheated on? Tell the story or take 2 {shots}.","intensity":5,"topics":["adult","past_relationships"],"adult":true,"extra":{}},
-{"id":"adult-089","text":"Have you ever slept with an ex just for the comfort? How did it feel after?","intensity":5,"topics":["adult","sexual_content","past_relationships"],"adult":true,"extra":{}},
-{"id":"adult-090","text":"What is the biggest lesson an ex taught you about relationships or sex?","intensity":4,"topics":["adult","sexual_content","past_relationships"],"adult":true,"extra":{}},
-{"id":"adult-091","text":"Would you ever get back with an ex? Which one and why?","intensity":4,"topics":["adult","past_relationships"],"adult":true,"extra":{}},
-{"id":"adult-092","text":"What is the most petty thing you did after a breakup?","intensity":4,"topics":["adult","past_relationships"],"adult":true,"extra":{}},
-{"id":"adult-093","text":"Which ex do you think about most, and what do you think about?","intensity":5,"topics":["adult","past_relationships"],"adult":true,"extra":{}},
-{"id":"adult-094","text":"Have you ever been ghosted after sleeping with someone? What did you do?","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-095","text":"What is the first thing you checked on an ex after the breakup?","intensity":3,"topics":["adult","past_relationships"],"adult":true,"extra":{}},
-{"id":"adult-097","text":"Never have I ever slept with someone I knew was still with their ex. Everyone who has must {drink}.","intensity":5,"topics":["adult","sexual_content","past_relationships"],"adult":true,"extra":{}},
-{"id":"adult-098","text":"Never have I ever checked an ex's new partner online. Everyone who has must {drink}.","intensity":3,"topics":["adult","past_relationships"],"adult":true,"extra":{}},
-{"id":"adult-099","text":"Never have I ever sent a message to an ex while drunk. Everyone who has must {drink}.","intensity":3,"topics":["adult","past_relationships"],"adult":true,"extra":{}},
-{"id":"adult-100","text":"Never have I ever gone back to an ex more than once. Everyone who has must {drink}.","intensity":4,"topics":["adult","past_relationships"],"adult":true,"extra":{}},
-{"id":"adult-102","text":"Never have I ever had sex in a car. Everyone who has must {drink}.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-103","text":"Never have I ever hooked up with someone I met the same night. Everyone who has must {drink}.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-104","text":"Never have I ever slept with a coworker. Everyone who has must {drink}.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-105","text":"Never have I ever kissed someone in this room. Everyone who has must {drink}.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-106","text":"Never have I ever used a dating app only for hookups. Everyone who has must {drink}.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-107","text":"Never have I ever lied about my number of partners. Everyone who has must {drink}.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-108","text":"Never have I ever gone skinny dipping. Everyone who has must {drink}.","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-109","text":"Never have I ever had a threesome. Everyone who has must {drink}.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-110","text":"Never have I ever sent a flirty message to the wrong person. Everyone who has must {drink}.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-112","text":"Never have I ever hooked up at a wedding. Everyone who has must {drink}.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-113","text":"Never have I ever caught feelings for a one-night stand. Everyone who has must {drink}.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-114","text":"Describe your type in bed in exactly ten words.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-116","text":"Say the sexiest thing you can about a food. The group scores you out of 10.","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-117","text":"Read the last flirty message you sent out loud, or take 2 {shots}.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-118","text":"Tell the group your best pickup line, then your worst.","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-120","text":"Ask the player on your left for a kiss on the cheek. If they say no, you {drink}.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-121","text":"Describe your perfect night in with someone, no names, in 20 seconds.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-122","text":"Read this card again in your most seductive voice. The group votes if it worked.","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"adult-123","text":"Tell the group the most attractive thing about each player. One sentence each, kept kind.","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{}},
-{"id":"play-adult-001","text":"Spicy coin, and it is your turn. Whatever lands stays 18+.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{"outcomes":["Heads: an 18+ truth. The group asks you.","Tails: an 18+ dare. The group picks it."]}},
-{"id":"play-adult-002","text":"Roll the die. That many players ask you one 18+ question each.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{"tool":{"dice":1},"people":{"min":3,"max":null}}},
-{"id":"play-adult-004","text":"Who here is the best flirt? The winner picks someone to {drink}.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{"tool":{"seconds":3}}},
-{"id":"play-adult-005","text":"Spin the wheel. Things are about to get personal.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{"tool":{"labels":["Truth: your last kiss","Dare: flirt for 10 seconds","Take 2 {shots}","Compliment a player","Free pass","Everyone takes {shot}"]}}},
-{"id":"play-adult-007","text":"Roll the die. Name that many places you have kissed someone. Fall short and {drink}.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{"tool":{"dice":1}}},
-{"id":"play-adult-008","text":"Roll the die. That many players share their worst pickup line.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{"tool":{"dice":1},"people":{"min":3,"max":null}}},
-{"id":"play-adult-009","text":"Choose someone here for a spicy coin flip. Whatever lands stays 18+.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{"outcomes":["Heads: an 18+ truth. The group asks them.","Tails: an 18+ dare. The group picks it."]}},
-{"id":"play-adult-010","text":"Spicy coin for whoever sits on your left. Keep it 18+.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{"outcomes":["Heads: an 18+ truth. The group asks them.","Tails: an 18+ dare. The group picks it."]}},
-{"id":"play-adult-011","text":"Spin the bottle. Ask the player it lands on any bedroom question. They answer or take 2 {shots}.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{"people":{"min":3,"max":null}}},
-{"id":"play-adult-012","text":"Spin the bottle. You and the player it lands on both say how many people you have slept with, or take 2 {shots} each.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{"people":{"min":3,"max":null}}},
-{"id":"play-adult-013","text":"Spin the bottle. The player it lands on says who in this room they would kiss.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{"people":{"min":3,"max":null}}},
-{"id":"play-adult-014","text":"Spin the wheel. It decides how personal you get.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{"tool":{"labels":["Your wildest hookup","Your biggest turn-on","Your type in bed","Take 2 {shots}","Who here you would kiss","Free pass"]}}},
-{"id":"play-adult-015","text":"Who here is the wildest in bed? Most votes answers one question from the group.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{"tool":{"seconds":3},"people":{"min":3,"max":null}}},
-{"id":"play-adult-016","text":"Who here has the most experience? They pick someone to {drink}.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{"tool":{"seconds":3},"people":{"min":3,"max":null}}},
-{"id":"play-adult-017","text":"Spin the wheel. It picks a part of your history.","intensity":4,"topics":["adult","sexual_content","past_relationships"],"adult":true,"extra":{"tool":{"labels":["Your best ex","Your worst ex","Your longest relationship","Your last kiss","Take 2 {shots}","Free pass"]}}},
-{"id":"play-adult-018","text":"Spin the wheel. It picks a preference to confess.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{"tool":{"labels":["Your type","Lights on or off","Lead or be led","A turn-off","A turn-on","Free pass"]}}},
-{"id":"play-adult-019","text":"The person on your right gets a spicy coin flip. Keep it 18+.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{"outcomes":["Heads: an 18+ truth. The group asks them.","Tails: an 18+ dare. The group picks it."]}},
-{"id":"play-adult-020","text":"You have 30 seconds. Tell your best hookup story with no names. Stop early and take 2 {shots}.","intensity":5,"topics":["adult","sexual_content"],"adult":true,"extra":{"tool":{"seconds":30}}},
-{"id":"videoke-1","text":"What song do you secretly sing at the top of your lungs when alone?","intensity":2,"topics":[],"adult":false,"extra":{"only":"barkada"}},
-{"id":"videoke-2","text":"Sing the chorus of any song. The group votes if you {drink}.","intensity":2,"topics":[],"adult":false,"extra":{"only":"barkada"}},
-{"id":"videoke-5","text":"Name the song that always makes you cry at 2 AM.","intensity":4,"topics":[],"adult":false,"extra":{"only":"deep"}},
-{"id":"outing-1","text":"What is the worst thing that happened to you on a road trip?","intensity":2,"topics":[],"adult":false,"extra":{"only":"life"}},
-{"id":"outing-2","text":"Who in this group would be the first to get lost in the forest?","intensity":1,"topics":[],"adult":false,"extra":{"only":"barkada"}},
-{"id":"outing-5","text":"Describe your ideal outing in one sentence.","intensity":1,"topics":[],"adult":false,"extra":{"only":"life"}},
-{"id":"outing-6","text":"Whose snoring would ruin the overnight?","intensity":2,"topics":[],"adult":false,"extra":{"only":"barkada"}},
-{"id":"office-2","text":"What is the most useless meeting you have attended?","intensity":1,"topics":["work"],"adult":false,"extra":{"only":"life"}},
-{"id":"office-3","text":"Make up a nickname for your boss and say it out loud.","intensity":2,"topics":["work"],"adult":false,"extra":{"only":"barkada"}},
-{"id":"office-4","text":"What small thing do you secretly judge people for at work?","intensity":2,"topics":["work"],"adult":false,"extra":{"only":"barkada"}},
-{"id":"office-5","text":"Pitch your worst business idea in 10 seconds.","intensity":2,"topics":["work"],"adult":false,"extra":{"only":"barkada"}},
-{"id":"office-6","text":"If HR read your search history today, what would they ask first?","intensity":3,"topics":["work"],"adult":false,"extra":{"only":"barkada"}},
-{"id":"pasko-2","text":"What do you pretend to like at family reunions?","intensity":1,"topics":["family"],"adult":false,"extra":{"only":"life"}},
-{"id":"pasko-5","text":"Who in your family would win a karaoke battle?","intensity":1,"topics":["family"],"adult":false,"extra":{"only":"life"}},
-{"id":"pasko-6","text":"What question from relatives do you dread most?","intensity":2,"topics":["family"],"adult":false,"extra":{"only":"life"}},
-{"id":"deep-1","text":"What are you most afraid people will find out about you?","intensity":5,"topics":["self_awareness"],"adult":false,"extra":{"only":"deep"}},
-{"id":"deep-2","text":"Who did you lose touch with that you still think about?","intensity":4,"topics":["friends","relationships"],"adult":false,"extra":{"only":"deep"}},
-{"id":"deep-4","text":"What part of your life do you feel you are pretending in?","intensity":5,"topics":["self_awareness"],"adult":false,"extra":{"only":"deep"}},
-{"id":"deep-5","text":"What is something you forgave but never forgot?","intensity":4,"topics":["relationships"],"adult":false,"extra":{"only":"deep"}},
-{"id":"deep-6","text":"What do you want more of in the next five years?","intensity":3,"topics":["future"],"adult":false,"extra":{"only":"deep"}},
-{"id":"pulutan-1","text":"Eat the next bite of pulutan without using your hands.","intensity":2,"topics":[],"adult":false,"extra":{"only":"barkada"}},
-{"id":"pulutan-2","text":"Hold a plank until the next player finishes their turn.","intensity":3,"topics":[],"adult":false,"extra":{"only":"barkada"}},
-{"id":"pulutan-3","text":"Let the group choose a sticker to put on your forehead.","intensity":2,"topics":[],"adult":false,"extra":{"only":"barkada"}},
-{"id":"pulutan-4","text":"Say a tongue twister three times fast. Fail and you {drink}.","intensity":1,"topics":[],"adult":false,"extra":{"only":"barkada"}},
-{"id":"pulutan-5","text":"Swap seats with someone. They pick who.","intensity":2,"topics":[],"adult":false,"extra":{"only":"barkada"}},
-{"id":"pulutan-6","text":"Whisper your next sentence. Everyone else must copy you.","intensity":2,"topics":[],"adult":false,"extra":{"only":"barkada"}},
-{"id":"afterdark-1","text":"What is the most attractive thing someone can do at a party?","intensity":3,"topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"afterdark-2","text":"Describe the best first kiss you have had, no names.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{"only":"adult"}},
-{"id":"afterdark-3","text":"What would you do if your crush walked in right now?","intensity":3,"topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"afterdark-4","text":"Which text did you send that you regretted the next morning?","intensity":4,"topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"afterdark-5","text":"What small thing instantly makes you attracted to someone?","intensity":3,"topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"afterdark-6","text":"Who here has the most dangerous charm, and what do they do with it?","intensity":4,"topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"nodares-1","text":"Give the group your best bedroom eyes for 5 seconds.","intensity":3,"topics":["adult","sexual_content"],"adult":true,"extra":{"only":"adult"}},
-{"id":"nodares-3","text":"Pick a player who agrees and slow dance with them for 10 seconds.","intensity":4,"topics":["adult","sexual_content"],"adult":true,"extra":{"only":"adult"}},
-{"id":"nodares-4","text":"Reveal the last person you searched on social media, no scrolling.","intensity":4,"topics":["adult"],"adult":true,"extra":{"only":"adult"}},
-{"id":"nodares-5","text":"Do your most dramatic love confession to the nearest pillow or bottle.","intensity":3,"topics":["dating"],"adult":false,"extra":{"only":"spicy"}}
-]$j$) as x(id text, text text, intensity smallint, topics text[], adult boolean, extra jsonb)
+-- 1. Wording
+update public.cards c set text = x.v from (select split_part(l, '|', 1) as id, substr(l, strpos(l, '|') + 1) as v from string_to_table($c$card-103|Is courtship still worth it, or is it outdated?
+card-106|What gossip did you spread that you feel bad about?
+card-124|What is the most high-maintenance thing about you?
+card-138|What kind of tito or tita do you want to be someday? Are you on your way there?
+card-141|Are you actually happy, or just used to it?
+card-142|If your life stays exactly like this for 10 more years, are you okay with that?
+card-146|Do you love your job, or just the salary?
+card-155|At what age did you think your life would be all figured out? Is it?
+card-156|What do you keep telling yourself is fine when it isn't?
+card-168|Where will this barkada be in 10 years? Will we still be together?
+card-184|Your life has a reset button, but you'd lose everyone you know. Do you press it?
+card-187|Ketchup or gravy on fried chicken? You can't say both.
+card-188|Is it okay to wear tsinelas (slippers) to the mall?
+card-194|The store gave you too much change. Do you give it back?
+card-195|Should fireworks be banned on New Year's Eve?
+card-201|Should godparents give money every Christmas until the kid turns 18?
+card-203|A friend who owes you money just posted their Boracay trip. Can you ask for it in the comments?
+card-206|What matters more, a diploma or street smarts?
+card-213|Is it wrong to come home from abroad without gifts for everyone?
+card-230|Is it okay to use a connection to get a job?
+play-040|You have 60 seconds. Confess something you have never told this group. Stay silent and {drink}.
+play-042|Who here would win a singing contest? The winner picks someone to {drink}.
+play-043|Who here is most likely to be late to their own wedding? Most votes: {drink}.
+play-049|Roll the die. For that many turns, no English. Slip and {drink}.
+play-066|Every penalty is doubled until the next wild card.
+play-080|No savings by 30 means you made bad choices. Thumbs up or down. Smaller side: 30 seconds to change minds, or {drink}.
+play-081|It's better to be single than to settle. Thumbs up or down. Smaller side: 30 seconds to change minds, or {drink}.
+play-082|You don't need a college degree to succeed. Thumbs up or down. Smaller side: 30 seconds to change minds, or {drink}.
+play-083|Married couples shouldn't live with their parents. Thumbs up or down. Smaller side: 30 seconds to change minds, or {drink}.
+play-084|Career matters more than marriage.
+play-085|Being kind matters more than being smart.
+play-086|Life in the province beats life in Manila.
+play-087|Social media is ruining relationships.
+play-088|What is the best thing that could happen to you in the next 10 years?
+play-092|Give a reason for every answer until the next wild card. No "because", take {shot}.
+social-001|What did you buy that you will never, ever buy again?
+social-002|What do you do when you're burned out?
+social-003|Do you talk to yourself when you cook or when you're alone?
+social-004|What skill outside your course or job is worth learning?
+social-005|What is expensive and "premium" but not actually good?
+social-006|What do people always get wrong about your course or job?
+social-007|What is the brutal truth about job hunting that nobody tells you?
+social-008|What life lesson did you learn this year?
+social-009|What do you like to mix or pair with alcohol?
+social-010|What is one thing you did that really moved your life forward?
+social-011|What do you need to hear right now?
+social-012|Naku, important question: what food tastes better the next day?
+social-013|What did you buy without checking reviews that turned out great?
+social-014|What do you do when school or work has drained you?
+social-015|How do you get angry in a healthy way?
+social-016|What is easy for other people but hard for you?
+social-017|What is a quiet sign that someone is really smart?
+social-018|What hard truth did you learn this year?
+social-019|What is a bad habit of yours that you already know about?
+social-020|What is the hardest truth about life to accept?
+social-021|Have you ever felt like the odd one out? When?
+social-022|What is your best hygiene tip? Sige, share it.
+social-023|Do you believe that what is meant for you will come to you?
+social-024|What moment in your life made you believe in God?
+social-025|What is your biggest regret this year?
+social-026|What do you do alone that you would never admit?
+social-027|What secret do you want to tell but can't yet?
+social-028|When did you last cry, and why?
+social-029|What is the biggest lie you told your parents?
+social-030|What are you still hiding from your family?
+social-031|What is the wildest thing you did while drunk? Grabe, details please.
+social-032|Do you delete photos with an ex even after a good breakup? Why or why not?
+social-033|Where did you fall short in your last relationship?
+social-034|Who was more at fault with your ex, you or them?
+social-035|Why do you think people stay in relationships that drain them?
+social-036|What is your unpopular opinion about romance?
+social-037|What is the clearest sign that a couple won't last?
+social-038|What is your own red flag in relationships?
+social-039|What is the most toxic thing you did to an ex?
+social-040|Have you ever ghosted someone? Uy, be honest. Why?
+social-041|What do you do when you like someone who doesn't like you back?
+social-042|What is the worst date you have been on?
+social-043|What is the hardest part of being single?
+social-044|What is the hardest part of being in a relationship?
+social-045|Someone gives you a million pesos to start a business. What do you build?
+social-046|You wake up a billionaire. What do you buy first, and why?
+social-047|If you could go back to one day in your life, which one?
+social-048|If you could erase one memory, what would it be?
+social-049|If you had one week to live, what would you do first?
+social-050|If you swapped lives with someone here for a day, who and why?
+social-051|If you could read one person's mind right now, whose, and what do you want to know?
+social-052|Would you leave social media for a year for a million pesos?
+social-053|What is the worst job or side job you have had?
+social-054|What is the best thing you have ever eaten? Sarap, right?
+social-055|What is the worst trip you have been on?
+social-056|What is the scariest thing that has happened to you?
+social-057|What is the worst gift you have received, and what did you do with it?
+social-058|What was your unluckiest moment this year? Malas!
+social-059|What is the most embarrassing thing that happened to you in front of a crowd?
+social-060|What is the most annoying thing about riding a jeep or the MRT?
+social-061|What is the most annoying habit of someone you've lived with?
+social-062|What is the most annoying part of being an adult that nobody warned you about?
+social-063|What kind of person would you hate to travel with?
+social-064|What is the hardest thing to put up with in the Philippines?
+social-065|Which college course is secretly not worth it?
+social-066|What screams "trying to look rich" in the Philippines?
+social-067|What is the weirdest first name you have come across?
+social-068|What free thing in the Philippines should everyone take advantage of?
+social-069|What is the craziest gossip you've heard about a celebrity? No names.
+social-070|What is the biggest gossip about this group that they don't know yet?
+social-071|Who is the biggest gossip in your group, and what is their latest story?
+social-072|What high school gossip turned out to be true?
+social-073|What gossip about you do you want to correct?
+social-074|What do you swear you saw, but have no proof of?
+social-075|What is the worst thing you have done that you have told no one?
+social-076|What have you stolen, even something small, that nobody knows about?
+social-077|What is the biggest lie you told a friend?
+social-078|Who do you regret hurting?
+social-079|What sorry have you still not said?
+social-080|What big favor have you never paid back?
+social-081|Tell the player on your right something you always wanted to say but never did.
+social-082|Share some gossip in 20 seconds. No names.
+social-083|Act out your worst first impression with someone new. The group rates it.
+social-084|Give a 20 second speech about the best thing that happened to you this year.
+social-085|Tell the player on your left a hard truth. They have to say thank you.
+social-086|Tell the group your biggest regret in 30 seconds. No filter.
+social-087|Confess something this group doesn't know. If you have nothing, take 2 {shots}.
+social-088|Rate each player as a friend from 1 to 10 and say why.
+social-089|Copy the biggest gossip in the group while they tell a story.
+social-090|Tell the player on your right your first impression of them. Hala, no filter.
+social-091|Roll the die. Answer that many questions from the group.
+social-092|Roll the die. That many players share something they've been hiding.
+social-093|Flip the coin for yourself.
+social-094|Flip the coin for the player on your left. No excuses.
+social-095|Pick a player you want to know better. Flip the coin for them.
+social-096|Spin the wheel. Which question do you answer?
+social-098|You have 30 seconds. Tell us about your worst date without stopping. Stop and {drink}.
+social-099|You have 20 seconds. Name your bad habits. Fewer than three and you {drink}.
+social-101|Spin the bottle. Tell the player it lands on your first impression of them. No filter.
+social-102|Who here is the biggest gossip? They tell us the latest story.
+social-103|Who here is most likely to ghost someone? They tell us their worst ghosting story.
+social-104|Who here has the worst taste in exes? They {drink}.
+social-105|Who here tries hardest to look rich? Most votes takes {shot}.
+social-106|Who here is best at keeping a secret? They tell us one of their own.
+social-108|No English until the next wild card. Any other language counts. Slip and take {shot}.
+topic-001|It is okay to lie to someone you love to protect them.
+topic-002|If a friend cheats, you have to tell their partner.
+topic-003|You can forgive someone who never said sorry.
+topic-004|People should be judged by their usual self, not their worst moment.
+topic-005|Keeping a friend's secret is always the loyal thing to do.
+topic-006|A person can be good without believing in anything.
+topic-007|You should return a wallet full of cash with no ID in it.
+topic-008|It is fine to cut someone off after one big betrayal.
+topic-009|It is wrong to take credit for a group project you barely worked on.
+topic-010|Being too honest is just being rude.
+topic-011|You should always tell a friend when they are making a mistake.
+topic-012|Is it worse to hurt someone on purpose or by not caring?
+topic-013|Cheating on a test is okay if the test is unfair.
+topic-014|We do not choose who we fall for. It just happens.
+topic-015|Success is mostly luck.
+topic-016|If you could see how your life ends, would you look?
+topic-017|Everything happens for a reason.
+topic-018|There is one person out there for everyone.
+topic-019|Is there anything after we die?
+topic-020|If you replayed your life from the start, how much would change?
+topic-021|Where you were born decides most of how your life goes.
+topic-022|If you could ask one person from your past one question and get the whole truth, who and what?
+topic-023|Meeting the right person at the wrong time is the saddest thing there is.
+topic-024|What is one thing that was pure luck and changed everything for you?
+topic-025|If every part of you was slowly replaced, would you still be you?
+topic-026|You are the same person online as in real life.
+topic-027|People can really change.
+topic-028|What would you do if nobody could ever find out?
+topic-029|You know yourself better than your best friend knows you.
+topic-030|You become more like your parents as you get older.
+topic-031|What is a belief you used to hold strongly and no longer do?
+topic-032|First impressions are usually right.
+topic-033|What do you pretend to be fine with that you are not?
+topic-034|It is easier to be honest with strangers than with the people closest to you.
+topic-035|AI will make life better for most of us.
+topic-036|You can be real friends with someone you have never met.
+topic-037|Rich people should not be able to buy their way out of every problem.
+topic-038|Life would be better with no phones, if everyone agreed.
+topic-039|Be loved by many, or loved deeply by one?
+topic-040|A country should put the environment ahead of jobs.
+topic-041|What will people in 50 years find strange about how we live?
+topic-042|Remote work is better for people than working in an office.
+topic-043|Students should be graded less and taught more.
+topic-044|Online reviews have made us worse at deciding for ourselves.
+topic-045|Everyone should spend a year serving their country or community.
+topic-046|What is a job that will not exist when your children are adults?
+topic-047|Having children is a bigger decision than getting married.
+topic-048|What would you tell yourself at 18?
+topic-049|What is something you did not value until it was gone?
+topic-050|What does a good life look like to you, and is it the one you are living?
+topic-051|Which small decision changed your life the most?
+topic-052|What are you proud of that nobody around you knows about?
+topic-053|What is the best advice you ever ignored?
+topic-054|Who has been the biggest influence on who you are today?
+topic-055|What did you want to be when you were ten, and what happened?
+topic-056|What is something you used to be afraid of that does not scare you now?
+topic-057|What habit would you give up first if you could?
+topic-058|What is the best thing that happened to you this year?
+topic-059|Banana ketchup beats tomato ketchup.
+topic-060|Leaving a group chat without saying anything is rude.
+topic-061|Splitting the bill evenly is the fair way.
+topic-062|Skipping someone's videoke song is rude.
+topic-063|People who are always early are more respectful, not just anxious.
+topic-064|Being left on read, or being ghosted. Which is worse?
+topic-065|Sweet spaghetti is the right kind of spaghetti.
+topic-066|Karaoke is better when you are bad at it.
+topic-067|Rice is needed in every proper meal.
+topic-068|It is rude to be on your phone at the dinner table.
+topic-069|Replying to a message right away is more polite than waiting.
+topic-070|Halo-halo is better without the beans.
+topic-071|It is fine to mute the group chat.
+topic-072|Eating alone in a restaurant is more peaceful than awkward.
+topic-073|Group photos should be taken once, not ten times.
+topic-074|Bringing food to a party is a must, even if the host says not to.
+topic-075|Sleeping in on weekends is better than any plan.
+topic-076|Last meal on earth: fried chicken or sinigang?
+topic-077|Would you rather know every truth, or be happy believing a lie?
+topic-078|Would you rather have a job you love that pays little, or one you hate that pays well?
+topic-079|Would you rather lose all your memories, or never make a new one?
+topic-080|Would you rather be famous and disliked, or unknown and adored by a few?
+topic-081|Would you rather always say what you think, or never speak again?
+topic-082|Would you rather read minds, or turn invisible?
+topic-083|Would you rather always arrive 20 minutes early, or always be 10 minutes late?
+topic-084|Would you rather give up your phone for a year, or give up rice for a year?
+topic-085|Would you rather live in the city, always busy, or in the province, quiet and far from everyone?
+topic-086|Marry someone your family loves and you like, or someone you love and your family hates?
+topic-087|Would you rather know the day you will die, or never know?
+topic-088|Would you rather speak every language, or play every instrument perfectly?
+topic-089|Would you rather never have to sleep, or never have to eat?
+topic-090|Would you rather relive your best day once a year, or skip your worst day for good?
+topic-091|Would you rather be rich and always alone, or poor and surrounded by people who love you?
+topic-092|Would you rather have an hour with someone you lost, or an hour with your future self?
+topic-093|Would you rather everyone could hear your thoughts for a day, or you could hear everyone else's?
+topic-094|Tell the story of the best day you have had with someone at this table.
+topic-095|Tell us about a time you were completely wrong and found out the hard way.
+topic-096|Describe the strangest person you have ever met.
+topic-097|Tell us about the most memorable trip you have taken, and why.
+topic-098|Tell us about a time a stranger changed your day.
+topic-099|Tell us about a time you were scared and it turned out fine.
+topic-100|Tell us about the best meal of your life and who you shared it with.
+topic-101|Tell us about someone who shaped who you are.
+topic-102|Tell us about a time you got completely lost.
+topic-103|Tell us about the most embarrassing thing that happened to you at school or work.
+topic-104|Tell us about a time you had to say goodbye to someone or something that mattered.
+topic-105|Tell us about the kindest thing someone has done for you.
+topic-106|Tell us about a job, school or place you thought you would hate and ended up loving.
+topic-107|Tell us about a time you laughed so hard you could not stop.
+topic-108|Tell us about a risk you took that you are glad you took.
+topic-109|Tell us about the first time you felt properly grown up.
+adult-027|How many people have you slept with? Say the number or take 2 {shots}.
+adult-056|Have you ever slept with a friend's ex? Answer or take 2 {shots}.
+adult-063|What is the worst excuse you have used to leave a date early?
+adult-088|Have you ever cheated or been cheated on? Tell the story or take 2 {shots}.
+adult-098|Never have I ever checked an ex's new partner online. Everyone who has must {drink}.
+adult-110|Never have I ever sent a flirty message to the wrong person. Everyone who has must {drink}.
+adult-117|Read the last flirty message you sent out loud, or take 2 {shots}.
+play-adult-008|Roll the die. That many players share their worst pickup line.
+play-adult-011|Spin the bottle. Ask the player it lands on any bedroom question. They answer or take 2 {shots}.
+play-adult-012|Spin the bottle. You and the player it lands on both say how many people you have slept with, or take 2 {shots} each.
+play-adult-015|Who here is the wildest in bed? Most votes answers one question from the group.
+play-adult-016|Who here has the most experience? They pick someone to {drink}.
+play-adult-020|You have 30 seconds. Tell your best hookup story with no names. Stop early and take 2 {shots}.
+outing-1|What is the worst thing that happened to you on a road trip?
+outing-5|Describe your ideal outing in one sentence.
+office-5|Pitch your worst business idea in 10 seconds.
+pasko-5|Who in your family would win a karaoke battle?
+pulutan-2|Hold a plank until the next player finishes their turn.
+afterdark-4|Which text did you send that you regretted the next morning?
+afterdark-5|What small thing instantly makes you attracted to someone?
+nodares-1|Give the group your best bedroom eyes for 5 seconds.
+nodares-3|Pick a player who agrees and slow dance with them for 10 seconds.$c$, E'\n') l) x
 where c.id = x.id and c.status = 'approved';
 
--- 2. New cards, only in Deep or only in Spicy.
-insert into public.cards (id, text, kind, card_type, intensity, category, topics, adult, status, source, extra, reviewed_at)
-select x.id, x.text, x.kind, x.card_type, x.intensity, x.category, x.topics, x.adult, 'approved', 'seed', x.extra, now()
-from jsonb_to_recordset($j$[
-{"id":"only-deep-01","text":"What do you miss that is hard to explain to anyone?","kind":"truth","card_type":"question","intensity":3,"category":"deep_philosophical","topics":["self_awareness"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-02","text":"When did you feel most alone in a full room?","kind":"truth","card_type":"question","intensity":3,"category":"memories","topics":["mental_health"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-03","text":"What kind thing have you never told your parents?","kind":"truth","card_type":"question","intensity":3,"category":"deep_philosophical","topics":["family"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-04","text":"Which compliment do you still remember years later?","kind":"truth","card_type":"question","intensity":2,"category":"memories","topics":["friends"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-05","text":"What are you tired of being strong about?","kind":"truth","card_type":"question","intensity":4,"category":"deep_philosophical","topics":["mental_health"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-06","text":"Who saw the worst of you and stayed?","kind":"truth","card_type":"question","intensity":4,"category":"deep_philosophical","topics":["friends"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-07","text":"What did you have to learn on your own?","kind":"truth","card_type":"question","intensity":3,"category":"deep_philosophical","topics":["self_awareness"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-08","text":"What small thing would make your life better this week?","kind":"truth","card_type":"question","intensity":2,"category":"deep_philosophical","topics":["self_awareness"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-09","text":"What do you wish someone had asked you this year?","kind":"truth","card_type":"question","intensity":3,"category":"deep_philosophical","topics":["friends"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-10","text":"When do you feel most at peace?","kind":"truth","card_type":"question","intensity":2,"category":"deep_philosophical","topics":["self_awareness"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-11","text":"What part of growing up hurt the most?","kind":"truth","card_type":"question","intensity":4,"category":"memories","topics":["family","trauma"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-12","text":"What have you outgrown but still hold on to?","kind":"truth","card_type":"question","intensity":3,"category":"deep_philosophical","topics":["self_awareness"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-13","text":"What do you need more of: rest, money or people?","kind":"truth","card_type":"question","intensity":2,"category":"deep_philosophical","topics":["money"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-14","text":"Whose voice do you hear when you doubt yourself?","kind":"truth","card_type":"question","intensity":4,"category":"deep_philosophical","topics":["mental_health"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-15","text":"What do you hope people say about you when you leave the room?","kind":"truth","card_type":"question","intensity":3,"category":"deep_philosophical","topics":["friends"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-16","text":"What surprised you about yourself lately?","kind":"truth","card_type":"question","intensity":3,"category":"deep_philosophical","topics":["self_awareness"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-17","text":"What are you still waiting for permission to do?","kind":"truth","card_type":"question","intensity":4,"category":"deep_philosophical","topics":["self_awareness"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-18","text":"Which friendship changed you the most, and how?","kind":"truth","card_type":"question","intensity":3,"category":"memories","topics":["friends"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-19","text":"What was the hardest yes you ever said?","kind":"truth","card_type":"question","intensity":4,"category":"memories","topics":["relationships"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-20","text":"What are you glad never worked out?","kind":"truth","card_type":"question","intensity":4,"category":"memories","topics":["past_relationships"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-21","text":"What do you do when nobody checks on you?","kind":"truth","card_type":"question","intensity":4,"category":"deep_philosophical","topics":["mental_health"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-22","text":"What does home feel like to you?","kind":"truth","card_type":"question","intensity":2,"category":"deep_philosophical","topics":["family"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-23","text":"Look at the player on your left and tell them one thing you respect about them.","kind":"dare","card_type":"action","intensity":3,"category":"deep_philosophical","topics":["friends"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-24","text":"Tell the group who you want to thank tonight, and for what.","kind":"dare","card_type":"action","intensity":3,"category":"deep_philosophical","topics":["friends"],"adult":false,"extra":{"only":"deep"}},
-{"id":"only-deep-25","text":"You have 60 seconds. Tell us about a choice that changed you.","kind":"timer","card_type":"action","intensity":3,"category":"memories","topics":["self_awareness"],"adult":false,"extra":{"tool":{"seconds":60},"only":"deep"}},
-{"id":"only-deep-26","text":"Spin the bottle. Tell that player something good they don't see in themselves.","kind":"bottle","card_type":"action","intensity":3,"category":"deep_philosophical","topics":["friends"],"adult":false,"extra":{"people":{"min":3,"max":null},"only":"deep"}},
-{"id":"only-deep-27","text":"Roll the die. Name that many people who shaped you.","kind":"dice","card_type":"action","intensity":2,"category":"memories","topics":["family"],"adult":false,"extra":{"tool":{"dice":1},"only":"deep"}},
-{"id":"only-deep-28","text":"One word for how this year felt?","kind":"truth","card_type":"question","intensity":2,"category":"deep_philosophical","topics":["self_awareness"],"adult":false,"extra":{"everyone":true,"only":"deep"}},
-{"id":"only-deep-29","text":"Who do you call first when things go wrong?","kind":"truth","card_type":"question","intensity":3,"category":"deep_philosophical","topics":["friends"],"adult":false,"extra":{"everyone":true,"only":"deep"}},
-{"id":"only-deep-30","text":"Being understood matters more than being loved.","kind":"vote","card_type":"question","intensity":3,"category":"deep_philosophical","topics":["relationships"],"adult":false,"extra":{"tool":{"seconds":3},"everyone":true,"ask":"agree","only":"deep"}},
-{"id":"only-spicy-01","text":"Who here would you date for exactly one week?","kind":"truth","card_type":"question","intensity":3,"category":"relationships","topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-02","text":"What is the boldest thing you have done for a crush?","kind":"truth","card_type":"question","intensity":3,"category":"confessions","topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-03","text":"Which player would you let plan your love life?","kind":"truth","card_type":"question","intensity":3,"category":"relationships","topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-04","text":"What is your worst flirting fail?","kind":"truth","card_type":"question","intensity":3,"category":"relationships","topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-05","text":"Who here is the biggest heartbreaker?","kind":"truth","card_type":"question","intensity":4,"category":"relationships","topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-06","text":"What about your love life would shock this group?","kind":"truth","card_type":"question","intensity":4,"category":"confessions","topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-07","text":"Have you ever liked two people at once? What happened?","kind":"truth","card_type":"question","intensity":4,"category":"confessions","topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-08","text":"What was the last lie you told someone you liked?","kind":"truth","card_type":"question","intensity":4,"category":"confessions","topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-09","text":"Who was your most embarrassing crush?","kind":"truth","card_type":"question","intensity":3,"category":"confessions","topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-10","text":"What is the fastest you have ever fallen for someone?","kind":"truth","card_type":"question","intensity":3,"category":"relationships","topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-11","text":"What do you do when you want attention?","kind":"truth","card_type":"question","intensity":3,"category":"relationships","topics":["self_awareness"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-12","text":"Which player should never meet your ex?","kind":"truth","card_type":"question","intensity":4,"category":"confessions","topics":["dating","past_relationships"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-13","text":"What is the messiest drama you ever started?","kind":"truth","card_type":"question","intensity":4,"category":"relationships","topics":["friends"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-14","text":"Who here would you trust least around your crush?","kind":"truth","card_type":"question","intensity":4,"category":"confessions","topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-15","text":"What message do you wish you had sent?","kind":"truth","card_type":"question","intensity":4,"category":"confessions","topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-16","text":"What pickup line actually worked on you?","kind":"truth","card_type":"question","intensity":3,"category":"relationships","topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-17","text":"Which player knows too much about you?","kind":"truth","card_type":"question","intensity":4,"category":"confessions","topics":["friends"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-18","text":"What would you only admit after midnight?","kind":"truth","card_type":"question","intensity":5,"category":"confessions","topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-19","text":"Flirt with an empty chair for 15 seconds.","kind":"dare","card_type":"action","intensity":3,"category":"dares","topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-20","text":"Write the player on your right a dating bio. Say it out loud.","kind":"dare","card_type":"action","intensity":3,"category":"dares","topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-21","text":"Say your most dramatic breakup line, teleserye style.","kind":"dare","card_type":"action","intensity":3,"category":"dares","topics":["dating","past_relationships"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-22","text":"Stare at the player across from you for 20 seconds. Smile first and {drink}.","kind":"dare","card_type":"action","intensity":4,"category":"dares","topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-23","text":"Show your top three emojis and explain each one.","kind":"dare","card_type":"action","intensity":3,"category":"dares","topics":["dating"],"adult":false,"extra":{"only":"spicy"}},
-{"id":"only-spicy-24","text":"Who here falls in love the fastest? Most votes: {drink}.","kind":"vote","card_type":"action","intensity":3,"category":"dares","topics":["dating"],"adult":false,"extra":{"tool":{"seconds":3},"people":{"min":3,"max":null},"only":"spicy"}},
-{"id":"only-spicy-25","text":"Who here has the most dangerous smile? The winner gives out 2 {shots}.","kind":"vote","card_type":"action","intensity":3,"category":"dares","topics":["friends"],"adult":false,"extra":{"tool":{"seconds":3},"people":{"min":3,"max":null},"only":"spicy"}},
-{"id":"only-spicy-26","text":"Spin the bottle. That player picks: tell a secret or take 2 {shots}.","kind":"bottle","card_type":"action","intensity":4,"category":"dares","topics":["friends"],"adult":false,"extra":{"people":{"min":3,"max":null},"only":"spicy"}},
-{"id":"only-spicy-27","text":"Flip the coin. It is about your crush.","kind":"coin","card_type":"action","intensity":4,"category":"dares","topics":["dating","past_relationships"],"adult":false,"extra":{"outcomes":["Heads: tell us about a past crush.","Tails: the group guesses one."],"only":"spicy"}},
-{"id":"only-spicy-28","text":"Roll the die. Name that many things you find attractive.","kind":"dice","card_type":"action","intensity":3,"category":"dares","topics":["dating"],"adult":false,"extra":{"tool":{"dice":1},"only":"spicy"}},
-{"id":"only-spicy-29","text":"What is the smoothest way someone has flirted with you?","kind":"truth","card_type":"question","intensity":3,"category":"relationships","topics":["dating"],"adult":false,"extra":{"everyone":true,"only":"spicy"}},
-{"id":"only-spicy-30","text":"You have 30 seconds. Convince the group you are great to date.","kind":"timer","card_type":"action","intensity":4,"category":"dares","topics":["dating"],"adult":false,"extra":{"tool":{"seconds":30},"only":"spicy"}}
-]$j$) as x(id text, text text, kind text, card_type text, intensity smallint, category text, topics text[], adult boolean, extra jsonb)
+-- 2. Wheel labels, coin sides and rule lines that changed with their card
+update public.cards c set extra = c.extra || x.v::jsonb from (select split_part(l, '|', 1) as id, substr(l, strpos(l, '|') + 1) as v from string_to_table($c$play-066|{"rule":"Every penalty is doubled"}
+play-092|{"rule":"Give a reason for every answer. Slip and take {shot}"}
+social-093|{"outcomes":["Heads: a truth. The group asks you.","Tails: a dare. The group picks it."]}
+social-094|{"outcomes":["Heads: a truth. The group asks them.","Tails: a dare. The group picks it."]}
+social-095|{"outcomes":["Heads: a truth. The group asks them.","Tails: a dare. The group picks it."]}
+social-096|{"tool":{"labels":["Worst thing you bought","Your worst date","Your worst habit","A hard truth","Gossip to correct","Free pass"]}}
+social-097|{"tool":{"labels":["A regret","A secret","Your last cry","Your red flag","Take 2 {shots}","Free pass"]}}
+social-108|{"rule":"No English. Slip and take {shot}"}
+play-adult-005|{"tool":{"labels":["Truth: your last kiss","Dare: flirt for 10 seconds","Take 2 {shots}","Compliment a player","Free pass","Everyone takes {shot}"]}}
+play-adult-014|{"tool":{"labels":["Your wildest hookup","Your biggest turn-on","Your type in bed","Take 2 {shots}","Who here you would kiss","Free pass"]}}
+play-adult-017|{"tool":{"labels":["Your best ex","Your worst ex","Your longest relationship","Your last kiss","Take 2 {shots}","Free pass"]}}$c$, E'\n') l) x
+where c.id = x.id and c.status = 'approved';
+
+-- 3. Whole-table votes: a side to take, or two things to choose between
+update public.cards c set extra = c.extra || '{"ask":"agree"}' where c.status = 'approved' and (c.id between 'topic-001' and 'topic-011' or c.id between 'topic-013' and 'topic-015' or c.id between 'topic-017' and 'topic-018' or c.id between 'topic-026' and 'topic-027' or c.id between 'topic-029' and 'topic-030' or c.id between 'topic-034' and 'topic-038' or c.id between 'topic-042' and 'topic-045' or c.id between 'topic-059' and 'topic-063' or c.id between 'topic-065' and 'topic-075' or c.id = any (select 'topic-' || lpad(n, 3, '0') from string_to_table('21 23 32 40 47', ' ') n));
+update public.cards c set extra = c.extra || '{"ask":"rather"}' where c.status = 'approved' and (c.id between 'topic-076' and 'topic-093' or c.id = any (select 'topic-' || lpad(n, 3, '0') from string_to_table('39 64', ' ') n));
+
+-- 4. Topics, so "Topics to skip" reaches the 18+ cards
+update public.cards c set topics = '{games,past_relationships}' where c.status = 'approved' and (c.id = any (select 'play-' || lpad(n, 3, '0') from string_to_table('46', ' ') n));
+update public.cards c set topics = '{adult,sexual_content}' where c.status = 'approved' and (c.id between 'adult-001' and 'adult-004' or c.id between 'adult-008' and 'adult-010' or c.id between 'adult-012' and 'adult-013' or c.id between 'adult-022' and 'adult-023' or c.id between 'adult-027' and 'adult-046' or c.id between 'adult-048' and 'adult-052' or c.id between 'adult-054' and 'adult-055' or c.id between 'adult-057' and 'adult-062' or c.id between 'adult-064' and 'adult-081' or c.id between 'adult-102' and 'adult-110' or c.id between 'adult-112' and 'adult-114' or c.id between 'adult-116' and 'adult-118' or c.id between 'adult-120' and 'adult-123' or c.id = any (select 'adult-' || lpad(n, 3, '0') from string_to_table('6 16 19 25 94', ' ') n) or c.id between 'play-adult-001' and 'play-adult-002' or c.id between 'play-adult-004' and 'play-adult-005' or c.id between 'play-adult-007' and 'play-adult-016' or c.id between 'play-adult-018' and 'play-adult-020');
+update public.cards c set topics = '{adult,past_relationships}' where c.status = 'approved' and (c.id between 'adult-082' and 'adult-083' or c.id between 'adult-086' and 'adult-088' or c.id between 'adult-091' and 'adult-093' or c.id between 'adult-098' and 'adult-100' or c.id = any (select 'adult-' || lpad(n, 3, '0') from string_to_table('5 14 95', ' ') n));
+update public.cards c set topics = '{adult,sexual_content,past_relationships}' where c.status = 'approved' and (c.id between 'adult-084' and 'adult-085' or c.id between 'adult-089' and 'adult-090' or c.id = any (select 'adult-' || lpad(n, 3, '0') from string_to_table('47 56 97', ' ') n) or c.id = any (select 'play-adult-' || lpad(n, 3, '0') from string_to_table('17', ' ') n));
+
+-- 5. Cards coming back into play
+update public.cards c set intensity = 2 where c.status = 'approved' and (c.id between 'card-186' and 'card-188' or c.id between 'card-190' and 'card-192' or c.id between 'card-194' and 'card-195' or c.id = any (select 'card-' || lpad(n, 3, '0') from string_to_table('1 100', ' ') n) or c.id = any (select 'play-' || lpad(n, 3, '0') from string_to_table('42', ' ') n) or c.id between 'social-004' and 'social-006' or c.id between 'social-067' and 'social-068' or c.id = any (select 'social-' || lpad(n, 3, '0') from string_to_table('12 17 22 60 64', ' ') n));
+
+-- 6. The old pack cards join one deck each (extra.only) and keep their ids
+update public.cards c set pack_id = null, topics = case when x.t = '' then '{}'::text[] else string_to_array(x.t, ' ') end,
+  adult = (x.d = 'adult'), extra = jsonb_build_object('only', x.d)
+from (select split_part(l, '|', 1) as id, split_part(l, '|', 2) as d, split_part(l, '|', 3) as t from string_to_table($c$videoke-1|barkada|
+videoke-2|barkada|
+videoke-5|deep|
+outing-1|life|
+outing-2|barkada|
+outing-5|life|
+outing-6|barkada|
+office-2|life|work
+office-3|barkada|work
+office-4|barkada|work
+office-5|barkada|work
+office-6|barkada|work
+pasko-2|life|family
+pasko-5|life|family
+pasko-6|life|family
+deep-1|deep|self_awareness
+deep-2|deep|friends relationships
+deep-4|deep|self_awareness
+deep-5|deep|relationships
+deep-6|deep|future
+pulutan-1|barkada|
+pulutan-2|barkada|
+pulutan-3|barkada|
+pulutan-4|barkada|
+pulutan-5|barkada|
+pulutan-6|barkada|
+afterdark-1|spicy|dating
+afterdark-2|adult|adult sexual_content
+afterdark-3|spicy|dating
+afterdark-4|spicy|dating
+afterdark-5|spicy|dating
+afterdark-6|spicy|dating
+nodares-1|adult|adult sexual_content
+nodares-3|adult|adult sexual_content
+nodares-4|adult|adult
+nodares-5|spicy|dating$c$, E'\n') l) x
+where c.id = x.id and c.status = 'approved';
+
+-- 7. New cards: id, kind, question or action, intensity, category, topics, tool settings, text
+insert into public.cards (id, kind, card_type, intensity, category, topics, extra, text, status, source, reviewed_at)
+select p[1], p[2], case p[3] when 'q' then 'question' else 'action' end, p[4]::smallint, p[5], string_to_array(p[6], ' '),
+  coalesce(nullif(p[7], '')::jsonb, '{}'::jsonb) || jsonb_build_object('only', split_part(p[1], '-', 2)), p[8], 'approved', 'seed', now()
+from (select string_to_array(l, '|') as p from string_to_table($c$only-deep-01|truth|q|3|deep_philosophical|self_awareness||What do you miss that is hard to explain to anyone?
+only-deep-02|truth|q|3|memories|mental_health||When did you feel most alone in a full room?
+only-deep-03|truth|q|3|deep_philosophical|family||What kind thing have you never told your parents?
+only-deep-04|truth|q|2|memories|friends||Which compliment do you still remember years later?
+only-deep-05|truth|q|4|deep_philosophical|mental_health||What are you tired of being strong about?
+only-deep-06|truth|q|4|deep_philosophical|friends||Who saw the worst of you and stayed?
+only-deep-07|truth|q|3|deep_philosophical|self_awareness||What did you have to learn on your own?
+only-deep-08|truth|q|2|deep_philosophical|self_awareness||What small thing would make your life better this week?
+only-deep-09|truth|q|3|deep_philosophical|friends||What do you wish someone had asked you this year?
+only-deep-10|truth|q|2|deep_philosophical|self_awareness||When do you feel most at peace?
+only-deep-11|truth|q|4|memories|family trauma||What part of growing up hurt the most?
+only-deep-12|truth|q|3|deep_philosophical|self_awareness||What have you outgrown but still hold on to?
+only-deep-13|truth|q|2|deep_philosophical|money||What do you need more of: rest, money or people?
+only-deep-14|truth|q|4|deep_philosophical|mental_health||Whose voice do you hear when you doubt yourself?
+only-deep-15|truth|q|3|deep_philosophical|friends||What do you hope people say about you when you leave the room?
+only-deep-16|truth|q|3|deep_philosophical|self_awareness||What surprised you about yourself lately?
+only-deep-17|truth|q|4|deep_philosophical|self_awareness||What are you still waiting for permission to do?
+only-deep-18|truth|q|3|memories|friends||Which friendship changed you the most, and how?
+only-deep-19|truth|q|4|memories|relationships||What was the hardest yes you ever said?
+only-deep-20|truth|q|4|memories|past_relationships||What are you glad never worked out?
+only-deep-21|truth|q|4|deep_philosophical|mental_health||What do you do when nobody checks on you?
+only-deep-22|truth|q|2|deep_philosophical|family||What does home feel like to you?
+only-deep-23|dare|a|3|deep_philosophical|friends||Look at the player on your left and tell them one thing you respect about them.
+only-deep-24|dare|a|3|deep_philosophical|friends||Tell the group who you want to thank tonight, and for what.
+only-deep-25|timer|a|3|memories|self_awareness|{"tool":{"seconds":60}}|You have 60 seconds. Tell us about a choice that changed you.
+only-deep-26|bottle|a|3|deep_philosophical|friends|{"people":{"min":3,"max":null}}|Spin the bottle. Tell that player something good they don't see in themselves.
+only-deep-27|dice|a|2|memories|family|{"tool":{"dice":1}}|Roll the die. Name that many people who shaped you.
+only-deep-28|truth|q|2|deep_philosophical|self_awareness|{"everyone":true}|One word for how this year felt?
+only-deep-29|truth|q|3|deep_philosophical|friends|{"everyone":true}|Who do you call first when things go wrong?
+only-deep-30|vote|q|3|deep_philosophical|relationships|{"tool":{"seconds":3},"everyone":true,"ask":"agree"}|Being understood matters more than being loved.
+only-spicy-01|truth|q|3|relationships|dating||Who here would you date for exactly one week?
+only-spicy-02|truth|q|3|confessions|dating||What is the boldest thing you have done for a crush?
+only-spicy-03|truth|q|3|relationships|dating||Which player would you let plan your love life?
+only-spicy-04|truth|q|3|relationships|dating||What is your worst flirting fail?
+only-spicy-05|truth|q|4|relationships|dating||Who here is the biggest heartbreaker?
+only-spicy-06|truth|q|4|confessions|dating||What about your love life would shock this group?
+only-spicy-07|truth|q|4|confessions|dating||Have you ever liked two people at once? What happened?
+only-spicy-08|truth|q|4|confessions|dating||What was the last lie you told someone you liked?
+only-spicy-09|truth|q|3|confessions|dating||Who was your most embarrassing crush?
+only-spicy-10|truth|q|3|relationships|dating||What is the fastest you have ever fallen for someone?
+only-spicy-11|truth|q|3|relationships|self_awareness||What do you do when you want attention?
+only-spicy-12|truth|q|4|confessions|dating past_relationships||Which player should never meet your ex?
+only-spicy-13|truth|q|4|relationships|friends||What is the messiest drama you ever started?
+only-spicy-14|truth|q|4|confessions|dating||Who here would you trust least around your crush?
+only-spicy-15|truth|q|4|confessions|dating||What message do you wish you had sent?
+only-spicy-16|truth|q|3|relationships|dating||What pickup line actually worked on you?
+only-spicy-17|truth|q|4|confessions|friends||Which player knows too much about you?
+only-spicy-18|truth|q|5|confessions|dating||What would you only admit after midnight?
+only-spicy-19|dare|a|3|dares|dating||Flirt with an empty chair for 15 seconds.
+only-spicy-20|dare|a|3|dares|dating||Write the player on your right a dating bio. Say it out loud.
+only-spicy-21|dare|a|3|dares|dating past_relationships||Say your most dramatic breakup line, teleserye style.
+only-spicy-22|dare|a|4|dares|dating||Stare at the player across from you for 20 seconds. Smile first and {drink}.
+only-spicy-23|dare|a|3|dares|dating||Show your top three emojis and explain each one.
+only-spicy-24|vote|a|3|dares|dating|{"tool":{"seconds":3},"people":{"min":3,"max":null}}|Who here falls in love the fastest? Most votes: {drink}.
+only-spicy-25|vote|a|3|dares|friends|{"tool":{"seconds":3},"people":{"min":3,"max":null}}|Who here has the most dangerous smile? The winner gives out 2 {shots}.
+only-spicy-26|bottle|a|4|dares|friends|{"people":{"min":3,"max":null}}|Spin the bottle. That player picks: tell a secret or take 2 {shots}.
+only-spicy-27|coin|a|4|dares|dating past_relationships|{"outcomes":["Heads: tell us about a past crush.","Tails: the group guesses one."]}|Flip the coin. It is about your crush.
+only-spicy-28|dice|a|3|dares|dating|{"tool":{"dice":1}}|Roll the die. Name that many things you find attractive.
+only-spicy-29|truth|q|3|relationships|dating|{"everyone":true}|What is the smoothest way someone has flirted with you?
+only-spicy-30|timer|a|4|dares|dating|{"tool":{"seconds":30}}|You have 30 seconds. Convince the group you are great to date.$c$, E'\n') l) x
 on conflict (id) do nothing;
 
--- 3. Cards taken out: two unsafe ones and five from the packs.
-update public.cards c set status = 'retired', pack_id = null, reviewed_at = coalesce(c.reviewed_at, now())
+-- 8. Taken out: two unsafe cards and five from the packs. Retired pack cards stay retired and no longer point at a pack.
+update public.cards c set status = 'retired', reviewed_at = coalesce(c.reviewed_at, now())
 where c.id in ('adult-053', 'adult-096', 'videoke-6', 'office-1', 'deep-3', 'nodares-2', 'nodares-6') and c.status = 'approved';
--- Pack cards retired earlier stay retired, and no longer point at a pack.
 update public.cards c set pack_id = null where c.pack_id is not null;
 
--- 4. Which decks the moved, new and returning cards are in (card_decks mirrors src/lib/game/decks.ts).
-delete from public.card_decks d where d.card_id in (select x.id from jsonb_to_recordset($j$[
-{"id":"card-001"},
-{"id":"card-100"},
-{"id":"card-186"},
-{"id":"card-187"},
-{"id":"card-188"},
-{"id":"card-190"},
-{"id":"card-191"},
-{"id":"card-192"},
-{"id":"card-194"},
-{"id":"card-195"},
-{"id":"videoke-1"},
-{"id":"videoke-2"},
-{"id":"videoke-5"},
-{"id":"outing-1"},
-{"id":"outing-2"},
-{"id":"outing-5"},
-{"id":"outing-6"},
-{"id":"office-2"},
-{"id":"office-3"},
-{"id":"office-4"},
-{"id":"office-5"},
-{"id":"office-6"},
-{"id":"pasko-2"},
-{"id":"pasko-5"},
-{"id":"pasko-6"},
-{"id":"deep-1"},
-{"id":"deep-2"},
-{"id":"deep-4"},
-{"id":"deep-5"},
-{"id":"deep-6"},
-{"id":"pulutan-1"},
-{"id":"pulutan-2"},
-{"id":"pulutan-3"},
-{"id":"pulutan-4"},
-{"id":"pulutan-5"},
-{"id":"pulutan-6"},
-{"id":"afterdark-1"},
-{"id":"afterdark-2"},
-{"id":"afterdark-3"},
-{"id":"afterdark-4"},
-{"id":"afterdark-5"},
-{"id":"afterdark-6"},
-{"id":"nodares-1"},
-{"id":"nodares-3"},
-{"id":"nodares-4"},
-{"id":"nodares-5"},
-{"id":"only-deep-01"},
-{"id":"only-deep-02"},
-{"id":"only-deep-03"},
-{"id":"only-deep-04"},
-{"id":"only-deep-05"},
-{"id":"only-deep-06"},
-{"id":"only-deep-07"},
-{"id":"only-deep-08"},
-{"id":"only-deep-09"},
-{"id":"only-deep-10"},
-{"id":"only-deep-11"},
-{"id":"only-deep-12"},
-{"id":"only-deep-13"},
-{"id":"only-deep-14"},
-{"id":"only-deep-15"},
-{"id":"only-deep-16"},
-{"id":"only-deep-17"},
-{"id":"only-deep-18"},
-{"id":"only-deep-19"},
-{"id":"only-deep-20"},
-{"id":"only-deep-21"},
-{"id":"only-deep-22"},
-{"id":"only-deep-23"},
-{"id":"only-deep-24"},
-{"id":"only-deep-25"},
-{"id":"only-deep-26"},
-{"id":"only-deep-27"},
-{"id":"only-deep-28"},
-{"id":"only-deep-29"},
-{"id":"only-deep-30"},
-{"id":"only-spicy-01"},
-{"id":"only-spicy-02"},
-{"id":"only-spicy-03"},
-{"id":"only-spicy-04"},
-{"id":"only-spicy-05"},
-{"id":"only-spicy-06"},
-{"id":"only-spicy-07"},
-{"id":"only-spicy-08"},
-{"id":"only-spicy-09"},
-{"id":"only-spicy-10"},
-{"id":"only-spicy-11"},
-{"id":"only-spicy-12"},
-{"id":"only-spicy-13"},
-{"id":"only-spicy-14"},
-{"id":"only-spicy-15"},
-{"id":"only-spicy-16"},
-{"id":"only-spicy-17"},
-{"id":"only-spicy-18"},
-{"id":"only-spicy-19"},
-{"id":"only-spicy-20"},
-{"id":"only-spicy-21"},
-{"id":"only-spicy-22"},
-{"id":"only-spicy-23"},
-{"id":"only-spicy-24"},
-{"id":"only-spicy-25"},
-{"id":"only-spicy-26"},
-{"id":"only-spicy-27"},
-{"id":"only-spicy-28"},
-{"id":"only-spicy-29"},
-{"id":"only-spicy-30"}
-]$j$) as x(id text));
-insert into public.card_decks (card_id, deck_id)
-select x.id, k from jsonb_to_recordset($j$[
-{"id":"card-001","decks":["barkada"]},
-{"id":"card-100","decks":["barkada"]},
-{"id":"card-186","decks":["barkada"]},
-{"id":"card-187","decks":["barkada"]},
-{"id":"card-188","decks":["barkada"]},
-{"id":"card-190","decks":["barkada"]},
-{"id":"card-191","decks":["barkada"]},
-{"id":"card-192","decks":["barkada"]},
-{"id":"card-194","decks":["barkada"]},
-{"id":"card-195","decks":["barkada"]},
-{"id":"videoke-1","decks":["barkada"]},
-{"id":"videoke-2","decks":["barkada"]},
-{"id":"videoke-5","decks":["deep"]},
-{"id":"outing-1","decks":["life"]},
-{"id":"outing-2","decks":["barkada"]},
-{"id":"outing-5","decks":["life"]},
-{"id":"outing-6","decks":["barkada"]},
-{"id":"office-2","decks":["life"]},
-{"id":"office-3","decks":["barkada"]},
-{"id":"office-4","decks":["barkada"]},
-{"id":"office-5","decks":["barkada"]},
-{"id":"office-6","decks":["barkada"]},
-{"id":"pasko-2","decks":["life"]},
-{"id":"pasko-5","decks":["life"]},
-{"id":"pasko-6","decks":["life"]},
-{"id":"deep-1","decks":["deep"]},
-{"id":"deep-2","decks":["deep"]},
-{"id":"deep-4","decks":["deep"]},
-{"id":"deep-5","decks":["deep"]},
-{"id":"deep-6","decks":["deep"]},
-{"id":"pulutan-1","decks":["barkada"]},
-{"id":"pulutan-2","decks":["barkada"]},
-{"id":"pulutan-3","decks":["barkada"]},
-{"id":"pulutan-4","decks":["barkada"]},
-{"id":"pulutan-5","decks":["barkada"]},
-{"id":"pulutan-6","decks":["barkada"]},
-{"id":"afterdark-1","decks":["spicy"]},
-{"id":"afterdark-2","decks":["adult"]},
-{"id":"afterdark-3","decks":["spicy"]},
-{"id":"afterdark-4","decks":["spicy"]},
-{"id":"afterdark-5","decks":["spicy"]},
-{"id":"afterdark-6","decks":["spicy"]},
-{"id":"nodares-1","decks":["adult"]},
-{"id":"nodares-3","decks":["adult"]},
-{"id":"nodares-4","decks":["adult"]},
-{"id":"nodares-5","decks":["spicy"]},
-{"id":"only-deep-01","decks":["deep"]},
-{"id":"only-deep-02","decks":["deep"]},
-{"id":"only-deep-03","decks":["deep"]},
-{"id":"only-deep-04","decks":["deep"]},
-{"id":"only-deep-05","decks":["deep"]},
-{"id":"only-deep-06","decks":["deep"]},
-{"id":"only-deep-07","decks":["deep"]},
-{"id":"only-deep-08","decks":["deep"]},
-{"id":"only-deep-09","decks":["deep"]},
-{"id":"only-deep-10","decks":["deep"]},
-{"id":"only-deep-11","decks":["deep"]},
-{"id":"only-deep-12","decks":["deep"]},
-{"id":"only-deep-13","decks":["deep"]},
-{"id":"only-deep-14","decks":["deep"]},
-{"id":"only-deep-15","decks":["deep"]},
-{"id":"only-deep-16","decks":["deep"]},
-{"id":"only-deep-17","decks":["deep"]},
-{"id":"only-deep-18","decks":["deep"]},
-{"id":"only-deep-19","decks":["deep"]},
-{"id":"only-deep-20","decks":["deep"]},
-{"id":"only-deep-21","decks":["deep"]},
-{"id":"only-deep-22","decks":["deep"]},
-{"id":"only-deep-23","decks":["deep"]},
-{"id":"only-deep-24","decks":["deep"]},
-{"id":"only-deep-25","decks":["deep"]},
-{"id":"only-deep-26","decks":["deep"]},
-{"id":"only-deep-27","decks":["deep"]},
-{"id":"only-deep-28","decks":["deep"]},
-{"id":"only-deep-29","decks":["deep"]},
-{"id":"only-deep-30","decks":["deep"]},
-{"id":"only-spicy-01","decks":["spicy"]},
-{"id":"only-spicy-02","decks":["spicy"]},
-{"id":"only-spicy-03","decks":["spicy"]},
-{"id":"only-spicy-04","decks":["spicy"]},
-{"id":"only-spicy-05","decks":["spicy"]},
-{"id":"only-spicy-06","decks":["spicy"]},
-{"id":"only-spicy-07","decks":["spicy"]},
-{"id":"only-spicy-08","decks":["spicy"]},
-{"id":"only-spicy-09","decks":["spicy"]},
-{"id":"only-spicy-10","decks":["spicy"]},
-{"id":"only-spicy-11","decks":["spicy"]},
-{"id":"only-spicy-12","decks":["spicy"]},
-{"id":"only-spicy-13","decks":["spicy"]},
-{"id":"only-spicy-14","decks":["spicy"]},
-{"id":"only-spicy-15","decks":["spicy"]},
-{"id":"only-spicy-16","decks":["spicy"]},
-{"id":"only-spicy-17","decks":["spicy"]},
-{"id":"only-spicy-18","decks":["spicy"]},
-{"id":"only-spicy-19","decks":["spicy"]},
-{"id":"only-spicy-20","decks":["spicy"]},
-{"id":"only-spicy-21","decks":["spicy"]},
-{"id":"only-spicy-22","decks":["spicy"]},
-{"id":"only-spicy-23","decks":["spicy"]},
-{"id":"only-spicy-24","decks":["spicy"]},
-{"id":"only-spicy-25","decks":["spicy"]},
-{"id":"only-spicy-26","decks":["spicy"]},
-{"id":"only-spicy-27","decks":["spicy"]},
-{"id":"only-spicy-28","decks":["spicy"]},
-{"id":"only-spicy-29","decks":["spicy"]},
-{"id":"only-spicy-30","decks":["spicy"]}
-]$j$) as x(id text, decks text[]), unnest(x.decks) k
-on conflict do nothing;
+-- 9. Which decks the moved, new and returning cards are in (card_decks mirrors src/lib/game/decks.ts)
+delete from public.card_decks d using public.cards c where c.id = d.card_id and (c.extra ? 'only' or (c.id between 'card-186' and 'card-188' or c.id between 'card-190' and 'card-192' or c.id between 'card-194' and 'card-195' or c.id = any (select 'card-' || lpad(n, 3, '0') from string_to_table('1 100', ' ') n) or c.id = any (select 'play-' || lpad(n, 3, '0') from string_to_table('42', ' ') n) or c.id between 'social-004' and 'social-006' or c.id between 'social-067' and 'social-068' or c.id = any (select 'social-' || lpad(n, 3, '0') from string_to_table('12 17 22 60 64', ' ') n)));
+insert into public.card_decks (card_id, deck_id) select c.id, c.extra ->> 'only' from public.cards c where c.status = 'approved' and c.extra ? 'only' on conflict do nothing;
+insert into public.card_decks (card_id, deck_id) select x.id, d from (select split_part(l, '|', 1) as id, substr(l, strpos(l, '|') + 1) as v from string_to_table($c$card-001|barkada
+card-100|barkada
+card-186|barkada
+card-187|barkada
+card-188|barkada
+card-190|barkada
+card-191|barkada
+card-192|barkada
+card-194|barkada
+card-195|barkada
+play-042|barkada
+social-004|barkada
+social-005|barkada
+social-006|barkada
+social-012|barkada
+social-017|barkada
+social-022|barkada
+social-060|barkada
+social-064|barkada
+social-067|barkada
+social-068|barkada$c$, E'\n') l) x, string_to_table(x.v, ' ') d on conflict do nothing;
 
--- 5. Packs are no longer sold. Owned rows stay, so nobody's history changes. "Heat" becomes plain words.
+-- 10. Packs are no longer sold (owned rows stay), and "heat" becomes plain words
 update public.shop_items set active = false where kind = 'pack';
 update public.shop_items set description = 'Bold from the first card.' where id = 'deck-spicy';
 update public.decks set blurb = 'Bold from the first card' where id = 'spicy';

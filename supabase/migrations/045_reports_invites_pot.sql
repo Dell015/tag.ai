@@ -2,19 +2,11 @@
 -- Run after the app update is live. Safe to run twice.
 
 -- 1. Reported game cards ----------------------------------------------------------------------------------
-create table if not exists public.card_reports (
-  id          uuid primary key default gen_random_uuid(),
-  card_id     text not null check (char_length(card_id) between 1 and 60),
-  body        text not null default '' check (char_length(body) <= 300),
-  reporter_id uuid not null references auth.users (id) on delete cascade,
-  status      text not null default 'open' check (status in ('open', 'dismissed', 'actioned')),
-  created_at  timestamptz not null default now(),
-  unique (card_id, reporter_id)
-);
-create index if not exists card_reports_open_idx on public.card_reports (card_id) where status = 'open';
-create index if not exists card_reports_reporter_idx on public.card_reports (reporter_id);
-alter table public.card_reports enable row level security;
-revoke all on public.card_reports from public, anon, authenticated;
+-- card_reports has been there since 002, but nothing wrote to it. The app now goes through the functions below, which limit
+-- reports per day, so players no longer write to the table directly.
+alter table public.card_reports add column if not exists body text not null default '' check (char_length(body) <= 300);
+revoke all on public.card_reports from anon, authenticated;
+revoke insert (card_id, reporter_id, reason), update (resolved) on public.card_reports from authenticated;
 
 create or replace function public.report_card(p_card text, p_text text default '')
 returns void language plpgsql security definer set search_path = '' as $$
@@ -29,7 +21,7 @@ begin
   select c.text into known from public.cards c where c.id = p_card;
   insert into public.card_reports (card_id, body, reporter_id)
   values (p_card, left(coalesce(known, p_text, ''), 300), uid)
-  on conflict (card_id, reporter_id) do update set status = 'open', body = excluded.body, created_at = now();
+  on conflict (card_id, reporter_id) do update set resolved = false, body = excluded.body, created_at = now();
 end $$;
 
 create or replace function public.admin_card_reports()
@@ -41,7 +33,7 @@ begin
     from (
       select r.card_id, coalesce(max(c.text), max(r.body)) as body, count(*) as n, max(r.created_at) as latest, coalesce(bool_or(c.status = 'approved'), false) as live
       from public.card_reports r left join public.cards c on c.id = r.card_id
-      where r.status = 'open' group by r.card_id order by n desc, latest desc limit 100
+      where not r.resolved group by r.card_id order by n desc, latest desc limit 100
     ) x), '[]'::jsonb);
 end $$;
 
@@ -50,7 +42,7 @@ returns void language plpgsql security definer set search_path = '' as $$
 begin
   if not public.is_admin() then raise exception 'Admins only' using errcode = '42501'; end if;
   if p_retire then perform public.retire_cards(array[p_card]); end if;
-  update public.card_reports r set status = case when p_retire then 'actioned' else 'dismissed' end where r.card_id = p_card and r.status = 'open';
+  update public.card_reports r set resolved = true where r.card_id = p_card and not r.resolved;
 end $$;
 
 -- 2. Invite reward ----------------------------------------------------------------------------------------

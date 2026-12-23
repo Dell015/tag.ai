@@ -1,9 +1,10 @@
 'use client';
 import { Suspense, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Avatar, Badge, Button, CoinStack, InfoTip, Screen, SegmentedControl, Sheet, toast } from '@/components/ui';
 import { PayBySheet, PendingPayments } from '@/components/shop/PayBySheet';
+import { PaymentReturn } from '@/components/shop/PaymentReturn';
 import { useAccountStore } from '@/stores/account-store';
 import type { PaymentRequest } from '@/lib/supabase/account';
 import { COIN_PACKAGES, SHOP_ITEMS, type CoinPackage, type ShopItem } from '@/lib/data/shop-catalogue';
@@ -45,13 +46,16 @@ function ShopInner() {
   const [pkg, setPkg] = useState<CoinPackage | null>(null);
   const [existing, setExisting] = useState<PaymentRequest | null>(null);
   const [payVersion, setPayVersion] = useState(0);
+  const router = useRouter();
+  const back = params.get('paid');
+  const paidCode = back && /^TG-[A-Z0-9]{5}$/.test(back) ? back : null;
   const signedIn = useAccountStore((st) => st.status === 'signedIn');
   const coins = useProfileStore((s) => s.profile?.coins ?? 0);
   const shop = useShopStore();
   const test = useSettingsStore((s) => s.testPurchases);
 
   const adultOn = useAdultOn();
-  const items = SHOP_ITEMS.filter((i) => (!i.adult || adultOn) && (seg === 'decks' ? i.kind === 'deck' : seg === 'style' ? ['frame', 'back', 'theme'].includes(i.kind) : false));
+  const items = SHOP_ITEMS.filter((i) => (!i.adult || adultOn) && (!i.gift || shop.owned.includes(i.id)) && (seg === 'decks' ? i.kind === 'deck' : seg === 'style' ? ['frame', 'back', 'theme'].includes(i.kind) : false));
   const owned = (i: ShopItem) => shop.owned.includes(i.id);
   const equippedNow = (i: ShopItem) => shop.equipped[i.kind as 'frame' | 'back' | 'theme'] === i.id;
   const confirm = () => {
@@ -59,6 +63,7 @@ function ShopInner() {
     const r = shop.buy(item.id);
     if (r === 'ok') toast(`${item.name} is yours`, { tone: 'ok' });
     else if (r === 'short') toast('Not enough coins', {});
+    else if (r === 'offline') toast('No connection. Try again later.', { tone: 'warn' });
     setItem(null);
   };
 
@@ -115,7 +120,7 @@ function ShopInner() {
       <Sheet open={!!item} onClose={() => setItem(null)} title={item ? (item.kind === 'deck' ? `Unlock ${item.name}?` : `Buy ${item.name}?`) : undefined}>
         {item && (
           <>
-            <p className="-mt-2 text-lg text-muted">{item.kind === 'deck' ? 'All of its cards, plus every new one, for good.' : item.description}</p>
+            <p className="text-lg text-muted">{item.kind === 'deck' ? 'All of its cards, plus every new one, for good.' : item.description}</p>
             {item.kind === 'deck' && <p className="mt-1 text-lg font-bold">{newCards(item.value as DeckId, buildLibrary(), shop.owned)} of these are new to you.</p>}
             <p className="mt-4 text-lg">{item.price} coins. {coins >= item.price ? <>You will have <b>{formatPot(coins - item.price)}</b> left.</> : <>You have <b>{formatPot(coins)}</b>.</>}</p>
             <div className="mt-5 space-y-3 pb-2">
@@ -130,13 +135,14 @@ function ShopInner() {
         )}
       </Sheet>
 
+      {signedIn && <PaymentReturn code={paidCode} onClose={() => { setPayVersion((v) => v + 1); router.replace('/shop?tab=coins', { scroll: false }); }} />}
       {signedIn ? (
         <PayBySheet pkg={pkg} existing={existing} onClose={() => { setPkg(null); setExisting(null); setPayVersion((v) => v + 1); }} />
       ) : (
         <Sheet open={!!pkg} onClose={() => setPkg(null)} title={pkg ? `${pkg.name}, ₱${pkg.price}` : undefined}>
           {pkg && (
             <div className="space-y-3 pb-2">
-              <p className="-mt-2 text-lg text-muted">{pkg.coins} coins for ₱{pkg.price}.</p>
+              <p className="text-lg text-muted">{pkg.coins} coins for ₱{pkg.price}.</p>
               {test ? (
                 <Button size="lg" full onClick={() => { shop.testBuyCoins(pkg.id); toast(`Added ${pkg.coins} test coins`, { tone: 'ok' }); setPkg(null); }}>Add {pkg.coins} test coins</Button>
               ) : (
