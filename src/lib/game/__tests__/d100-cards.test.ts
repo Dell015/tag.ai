@@ -8,7 +8,8 @@ import { cardLabel, kindOf, rollsPastTable, voteEnding } from '../card-kinds';
 import { eligibleCards } from '../card-queue-builder';
 
 const lib = libraryCards(true);
-const REAL = PLAYABLE_DECKS.filter((d) => d.id !== 'chaos');
+// The Monthly deck has no shipped cards: see monthly.test.ts.
+const REAL = PLAYABLE_DECKS.filter((d) => d.id !== 'chaos' && d.id !== 'monthly');
 const homes = (id: string) => REAL.filter((d) => d.has(lib.find((c) => c.id === id)!)).map((d) => d.id);
 const play = (comfortFilters: string[]) => eligibleCards({ pool: deckPool(DECK_BY_ID.adult, lib), comfortFilters, trashedCardIds: [], playerCount: 6 });
 
@@ -33,9 +34,10 @@ describe('cards that name their deck', () => {
       expect(DECK_BY_ID.chaos.has(c), c.id).toBe(true);
     }
   });
-  it('the new ones are 30 for Deep and 30 for Spicy, each with topics', () => {
+  it('the new ones are 30 for Deep, 30 for Spicy and 40 for Lovers, each with topics', () => {
     expect(ONLY_CARDS.filter((c) => c.only === 'deep')).toHaveLength(30);
     expect(ONLY_CARDS.filter((c) => c.only === 'spicy')).toHaveLength(30);
+    expect(ONLY_CARDS.filter((c) => c.only === 'lovers')).toHaveLength(40);
     expect(ONLY_CARDS.every((c) => c.topics.length > 0)).toBe(true);
   });
   it('Shuffle everything shows them in their own deck colour', () => {

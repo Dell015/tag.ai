@@ -1,5 +1,5 @@
 /**
- * Coin pot maths (docs/FRONTEND_PLAN.md section 6.2). Pure functions, no state.
+ * Coin pot maths (docs/old/FRONTEND_PLAN.md section 6.2). Pure functions, no state.
  * Every card costs 1 coin. Wild cards are free.
  */
 import { GAME_MODES, blendModes } from '@/lib/game/game-modes';

@@ -46,7 +46,7 @@ export function steerNextCard(
 export const MAX_HEAT_AT = 4.95;
 
 /** Easier decks first. Used to break ties between cards of the same intensity. */
-const DECK_EASE: Record<string, number> = { icebreaker: 0, family: 0, life: 0.2, barkada: 0.4, deep: 0.4, lovers: 0.4, spicy: 0.7, adult: 0.9, chaos: 0.5 };
+const DECK_EASE: Record<string, number> = { icebreaker: 0, family: 0, life: 0.2, barkada: 0.4, deep: 0.4, lovers: 0.4, monthly: 0.4, spicy: 0.7, adult: 0.9, chaos: 0.5 };
 
 const ease = (c: QueuedCard) => c.intensity + (c.deckId ? DECK_EASE[c.deckId] ?? 0.4 : 0.4);
 

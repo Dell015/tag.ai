@@ -17,8 +17,8 @@ export interface IntroHandle {
 const NS = 'http://www.w3.org/2000/svg';
 const { yellow: YEL, ink: INK, cream: CREAM, white: WHITE } = BRAND;
 const DECK: Record<string, [string, string]> = {
-  blue: ['#4274FF', WHITE], green: ['#30BE70', INK], cyan: ['#24BECD', INK], purple: ['#8C68EB', WHITE],
-  yellow: [YEL, INK], pink: ['#FF82B2', INK], red: ['#E83C2E', WHITE], orange: ['#FF7022', INK],
+  blue: ['#3464F0', WHITE], green: ['#30BE70', INK], cyan: ['#24BECD', INK], purple: ['#7E58E0', WHITE],
+  yellow: [YEL, INK], pink: ['#FF82B2', INK], red: ['#DC3023', WHITE], orange: ['#FF7022', INK],
 };
 const ORDER = ['blue', 'pink', 'yellow', 'red', 'green', 'purple', 'cyan', 'orange'];
 const CX = 320, CY = 200, S0 = 0.26, SP = 0.5, R = 125, LOCK_Y = 188;

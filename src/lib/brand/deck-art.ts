@@ -21,7 +21,8 @@ export const DECK_ART: Record<string, string> = {
   spicy: `<path d="M2 -40 C8 -22 30 -12 30 10 C30 28 17 38 0 38 C-17 38 -30 28 -30 12 C-30 0 -23 -8 -16 -14 C-14 -4 -9 0 -5 -3 C-9 -17 -5 -30 2 -40 Z" ${S}/><path d="M0 8 C6 14 12 18 12 25 C12 31 6 34 0 34 C-6 34 -12 31 -12 25 C-12 19 -4 16 0 8 Z" ${F}/>`,
   // Moon and a spark: after dark.
   adult: `<path d="M8 -36 A36 36 0 1 0 36 12 A28 28 0 0 1 8 -36 Z" ${F}/><path d="M26 -30 L29 -22 L37 -19 L29 -16 L26 -8 L23 -16 L15 -19 L23 -22 Z" ${F}/>`,
-  // A phone with a heart on the screen.
+  // A calendar page with a heart on it.
+  monthly: `<rect x="-31" y="-26" width="62" height="60" rx="9" ${S}/><path d="M-31 -8 H31" ${S} stroke-width="6"/><path d="M-14 -38 V-22 M14 -38 V-22" ${S}/><g transform="translate(0 17) scale(.52)"><path d="${HEART}" ${F}/></g>`,
   // A lightning bolt.
   chaos: `<path d="M10 -40 L-24 6 H-3 L-12 40 L26 -10 H4 Z" ${F} stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>`,
 };

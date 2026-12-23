@@ -7,7 +7,7 @@ import type { GameMode } from '@/types/game';
 import type { QueuedCard } from '@/lib/game/escalation-engine';
 import { kindOf } from '@/lib/game/card-kinds';
 
-export type DeckId = 'icebreaker' | 'family' | 'life' | 'deep' | 'barkada' | 'lovers' | 'spicy' | 'adult' | 'chaos';
+export type DeckId = 'icebreaker' | 'family' | 'life' | 'deep' | 'barkada' | 'lovers' | 'spicy' | 'adult' | 'monthly' | 'chaos';
 
 export interface DeckDef {
   id: DeckId;
@@ -52,6 +52,9 @@ const RULES: DeckDef[] = [
     has: (c) => real(c) && c.intensity >= 3 },
   { id: 'adult', name: 'Adult', blurb: 'Flirty to frank, for adults only', price: 1, mode: 'spicy', ready: true, adult: true,
     has: (c) => c.cardType !== 'wild' && !!c.adult },
+  // The most cheered player cards of a month (D102). Only cards marked for it, and hidden while there are none.
+  { id: 'monthly', name: 'Monthly', blurb: 'Written by players, new every month', price: 1, mode: 'barkada', ready: true,
+    has: () => false },
   { id: 'chaos', name: 'Shuffle everything', blurb: 'Every deck in one pile, 18+ included', price: 1, mode: 'chaos', ready: true, includesAdult: true,
     // Every card some offered deck holds. Cards only the retired decks held (the mildest ones) stay out.
     has: (c) => c.cardType !== 'wild' && DECKS.some((d) => !d.retired && d.id !== 'chaos' && d.has(c)) },
@@ -65,6 +68,8 @@ export const DECKS: DeckDef[] = RULES.map((d) => (d.id === 'chaos' ? d : {
 
 /** Decks players can pick: ready and not retired. */
 export const PLAYABLE_DECKS: DeckDef[] = DECKS.filter((d) => d.ready && !d.retired);
+/** The decks to show for these cards: the Monthly deck only once it has cards. */
+export const decksFor = (library: QueuedCard[]): DeckDef[] => PLAYABLE_DECKS.filter((d) => d.id !== 'monthly' || library.some(d.has));
 export const isPlayable = (id: string): boolean => PLAYABLE_DECKS.some((d) => d.id === id);
 
 export const DECK_BY_ID: Record<DeckId, DeckDef> = Object.fromEntries(DECKS.map((d) => [d.id, d])) as Record<DeckId, DeckDef>;
@@ -86,8 +91,8 @@ export const ADULT_DECK_PRICE = 80;
 /** The shop item that unlocks a deck. */
 export const deckItemId = (id: DeckId): string => `deck-${id}`;
 export const deckPrice = (id: DeckId): number => (DECK_BY_ID[id]?.adult ? ADULT_DECK_PRICE : DECK_PRICE);
-/** Shuffle everything is never bought: it mixes what you own. */
-export const ownsDeck = (owned: readonly string[], id: DeckId): boolean => id === 'chaos' || owned.includes(deckItemId(id));
+/** Shuffle everything is never bought: it mixes what you own. The Monthly deck is free for everyone. */
+export const ownsDeck = (owned: readonly string[], id: DeckId): boolean => id === 'chaos' || id === 'monthly' || owned.includes(deckItemId(id));
 
 const rank = (s: string): number => {
   let h = 2166136261;
@@ -108,7 +113,7 @@ const freeSets = new WeakMap<QueuedCard[], Map<DeckId, QueuedCard[]>>();
 function freeSetsOf(library: QueuedCard[]): Map<DeckId, QueuedCard[]> {
   const known = freeSets.get(library);
   if (known) return known;
-  const decks = RULES.filter((d) => d.ready && !d.retired && d.id !== 'chaos').map((d) => {
+  const decks = RULES.filter((d) => d.ready && !d.retired && d.id !== 'chaos' && d.id !== 'monthly').map((d) => {
     const piles = new Map<string, QueuedCard[]>();
     deckPool(DECK_BY_ID[d.id], library).forEach((c) => { const k = flavour(c); const p = piles.get(k); if (p) p.push(c); else piles.set(k, [c]); });
     piles.forEach((p) => p.sort((a, b) => rank(`${d.id}:${a.id}`) - rank(`${d.id}:${b.id}`)));

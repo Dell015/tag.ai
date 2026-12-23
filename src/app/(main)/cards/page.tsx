@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Avatar, Button, ConfirmSheet, EmptyState, Icon, Screen, SegmentedControl, Sheet, Spot, Toggle, toast } from '@/components/ui';
@@ -7,7 +7,8 @@ import { supabaseConfigured } from '@/lib/supabase/config';
 import { useAccountStore } from '@/stores/account-store';
 import { cheerPost, deletePost, fetchFeed, reportPost, type FeedPost } from '@/lib/supabase/account';
 import { KIND_META, type CardKind } from '@/lib/game/card-kinds';
-import { DECK_BY_ID } from '@/lib/game/decks';
+import { DECK_BY_ID, deckPool } from '@/lib/game/decks';
+import { useLibrary } from '@/lib/use-library';
 import { PostComposer } from '@/components/cards/PostComposer';
 import { haptic } from '@/lib/haptics';
 import { cardTextClass } from '@/lib/card-text';
@@ -62,6 +63,10 @@ export default function CardsPage() {
   const [who, setWho] = useState<FeedPost | null>(null);
 
   useEffect(() => { try { setAdult(window.localStorage.getItem(ADULT_KEY) === '1'); } catch { /* ignore */ } }, []);
+
+  // Said only while there is such a deck, so it is never an empty promise (D100).
+  const lib = useLibrary();
+  const monthly = useMemo(() => signedIn && deckPool(DECK_BY_ID.monthly, lib).length > 0, [signedIn, lib]);
 
   const load = useCallback(async () => {
     if (!signedIn) return;
@@ -133,6 +138,8 @@ export default function CardsPage() {
       </div>
       <p className="mt-2 flex flex-wrap items-center justify-between gap-x-4 text-sm text-muted">{summary}<Link href="/me/leaderboard" className="flex h-tap items-center gap-1 font-extrabold text-accent">Top card makers<Icon name="chevron" size={16} /></Link></p>
 
+      {monthly && <p className="mt-1 text-base">Top cards can join the <Link href="/stacks/in-game/monthly" className="font-extrabold text-accent underline underline-offset-4">Monthly deck</Link>.</p>}
+
       {error && <p role="alert" className="mt-4 text-base font-bold text-danger">{error}</p>}
       {posts && posts.length === 0 && !error && (
         <EmptyState art={<Spot name="cards" />} title={active > 0 ? 'No cards match.' : sort === 'top' ? 'No cheers yet.' : 'No cards yet.'} body="Post a truth, a dare or a rule."
@@ -143,7 +150,7 @@ export default function CardsPage() {
       </ul>
 
       <Sheet open={filters} onClose={() => setFilters(false)} title="Sort and filter">
-        <p className="-mt-2 mb-1.5 text-base font-bold text-muted">Order</p>
+        <p className="mb-1.5 text-base font-bold text-muted">Order</p>
         <SegmentedControl<Dir> label="Order" value={dir} onChange={setDir}
           options={sort === 'top' ? [{ id: 'desc', label: 'Most cheered' }, { id: 'asc', label: 'Least cheered' }] : [{ id: 'desc', label: 'Newest first' }, { id: 'asc', label: 'Oldest first' }]} />
         <p className="mb-1.5 mt-4 text-base font-bold text-muted">Posted</p>
@@ -181,7 +188,7 @@ export default function CardsPage() {
       <Sheet open={!!who} onClose={() => setWho(null)} title={who ? `Report ${who.authorName}` : undefined}>
         {who && (
           <div className="space-y-3 pb-2">
-            <p className="-mt-2 text-base text-muted">Only admins see this.</p>
+            <p className="text-base text-muted">Only admins see this.</p>
             {REPORT_REASONS.map((r) => <Button key={r} full variant="secondary" onClick={() => void reportWho(who, 'player', r)}>{r}</Button>)}
             <Button full variant="secondary" onClick={() => void reportWho(who, 'photo', 'Photo')}>Report photo</Button>
             <Button full variant="ghost" onClick={() => setWho(null)}>Cancel</Button>

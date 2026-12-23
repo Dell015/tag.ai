@@ -7,8 +7,8 @@ import { motion } from 'framer-motion';
 import { Button, Icon, InfoTip, Screen, Section, Sheet, TextField } from '@/components/ui';
 import { useProfileStore } from '@/stores/profile-store';
 import { useStackStore } from '@/stores/stack-store';
-import { libraryCards } from '@/lib/data/card-pool';
-import { FREE_CARDS, PLAYABLE_DECKS, deckPool, ownsDeck } from '@/lib/game/decks';
+import { useLibrary } from '@/lib/use-library';
+import { FREE_CARDS, deckPool, decksFor, ownsDeck } from '@/lib/game/decks';
 import { useShopStore } from '@/stores/shop-store';
 import { useAdultOn } from '@/lib/adult';
 import { cn } from '@/lib/cn';
@@ -27,10 +27,11 @@ export default function StacksPage() {
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const counts = useMemo(() => {
-    const lib = libraryCards(adultOn);
-    return Object.fromEntries(PLAYABLE_DECKS.map((d) => [d.id, deckPool(d, lib).length]));
-  }, [adultOn]);
+  const lib = useLibrary(adultOn);
+  const { decks, counts } = useMemo(() => {
+    const decks = decksFor(lib);
+    return { decks, counts: Object.fromEntries(decks.map((d) => [d.id, deckPool(d, lib).length])) };
+  }, [lib]);
 
   const make = async () => {
     setBusy(true);
@@ -41,8 +42,6 @@ export default function StacksPage() {
     router.push(`/stacks/${s.id}`);
   };
 
-  const decks = PLAYABLE_DECKS;
-
   return (
     <Screen title="Decks" wide>
       <p className="text-base text-muted">Play a deck or build your own.</p>
@@ -51,7 +50,7 @@ export default function StacksPage() {
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6 lg:gap-4">
           <Link href="/stacks/liked" data-deck="lovers" className={cn(card, 'bg-accent text-onaccent')}>
             <Icon name="heart" size={22} filled />
-            <span><span className="sign block text-[0.78rem] leading-tight">Liked</span><span className="mt-0.5 block text-xs font-extrabold opacity-80">{liked} {liked === 1 ? 'card' : 'cards'}</span></span>
+            <span><span className="sign block text-[0.78rem] leading-tight">Liked</span><span className="mt-0.5 block text-xs font-extrabold">{liked} {liked === 1 ? 'card' : 'cards'}</span></span>
           </Link>
           {stacks.map((s) => (
             <Link key={s.id} href={`/stacks/${s.id}`} className={cn(card, 'bg-raised')}>
@@ -70,10 +69,10 @@ export default function StacksPage() {
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6 lg:gap-4">
           {decks.map((d, i) => (
             <motion.div key={d.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 28, delay: Math.min(i, 9) * 0.035 }}>
-              <Link href={`/stacks/in-game/${d.id}`} data-deck={d.id} aria-label={`${d.name}, ${counts[d.id]} cards`} className={cn(card, 'bg-accent text-onaccent')}>
+              <Link href={`/stacks/in-game/${d.id}`} data-deck={d.id} className={cn(card, 'bg-accent text-onaccent')}>
                 <span aria-hidden />
                 <DeckArt id={d.id} size={52} className="pointer-events-none absolute right-1 top-1 opacity-95" />
-                <span><span className="sign block break-words text-[0.74rem] leading-tight">{d.name}</span><span className="mt-1 block text-xs font-extrabold opacity-80">{d.id === 'chaos' ? 'Mixes your decks' : ownsDeck(owned, d.id) ? `${counts[d.id]} cards` : `${FREE_CARDS} of ${counts[d.id]} free`}</span></span>
+                <span><span className="sign block break-words text-[0.74rem] leading-tight">{d.name}</span><span className="mt-1 block text-xs font-extrabold">{d.id === 'chaos' ? 'Mixes your decks' : d.id === 'monthly' ? `${counts[d.id]} cards, free` : ownsDeck(owned, d.id) ? `${counts[d.id]} cards` : `${FREE_CARDS} of ${counts[d.id]} free`}</span></span>
               </Link>
             </motion.div>
           ))}

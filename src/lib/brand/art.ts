@@ -39,7 +39,7 @@ export function cardMarkup(o: CardArt): string {
   const ink = o.ink ?? BRAND.ink;
   const x = -CARD_W / 2, y = -CARD_H / 2;
   const shadow = `<rect x="${x}" y="${y + 6}" width="${CARD_W}" height="${CARD_H}" rx="16" fill="rgba(0,0,0,.4)"/>`;
-  const face = `<rect data-face x="${x}" y="${y}" width="${CARD_W}" height="${CARD_H}" rx="16" fill="${o.fill}"/>`;
+  const face = `<rect data-face="" x="${x}" y="${y}" width="${CARD_W}" height="${CARD_H}" rx="16" fill="${o.fill}"/>`;
   if (o.plain) return shadow + face;
   const pid = `tp${slug(trimA)}${slug(edge)}`;
   const defs = `<defs><clipPath id="brandcardclip"><rect x="${x}" y="${y}" width="${CARD_W}" height="${CARD_H}" rx="16"/></clipPath>` +

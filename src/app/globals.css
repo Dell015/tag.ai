@@ -28,38 +28,30 @@
 [data-surface="game"] { --tap: 3rem; --cta: 3.5rem; }
 
 /* Each mode is a printed deck with its own flat colour. Set data-mode on a wrapper. */
-[data-mode="icebreaker"] { --accent: 66 116 255;  --on-accent: 255 255 255; }
+[data-mode="icebreaker"] { --accent: 52 100 240;  --on-accent: 255 255 255; }
 [data-mode="barkada"]    { --accent: 255 199 44;  --on-accent: 24 19 16; }
 [data-mode="lovers"]     { --accent: 255 130 178; --on-accent: 24 19 16; }
-[data-mode="spicy"]      { --accent: 232 60 46;   --on-accent: 255 255 255; }
+[data-mode="spicy"]      { --accent: 220 48 35;   --on-accent: 255 255 255; }
 [data-mode="chaos"]      { --accent: 255 112 34;  --on-accent: 24 19 16; }
 [data-mode="family"]     { --accent: 48 190 112;  --on-accent: 24 19 16; }
 
+/* White text on blue, purple and red needs at least 4.5 to 1, so those three are a step deeper than the paint colours (D101). */
 /* Each deck has its own colour, so the table can tell an Adult card from a Barkada card at a glance.
    The card type (truth, dare and so on) is written on the card and its tool opens on a screen of the type colour. */
-[data-deck="icebreaker"] { --accent: 66 116 255;  --on-accent: 255 255 255; }
+[data-deck="icebreaker"] { --accent: 52 100 240;  --on-accent: 255 255 255; }
 [data-deck="family"]     { --accent: 48 190 112;  --on-accent: 24 19 16; }
 [data-deck="life"]       { --accent: 36 190 205;  --on-accent: 24 19 16; }
-[data-deck="deep"]       { --accent: 140 104 235; --on-accent: 255 255 255; }
+[data-deck="deep"]       { --accent: 126 88 224; --on-accent: 255 255 255; }
 [data-deck="barkada"]    { --accent: 255 199 44;  --on-accent: 24 19 16; }
 [data-deck="lovers"]     { --accent: 255 130 178; --on-accent: 24 19 16; }
-[data-deck="spicy"]      { --accent: 232 60 46;   --on-accent: 255 255 255; }
+[data-deck="spicy"]      { --accent: 220 48 35;   --on-accent: 255 255 255; }
 [data-deck="adult"]      { --accent: 150 22 92;   --on-accent: 255 255 255; }
+[data-deck="monthly"]    { --accent: 48 190 112;  --on-accent: 24 19 16; }
 [data-deck="chaos"]      { --accent: 255 112 34;  --on-accent: 24 19 16; }
 
-/* Topic deck: each group of topics has its own colour. */
-[data-group="moral"]    { --accent: 232 60 46;   --on-accent: 255 255 255; }
-[data-group="fate"]     { --accent: 140 104 235; --on-accent: 255 255 255; }
-[data-group="self"]     { --accent: 36 190 205;  --on-accent: 24 19 16; }
-[data-group="society"]  { --accent: 66 116 255;  --on-accent: 255 255 255; }
-[data-group="reflect"]  { --accent: 255 130 178; --on-accent: 24 19 16; }
-[data-group="takes"]    { --accent: 255 199 44;  --on-accent: 24 19 16; }
-[data-group="dilemma"]  { --accent: 255 112 34;  --on-accent: 24 19 16; }
-[data-group="stories"]  { --accent: 48 190 112;  --on-accent: 24 19 16; }
-
 /* Each card kind has its own colour, so the table can tell a truth from a dare at a glance. */
-[data-kind="truth"]  { --accent: 66 116 255;  --on-accent: 255 255 255; }
-[data-kind="dare"]   { --accent: 232 60 46;   --on-accent: 255 255 255; }
+[data-kind="truth"]  { --accent: 52 100 240;  --on-accent: 255 255 255; }
+[data-kind="dare"]   { --accent: 220 48 35;   --on-accent: 255 255 255; }
 [data-kind="dice"]   { --accent: 255 199 44;  --on-accent: 24 19 16; }
 [data-kind="coin"]   { --accent: 255 112 34;  --on-accent: 24 19 16; }
 [data-kind="bottle"] { --accent: 48 190 112;  --on-accent: 24 19 16; }
@@ -143,6 +135,8 @@ h1, h2, h3, .display {
 .card-text { font-size: calc(var(--card-size, 1) * 1em); }
 [data-text="large"] { --card-scale: 1.12; }
 [data-text="xlarge"] { --card-scale: 1.25; }
+/* Short phones: the words step down a little so the card and its button fit without scrolling. */
+@media (max-height: 700px) { :root { --card-scale: 0.84; } [data-text="large"] { --card-scale: 1; } [data-text="xlarge"] { --card-scale: 1.18; } }
 
 /* While a sheet is open the toast moves to the top so it never covers the sheet's buttons. */
 body:has([role="dialog"]) .toast-host { bottom: auto; top: 0.75rem; }

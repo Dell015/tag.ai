@@ -12,7 +12,7 @@ export function CardRow({ card, actions }: { card: QueuedCard; actions?: ReactNo
       <p className="mt-1.5 flex flex-wrap items-center gap-2 text-base text-muted">
         <Badge tone="line">{cardLabel(card)}</Badge>
         {card.adult && <Badge>18+</Badge>}
-        <span>{categoryLabel(card.category)}, intensity {card.intensity} of 5</span>
+        <span>{card.by ? `by ${card.by}` : categoryLabel(card.category)}</span>
       </p>
       {actions && <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1">{actions}</div>}
     </li>

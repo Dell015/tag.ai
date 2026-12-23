@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Button, EmptyState, Icon, Screen } from '@/components/ui';
 import { CardRow } from '@/components/stacks/CardRow';
 import { AddToStackSheet } from '@/components/stacks/AddToStackSheet';
-import { libraryCards } from '@/lib/data/card-pool';
+import { useLibrary } from '@/lib/use-library';
 import { DECK_BY_ID, deckPool } from '@/lib/game/decks';
 import { useAdultOn } from '@/lib/adult';
 import { useProfileStore } from '@/stores/profile-store';
@@ -23,12 +23,16 @@ export default function InGameStackPage() {
   const unsave = useProfileStore((s) => s.unsaveCard);
   const [shown, setShown] = useState(PAGE);
   const [adding, setAdding] = useState<string | null>(null);
-  const cards = useMemo(() => (deck ? deckPool(deck, libraryCards(adultOn)) : []), [deck, adultOn]);
+  const lib = useLibrary(adultOn);
+  const cards = useMemo(() => (deck ? deckPool(deck, lib) : []), [deck, lib]);
 
-  if (!deck) return <Screen title="Deck" back="/stacks"><EmptyState title="Deck not found" action={<Link href="/stacks"><Button>Open Decks</Button></Link>} /></Screen>;
+  const writers = useMemo(() => Array.from(new Set(cards.map((c) => c.by).filter(Boolean))), [cards]);
+
+  if (!deck || (deck.id === 'monthly' && cards.length === 0)) return <Screen title="Deck" back="/stacks"><EmptyState title="Deck not found" action={<Link href="/stacks"><Button>Open Decks</Button></Link>} /></Screen>;
   return (
     <Screen title={deck.name} back="/stacks">
       <p className="text-lg text-muted">{deck.blurb}. {cards.length} cards.</p>
+      {deck.id === 'monthly' && writers.length > 0 && <p className="mt-2 text-base font-bold">By {writers.join(', ')}.</p>}
       <ul className="mt-2">
         {cards.slice(0, shown).map((c) => {
           const liked = saved.includes(c.id);
