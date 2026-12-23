@@ -3,11 +3,8 @@ import { useEffect, useState } from 'react';
 import { useProfileStore } from '@/stores/profile-store';
 import { useGameStore } from '@/stores/game-store';
 import { useWalletStore } from '@/stores/wallet-store';
-import { useDeckStore } from '@/stores/deck-store';
 import { useShopStore } from '@/stores/shop-store';
 import { useSettingsStore } from '@/stores/settings-store';
-import { useTalkStore } from '@/stores/talk-store';
-import { useSuggestionStore } from '@/stores/suggestion-store';
 import { useStackStore } from '@/stores/stack-store';
 
 /**
@@ -26,9 +23,6 @@ function hydrateAll(): Promise<void> {
       useSettingsStore.persist.rehydrate(),
       useWalletStore.persist.rehydrate(),
       useShopStore.persist.rehydrate(),
-      useDeckStore.persist.rehydrate(),
-      useTalkStore.persist.rehydrate(),
-      useSuggestionStore.persist.rehydrate(),
       useStackStore.persist.rehydrate(),
     ]).then(() => {
       useProfileStore.setState({ hydrated: true });

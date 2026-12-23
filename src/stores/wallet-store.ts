@@ -1,15 +1,13 @@
 /**
  * Wallet store: the coin history. The balance itself lives on the profile
  * (`profile.coins`); every change goes through here so it has a ledger row.
- * Stage B: replaced by the transactions table plus server-side balance.
+ * With an account the server's transactions table is the truth and this is a copy of it.
  */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { lazyStorage } from '@/lib/storage';
 import { useProfileStore } from '@/stores/profile-store';
-import { isConnected } from '@/stores/account-store';
-import { rpcSpend, rpcRefund } from '@/lib/supabase/account';
-import { useToastStore } from '@/stores/toast-store';
+import { useAccountStore } from '@/stores/account-store';
 
 export type TxKind = 'welcome' | 'purchase' | 'pot' | 'refund' | 'topup' | 'referral' | 'shop' | 'reward';
 
@@ -25,10 +23,10 @@ interface WalletState {
   transactions: Transaction[];
   /**
    * Adds a row and changes the profile balance. Returns false when a debit cannot be covered.
-   * When signed in, the change is also made on the server, which is the source of truth: if the server
-   * says no, the local change is undone. Pass `remote: false` when another call already handled the server (shop buys).
+   * With an account the server is the only one that moves coins; `mirror` shows a change the server is making in
+   * the same moment (a shop purchase), so the number on screen does not wait for it.
    */
-  apply: (kind: TxKind, amount: number, note: string, opts?: { remote?: boolean }) => boolean;
+  apply: (kind: TxKind, amount: number, note: string, opts?: { mirror?: boolean }) => boolean;
   clear: () => void;
 }
 
@@ -43,29 +41,11 @@ export const useWalletStore = create<WalletState>()(
         const profile = useProfileStore.getState().profile;
         if (!profile || amount === 0) return false;
         if (profile.coins + amount < -1e-9) return false;
-        const remote = isConnected() && opts?.remote !== false;
-        // Coins can only be added by the server (payments come last), so no local credit when signed in.
-        if (remote && (kind === 'purchase' || kind === 'topup' || kind === 'welcome' || kind === 'referral' || kind === 'reward')) return false;
-        const txId = id();
+        // With an account only the server moves coins (buy_shop_item, codes, gifts, payments). The shop shows its own
+        // purchase right away and passes `mirror`; anything else is refused here.
+        if (useAccountStore.getState().status !== 'off' && !opts?.mirror) return false;
         useProfileStore.getState().updateProfile({ coins: r2(profile.coins + amount) });
-        set({ transactions: [{ id: txId, kind, amount: r2(amount), note, at: Date.now() }, ...get().transactions].slice(0, 200) });
-        if (remote) {
-          const call = amount < 0 && (kind === 'pot' || kind === 'shop' || kind === 'purchase')
-            ? rpcSpend(kind, -amount, note)
-            : amount > 0 && kind === 'refund' ? rpcRefund(amount, note) : null;
-          if (call) {
-            void call.then((res) => {
-              if (res.ok && typeof res.data === 'number') {
-                useProfileStore.getState().updateProfile({ coins: r2(res.data) });
-              } else if (!res.ok) {
-                const p = useProfileStore.getState().profile;
-                if (p) useProfileStore.getState().updateProfile({ coins: r2(p.coins - amount) });
-                set({ transactions: get().transactions.filter((t) => t.id !== txId) });
-                useToastStore.getState().show(res.error ?? 'Could not update your coins.', { tone: 'warn' });
-              }
-            });
-          }
-        }
+        set({ transactions: [{ id: id(), kind, amount: r2(amount), note, at: Date.now() }, ...get().transactions].slice(0, 200) });
         return true;
       },
       clear: () => set({ transactions: [] }),

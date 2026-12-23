@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 
-const DECK = ['#4274FF', '#FFC72C', '#FF82B2', '#E83C2E', '#FF7022', '#30BE70'];
+const DECK = ['#3464F0', '#FFC72C', '#FF82B2', '#DC3023', '#FF7022', '#30BE70'];
 
 /** The six stack colours dealt out like a hand of cards. Tap the hand to shuffle it. Motion is CSS only, so it stays smooth. */
 export function DeckFan({ className }: { className?: string }) {

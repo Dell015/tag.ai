@@ -138,9 +138,9 @@ export default function LobbyPage() {
         )
       }
     >
-      <h2 className="mt-2 flex items-center justify-between text-4xl">
+      <h1 className="mt-2 flex items-center justify-between text-4xl">
         <span className="flex items-center">Who sits where{isHost && <InfoTip k="seats" />}</span> <span className="text-lg font-bold text-muted">{room.players.length}/{MAX_PLAYERS}</span>
-      </h2>
+      </h1>
       {isHost && (
         <div className="mb-1 flex items-center justify-between gap-3">
           <p className="text-base text-muted">Add players clockwise. Seat 1 starts.</p>

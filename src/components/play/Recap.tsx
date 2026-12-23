@@ -28,7 +28,7 @@ export function Recap({ mode, deckName, played, skipped, hearted, saved, nonDrin
   };
 
   return (
-    <div data-mode={mode} className="flex min-h-dvh flex-col px-4 pb-6 safe-top safe-bottom">
+    <main data-mode={mode} className="flex min-h-dvh flex-col px-4 pb-6 safe-top safe-bottom">
       <div className="mt-6 rounded-card bg-accent p-6 text-onaccent">
         <p className="text-lg font-bold">{deckName}</p>
         <h1 className="mt-3 text-[5.5rem] leading-[0.85]">That&apos;s a wrap.</h1>
@@ -46,7 +46,7 @@ export function Recap({ mode, deckName, played, skipped, hearted, saved, nonDrin
         <section className="mt-6 border-t-2 border-line pt-4">
           <h2 className="text-2xl text-muted">Card of the night</h2>
           <p className="display mt-2 text-4xl" style={{ lineHeight: 1.05 }}>{fillDrink(best.text, nonDrinking)}</p>
-          <p className="mt-1 text-base text-muted">{categoryLabel(best.category)}, intensity {best.intensity} of 5</p>
+          <p className="mt-1 text-base text-muted">{categoryLabel(best.category)}</p>
         </section>
       )}
       {saved.length > 0 && (
@@ -65,6 +65,6 @@ export function Recap({ mode, deckName, played, skipped, hearted, saved, nonDrin
         </div>
       </div>
       <InstallPrompt after="game" />
-    </div>
+    </main>
   );
 }

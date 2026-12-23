@@ -4,8 +4,8 @@ import { lockupMarkup } from '@/lib/brand/art';
 import { fillDrink } from '@/lib/game/card-kinds';
 
 const ACCENT: Record<GameMode, [string, string]> = {
-  icebreaker: ['#4274FF', '#FFFFFF'], barkada: ['#FFC72C', '#181310'], lovers: ['#FF82B2', '#181310'],
-  spicy: ['#E83C2E', '#FFFFFF'], chaos: ['#FF7022', '#181310'], family: ['#30BE70', '#181310'],
+  icebreaker: ['#3464F0', '#FFFFFF'], barkada: ['#FFC72C', '#181310'], lovers: ['#FF82B2', '#181310'],
+  spicy: ['#DC3023', '#FFFFFF'], chaos: ['#FF7022', '#181310'], family: ['#30BE70', '#181310'],
 };
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {

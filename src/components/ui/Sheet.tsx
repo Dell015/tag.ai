@@ -38,7 +38,7 @@ export function Sheet({ open, onClose, title, children, top }: { open: boolean; 
             <button aria-label="Close" onClick={onClose} className="mx-auto mb-2 block h-tap w-24">
               <span className="mx-auto block h-1.5 w-12 rounded-full bg-line" />
             </button>
-            {title && <h2 className="mb-5 text-4xl">{title}</h2>}
+            {title && <h2 className="mb-3 text-4xl">{title}</h2>}
             <div className="max-h-[70dvh] overflow-y-auto pb-2 scrollbar-none">{children}</div>
           </motion.div>
         </div>

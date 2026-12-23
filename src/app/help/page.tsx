@@ -19,7 +19,6 @@ const GLOSSARY = [
   ['Wild card', 'A rare challenge. Fail and take 2 or 3 shots.'],
   ['Rule card', 'A rule that stays on until the next wild card.'],
   ['Card types', 'Truth, dare, rule, vote, and cards with a tool: dice, coin, bottle, wheel, timer.'],
-  ['Intensity', 'How bold a card is, from 1 to 5.'],
   ['Unlock', 'Pay coins once to play all of a deck for good.'],
   ['Dare', 'A card that asks you to do something instead of answer.'],
   ['Non-drinking mode', 'Every drink on a card becomes a dare.'],
@@ -32,7 +31,9 @@ const FAQ = [
   ['What is the Adult deck?', 'Flirty to frank 18+ cards. Only play it if everyone is 18 or older and okay with it.'],
   ['Can we play without alcohol?', 'Yes. Turn on non-drinking mode when you pick decks.'],
   ['How do I remove a card?', 'Tap Trash. You can undo it in Settings.'],
-  ['Does it work offline?', 'Yes, once a game has started.'],
+  ['Does it work offline?', 'Yes, once you have opened it with internet. Only the Shop, Cards and account pages need a connection.'],
+  ['When do I get my welcome coins?', 'After your first finished game, 5 cards or more.'],
+  ['How do I delete my account?', 'Settings, then Delete account. Your coins and decks go with it.'],
   ['Who sees my liked cards?', 'Only you. They are saved to your account.'],
   ['How do I report a card?', 'Pause the game and tap Report card.'],
 ];
@@ -84,7 +85,7 @@ export default function HelpPage() {
 
       <h2 className="mb-2 mt-10 text-3xl">Contact us</h2>
       <p className="text-lg text-muted">Coins missing, a card that should not be there, or an idea? Email <a href={`mailto:${CONTACT_EMAIL}?subject=TagAi`} className="font-bold text-text underline decoration-2 underline-offset-4">{CONTACT_EMAIL}</a>. We reply within a day. For a payment, add your code (it starts with TG-).</p>
-      <p className="mt-3 flex gap-5 text-base text-muted"><Link href="/legal/privacy" className="underline underline-offset-4">Privacy policy</Link><Link href="/legal/terms" className="underline underline-offset-4">Terms of use</Link></p>
+      <p className="mt-3 flex gap-5 text-base text-muted"><Link href="/legal/privacy" className="py-2 underline underline-offset-4">Privacy policy</Link><Link href="/legal/terms" className="py-2 underline underline-offset-4">Terms of use</Link></p>
     </Screen>
   );
 }

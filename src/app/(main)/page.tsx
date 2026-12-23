@@ -68,7 +68,7 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="mx-auto flex overflow-x-clip min-h-[calc(100dvh-9.5rem-max(env(safe-area-inset-top),12px)-max(env(safe-area-inset-bottom),14px))] max-w-md flex-col px-4 pb-3 safe-top lg:grid lg:min-h-dvh lg:max-w-5xl lg:grid-cols-2 lg:content-center lg:gap-x-16 lg:px-10">
+    <main className="mx-auto flex overflow-x-clip min-h-[calc(100dvh-9.5rem-max(env(safe-area-inset-top),12px)-max(env(safe-area-inset-bottom),14px))] max-w-md flex-col px-4 pb-3 safe-top lg:grid lg:min-h-dvh lg:max-w-5xl lg:grid-cols-2 lg:content-center lg:gap-x-16 lg:px-10">
       <section className="mt-2 lg:col-start-1 lg:row-start-1 lg:self-end">
         <p className="text-lg text-muted">Kumusta, {profile.username}.</p>
         <h1 className="mt-3 text-[3.4rem] leading-[0.9] lg:text-[5rem]">Who&apos;s drinking<br />tonight?</h1>
@@ -99,6 +99,6 @@ export default function HomePage() {
         })}
         {!coach && tip && <Link href="/help" className="block pt-1 text-center text-sm text-muted">{tip}</Link>}
       </section>
-    </div>
+    </main>
   );
 }

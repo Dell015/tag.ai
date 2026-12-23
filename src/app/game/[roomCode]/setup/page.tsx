@@ -12,10 +12,12 @@ import { rooms, skipTopics, type RoomConfig } from '@/lib/data/rooms';
 import { MIN_OWN_CARDS, enoughPlayers, startGame } from '@/lib/data/start-game';
 import { availableSources } from '@/lib/data/game-source';
 import { picksPool } from '@/lib/data/game-pool';
-import { DECK_BY_ID, FREE_CARDS, PLAYABLE_DECKS, deckPool, deckPrice, isPlayable, deckItemId, newCards, ownsDeck, type DeckId } from '@/lib/game/decks';
+import { DECK_BY_ID, FREE_CARDS, deckPool, deckPrice, decksFor, isPlayable, deckItemId, newCards, ownsDeck, type DeckId } from '@/lib/game/decks';
 import { useProfileStore } from '@/stores/profile-store';
 import { useShopStore } from '@/stores/shop-store';
-import { buildLibrary } from '@/lib/data/start-game';
+import { useGameStore } from '@/stores/game-store';
+import { countGame } from '@/lib/supabase/progress';
+import { useLibrary } from '@/lib/use-library';
 import { TopicPicker } from '@/components/TopicPicker';
 import { expandComfortFilters, isCardFiltered, topicLabel } from '@/lib/game/comfort-filters';
 import { ROOMS_ON } from '@/lib/features';
@@ -43,8 +45,9 @@ export default function SetupPage() {
   const [info, setInfo] = useState(false);
   const [topics, setTopics] = useState(false);
   const [unlock, setUnlock] = useState<DeckId | null>(null);
-  const library = useMemo(() => buildLibrary(), []);
-  const sizes = useMemo(() => Object.fromEntries(PLAYABLE_DECKS.map((d) => [d.id, deckPool(d, library).length])) as Record<DeckId, number>, [library]);
+  const library = useLibrary();
+  const decks = useMemo(() => decksFor(library), [library]);
+  const sizes = useMemo(() => Object.fromEntries(decks.map((d) => [d.id, deckPool(d, library).length])) as Record<DeckId, number>, [decks, library]);
 
   if (!ready || !profile || status === 'loading') return <Splash />;
   if (status === 'missing' || !room || (room.online && !ROOMS_ON)) { router.replace('/'); return <Splash />; }
@@ -59,12 +62,12 @@ export default function SetupPage() {
 
   const sources = availableSources();
   // Retired decks (Icebreaker, Family) drop out of rooms saved before they were retired.
-  const picks = cfg.picks ? { ...cfg.picks, decks: cfg.picks.decks.filter(isPlayable), sources: cfg.picks.sources.filter((p) => sources.some((x) => x.kind === p.kind && x.id === p.id)) } : { decks: [] as DeckId[], sources: [] };
+  const picks = cfg.picks ? { ...cfg.picks, decks: cfg.picks.decks.filter((id) => isPlayable(id) && decks.some((d) => d.id === id)), sources: cfg.picks.sources.filter((p) => sources.some((x) => x.kind === p.kind && x.id === p.id)) } : { decks: [] as DeckId[], sources: [] };
   const skips = skipTopics(room);
   const skipped = expandComfortFilters(skips);
   const poolSize = picksPool(picks, library, owned).filter((c) => !isCardFiltered(c, skipped)).length;
   const setPicks = (next: typeof picks) => set({ picks: next, potStyle: 'solo', source: undefined, basket: {}, playerBaskets: {} });
-  const allDecks = PLAYABLE_DECKS.filter((d) => d.id !== 'chaos').map((d) => d.id);
+  const allDecks = decks.filter((d) => d.id !== 'chaos').map((d) => d.id);
   const toggleDeck = (id: DeckId) => {
     if (id !== 'chaos') haptic('tap');
     // Shuffle everything ticks every deck (and unticks them all); changing one deck afterwards drops it again.
@@ -89,7 +92,12 @@ export default function SetupPage() {
       router.push(phoneId === profile.id ? `/game/${code}/play` : `/game/${code}`);
       return;
     }
-    if (startGame(room, trashed)) router.push(`/game/${code}/play`); else starting.current = false;
+    const before = useGameStore.getState();
+    const left = before.sessionPhase === 'play' && before.cardQueue.length > 0 ? before.cardsPlayed : null;
+    if (!startGame(room, trashed)) { starting.current = false; return; }
+    // Starting a new game means the one before was left without a recap.
+    void (async () => { if (left !== null) await countGame('quit', left); await countGame('start'); })();
+    router.push(`/game/${code}/play`);
   };
 
   const blocked = !enoughPlayers(room) ? 'Add a player' : poolSize === 0 ? 'Pick a deck' : poolSize < MIN_OWN_CARDS ? 'Pick more cards' : null;
@@ -120,7 +128,7 @@ export default function SetupPage() {
     if (r === 'ok') {
       toast(`${name} is unlocked`, { tone: 'ok' });
       if (!picks.decks.includes(unlock)) toggleDeck(unlock);
-    } else if (r !== 'owned') toast(r === 'short' ? 'Not enough coins' : 'Could not unlock this deck.', { tone: 'warn' });
+    } else if (r !== 'owned') toast(r === 'short' ? 'Not enough coins' : r === 'offline' ? 'No connection. Try again later.' : 'Could not unlock this deck.', { tone: 'warn' });
     setUnlock(null);
   };
 
@@ -212,7 +220,7 @@ export default function SetupPage() {
       <Sheet open={!!unlock} onClose={() => setUnlock(null)} title={unlock ? `Unlock ${DECK_BY_ID[unlock].name}?` : undefined}>
         {unlock && (
           <>
-            <p className="-mt-2 text-lg text-muted">{DECK_BY_ID[unlock].blurb}. All {lockedSize} cards, yours for good.</p>
+            <p className="text-lg text-muted">{DECK_BY_ID[unlock].blurb}. All {lockedSize} cards, yours for good.</p>
             <p className="mt-3 text-lg font-bold">{newCards(unlock, library, owned)} of these are new to you.</p>
             <p className="mt-1 text-lg">You have {profile.coins} coins.</p>
             <div className="mt-5 space-y-3 pb-2">

@@ -34,7 +34,7 @@ function sentences(f: string): string[] {
 const words = (n: ts.JsxElement): string => clean(n.children.map((c) => (ts.isJsxText(c) ? c.text : ts.isJsxElement(c) ? words(c) : ts.isJsxExpression(c) ? (c.expression && ts.isStringLiteralLike(c.expression) ? c.expression.text : c.expression ? '00' : '') : '')).join(''));
 
 /** Payment, age check, delete warnings, Help, legal pages and full-page messages may run longer. Hidden screens are not checked. */
-const LONG_OK = /legal|help[\\/]|PayBySheet|AgeForm|AgeGate|welcome|copy[\\/]info|lobby[\\/]|friends[\\/]|[\\/]join[\\/]|talk|library[\\/](Discover|MyDecks|Browse|CardEditor|AddToDeck)|InstallPrompt/;
+const LONG_OK = /legal|help[\\/]|PayBySheet|PaymentReturn|AgeForm|AgeGate|welcome|copy[\\/]info|lobby[\\/]|friends[\\/]|[\\/]join[\\/]|talk|library[\\/](Discover|MyDecks|Browse|CardEditor|AddToDeck)|InstallPrompt/;
 
 describe('player text', () => {
   it('never says pot or heat', () => {

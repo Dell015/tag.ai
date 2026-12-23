@@ -25,6 +25,14 @@ export async function squareJpeg(file: File, side = 256): Promise<Blob> {
   return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('Could not read that photo.'))), 'image/jpeg', 0.82));
 }
 
+/** Keeps the new photo and the one before it (still on the profile until the new one is saved), and removes the rest. */
+async function dropOldPhotos(userId: string, fresh: string): Promise<void> {
+  const box = getBrowserClient()?.storage.from('avatars');
+  const { data } = (await box?.list(userId, { limit: 100, sortBy: { column: 'name', order: 'desc' } })) ?? { data: null };
+  const old = (data ?? []).map((f) => `${userId}/${f.name}`).filter((p) => p !== fresh).slice(1);
+  if (old.length > 0) await box?.remove(old);
+}
+
 const toDataUrl = (b: Blob) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
 
 /** Turns a picked photo into an avatar value. With an account it uploads to storage; otherwise it stays on the phone. */
@@ -37,6 +45,7 @@ export async function photoToAvatar(file: File, userId: string | null): Promise<
     const path = `${userId}/${Date.now()}.jpg`;
     const { error } = await sb.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
     if (error) return { ok: false, error: 'Could not upload the photo. Try again.' };
+    void dropOldPhotos(userId, path);
     return { ok: true, value: `p:${path}` };
   } catch {
     return { ok: false, error: 'Could not read that photo.' };

@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import { Icon, type IconName } from './Icon';
 import { cn } from '@/lib/cn';
 
@@ -9,39 +8,7 @@ import { cn } from '@/lib/cn';
 export const INK = '#181310';
 export const PAINT = { blue: '#4274FF', yellow: '#FFC72C', pink: '#FF82B2', red: '#E83C2E', orange: '#FF7022', green: '#30BE70' } as const;
 export type Paint = keyof typeof PAINT;
-const ORDER: Paint[] = ['yellow', 'blue', 'pink', 'red', 'orange', 'green'];
 const LIGHT_TEXT: Paint[] = ['blue', 'red'];
-
-/** Top-down view of a table: a ring of seats around a card, with shot glasses in reach. */
-export function TableScene({ letters, className }: { letters: string[]; className?: string }) {
-  const seats = ORDER.map((c, i) => {
-    const a = ((-90 + i * 60) * Math.PI) / 180;
-    return { c, x: 160 + 108 * Math.cos(a), y: 140 + 108 * Math.sin(a), l: letters[i] ?? '' };
-  });
-  const glasses = [20, 140, 260].map((deg) => ({ deg, x: 160 + 56 * Math.cos((deg * Math.PI) / 180), y: 140 + 56 * Math.sin((deg * Math.PI) / 180) }));
-  return (
-    <svg aria-hidden viewBox="0 0 320 280" className={className} fill="none" strokeLinejoin="round" strokeLinecap="round">
-      <circle cx="160" cy="140" r="80" fill="#2A231E" stroke="#564B40" strokeWidth="3" />
-      <circle cx="160" cy="140" r="64" stroke="#564B40" strokeWidth="2" strokeDasharray="2 9" />
-      {glasses.map((g) => (
-        <g key={g.deg} transform={`translate(${g.x} ${g.y}) rotate(${g.deg + 90})`}>
-          <path d="M-10 -12h20l-3 24h-14z" fill="#F4F1EC" stroke={INK} strokeWidth="3" />
-          <path d="M-8.5 -3h17l-1.6 15h-13.8z" fill={PAINT.orange} />
-        </g>
-      ))}
-      <g transform="rotate(-8 160 140)">
-        <rect x="128" y="98" width="64" height="84" rx="10" fill={PAINT.yellow} stroke={INK} strokeWidth="3" />
-        <text x="160" y="157" textAnchor="middle" fontSize="54" fontWeight="800" fill={INK} className="display">?</text>
-      </g>
-      {seats.map((s, i) => (
-        <g key={i} className="seat-pop" style={{ animationDelay: `${i * 70}ms`, transformOrigin: `${s.x}px ${s.y}px` } as CSSProperties}>
-          <circle cx={s.x} cy={s.y} r="23" fill={PAINT[s.c]} stroke={INK} strokeWidth="3" />
-          <text x={s.x} y={s.y + 8} textAnchor="middle" fontSize="23" fontWeight="800" fill={LIGHT_TEXT.includes(s.c) ? '#fff' : INK}>{s.l}</text>
-        </g>
-      ))}
-    </svg>
-  );
-}
 
 /** How many coins to draw for a balance: the stack grows as you get richer. */
 export function stackFor(coins: number): number {

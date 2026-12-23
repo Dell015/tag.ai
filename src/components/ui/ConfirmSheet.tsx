@@ -8,7 +8,7 @@ export function ConfirmSheet({ open, title, body, confirmLabel, cancelLabel = 'C
 }) {
   return (
     <Sheet open={open} onClose={onClose} title={title}>
-      {body && <p className="-mt-2 mb-6 text-lg text-muted">{body}</p>}
+      {body && <p className="mb-6 text-lg text-muted">{body}</p>}
       <div className="space-y-3 pb-2">
         <Button size="lg" full variant={danger ? 'danger' : 'primary'} onClick={() => { onConfirm(); onClose(); }}>{confirmLabel}</Button>
         <Button full variant="secondary" onClick={onClose}>{cancelLabel}</Button>

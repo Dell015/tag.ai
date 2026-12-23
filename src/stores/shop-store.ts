@@ -7,7 +7,7 @@ import { persist } from 'zustand/middleware';
 import { safeStorage } from '@/lib/storage';
 import { COIN_PACKAGES, itemById, type ShopItem } from '@/lib/data/shop-catalogue';
 import { useWalletStore } from '@/stores/wallet-store';
-import { isConnected } from '@/stores/account-store';
+import { isConnected, useAccountStore } from '@/stores/account-store';
 import { rpcBuyItem, rpcEquip } from '@/lib/supabase/account';
 import { toast } from '@/stores/toast-store';
 
@@ -16,7 +16,7 @@ type Slot = 'frame' | 'back' | 'theme';
 interface ShopState {
   owned: string[];
   equipped: Partial<Record<Slot, string>>;
-  buy: (itemId: string) => 'ok' | 'owned' | 'short' | 'missing';
+  buy: (itemId: string) => 'ok' | 'owned' | 'short' | 'missing' | 'offline';
   equip: (itemId: string) => void;
   unequip: (slot: Slot) => void;
   /** Test purchase: credits the wallet with a package's coins (developer toggle only). */
@@ -30,11 +30,13 @@ export const useShopStore = create<ShopState>()(
       equipped: {},
       buy: (itemId) => {
         const item = itemById(itemId);
-        if (!item) return 'missing';
+        if (!item || item.gift) return 'missing';
         if (get().owned.includes(itemId)) return 'owned';
         const remote = isConnected();
+        // An account that cannot reach the server cannot buy: the deck would vanish again on the next sync.
+        if (!remote && useAccountStore.getState().status !== 'off') return 'offline';
         // Signed in: buy_shop_item on the server writes the ledger row and the ownership, so the wallet does not call it again.
-        if (!useWalletStore.getState().apply('shop', -item.price, `Bought ${item.name}`, { remote: false })) return 'short';
+        if (!useWalletStore.getState().apply('shop', -item.price, `Bought ${item.name}`, { mirror: true })) return 'short';
         set({ owned: [...get().owned, itemId] });
         if (remote) {
           void rpcBuyItem(itemId).then((res) => {
@@ -44,7 +46,7 @@ export const useShopStore = create<ShopState>()(
             const e = { ...get().equipped };
             for (const k of Object.keys(e) as Slot[]) if (e[k] === itemId) delete e[k];
             set({ equipped: e });
-            useWalletStore.getState().apply('refund', item.price, `Undo ${item.name}`, { remote: false });
+            useWalletStore.getState().apply('refund', item.price, `Undo ${item.name}`, { mirror: true });
             toast(res.error ?? 'Could not buy this.', { tone: 'warn' });
           });
         }

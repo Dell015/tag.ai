@@ -15,7 +15,10 @@ export async function redeemCode(code: string): Promise<Result<RedeemResult>> {
   const sb = getBrowserClient();
   if (!sb) return noClient;
   const { data, error } = await sb.rpc('redeem_code' as never, { p_code: code } as never);
-  return error ? { ok: false, error: text(error) } : { ok: true, data: data as unknown as RedeemResult };
+  if (error) return { ok: false, error: text(error) };
+  // A refused code is an answer, not a database error: an error would undo the count of tries (migration 047).
+  const r = data as unknown as RedeemResult | { type: 'error'; message: string };
+  return r.type === 'error' ? { ok: false, error: r.message } : { ok: true, data: r };
 }
 
 export interface AdminCode { code: string; kind: string; value: number; maxUses: number | null; used: number; expiresAt: string | null; active: boolean; note: string | null; createdAt: string }

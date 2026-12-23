@@ -50,7 +50,7 @@ export function AgeForm({ onAdult, onUnderage, busy }: { onAdult: () => void; on
           </select>
           <button type="button" onClick={() => step(1)} disabled={atEnd} aria-label="Next month" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-line disabled:opacity-30"><Icon name="chevron" size={20} /></button>
         </div>
-        <div className="mt-3 grid grid-cols-7 gap-y-1 text-center" role="grid" aria-label={`${MONTHS[vm]} ${vy}`}>
+        <div className="mt-3 grid grid-cols-7 gap-y-1 text-center" role="group" aria-label={`${MONTHS[vm]} ${vy}`}>
           {WEEK.map((w) => <span key={w} className="pb-1 text-sm font-bold text-muted">{w}</span>)}
           {cells.map((d, i) => {
             if (d === null) return <span key={`b${i}`} />;

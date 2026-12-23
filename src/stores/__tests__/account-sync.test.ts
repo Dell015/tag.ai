@@ -1,12 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 vi.mock('@/lib/supabase/account', () => ({
-  rpcSpend: vi.fn(),
-  rpcRefund: vi.fn(),
   rpcBuyItem: vi.fn(),
   rpcEquip: vi.fn(),
   setCardMark: vi.fn(),
   loadAccount: vi.fn(),
+  loadStacks: vi.fn(),
+  UNREACHABLE: 'unreachable',
 }));
 
 import * as remote from '@/lib/supabase/account';
@@ -35,47 +35,21 @@ beforeEach(() => {
 });
 
 describe('signed in: coins go through the server', () => {
-  it('a pot spend calls spend_coins and takes the server balance', async () => {
-    m.rpcSpend.mockResolvedValue({ ok: true, data: 7.5 });
-    expect(useWalletStore.getState().apply('pot', -2.5, 'Pot')).toBe(true);
-    expect(coins()).toBe(7.5);
-    await flush();
-    expect(m.rpcSpend).toHaveBeenCalledWith('pot', 2.5, 'Pot');
-    expect(coins()).toBe(7.5);
-  });
-
-  it('when the server refuses, the local change is undone and the player is told', async () => {
-    m.rpcSpend.mockResolvedValue({ ok: false, error: 'Not enough coins.' });
-    useWalletStore.getState().apply('pot', -4, 'Pot');
-    expect(coins()).toBe(6);
-    await flush();
+  it('only the server moves coins: nothing on the phone can add or take them', () => {
+    const apply = useWalletStore.getState().apply;
+    expect(apply('purchase', 50, 'test')).toBe(false);
+    expect(apply('refund', 5, 'test')).toBe(false);
+    expect(apply('pot', -5, 'test')).toBe(false);
     expect(coins()).toBe(10);
     expect(useWalletStore.getState().transactions).toHaveLength(0);
-    expect(useToastStore.getState().toasts[0]?.message).toBe('Not enough coins.');
   });
 
-  it('a refund calls refund_coins', async () => {
-    m.rpcRefund.mockResolvedValue({ ok: true, data: 10 });
-    useProfileStore.setState({ profile: { id: 'u1', username: 'Ana', avatar: 'c1', coins: 8, createdAt: 1 } });
-    useWalletStore.getState().apply('refund', 2, 'Unused pot returned');
-    await flush();
-    expect(m.rpcRefund).toHaveBeenCalledWith(2, 'Unused pot returned');
-    expect(coins()).toBe(10);
-  });
-
-  it('coins cannot be added from the app (test purchases are off)', () => {
-    expect(useWalletStore.getState().apply('purchase', 50, 'test')).toBe(false);
-    expect(coins()).toBe(10);
-    expect(m.rpcSpend).not.toHaveBeenCalled();
-  });
-
-  it('a shop buy uses buy_shop_item once, not spend_coins', async () => {
+  it('a shop buy asks the server once', async () => {
     m.rpcBuyItem.mockResolvedValue({ ok: true });
     useProfileStore.setState({ profile: { id: 'u1', username: 'Ana', avatar: 'c1', coins: 50, createdAt: 1 } });
     expect(useShopStore.getState().buy('frame-stripe')).toBe('ok');
     await flush();
     expect(m.rpcBuyItem).toHaveBeenCalledWith('frame-stripe');
-    expect(m.rpcSpend).not.toHaveBeenCalled();
     expect(useShopStore.getState().owned).toContain('frame-stripe');
   });
 
@@ -86,6 +60,14 @@ describe('signed in: coins go through the server', () => {
     await flush();
     expect(useShopStore.getState().owned).not.toContain('frame-stripe');
     expect(coins()).toBe(50);
+  });
+
+  it('with no connection a deck cannot be bought', () => {
+    useAccountStore.setState({ status: 'offline' });
+    useProfileStore.setState({ profile: { id: 'u1', username: 'Ana', avatar: 'c1', coins: 50, createdAt: 1 } });
+    expect(useShopStore.getState().buy('frame-stripe')).toBe('offline');
+    expect(coins()).toBe(50);
+    expect(m.rpcBuyItem).not.toHaveBeenCalled();
   });
 
   it('saved and trashed cards are written to the server', () => {
@@ -105,7 +87,6 @@ describe('not signed in: nothing goes to the server', () => {
     useWalletStore.getState().apply('purchase', 20, 'test');
     useProfileStore.getState().saveCard('x');
     expect(coins()).toBe(28);
-    expect(m.rpcSpend).not.toHaveBeenCalled();
     expect(m.setCardMark).not.toHaveBeenCalled();
   });
 });

@@ -4,16 +4,6 @@ import { Icon } from '@/components/ui';
 import { PAINT, type Paint } from '@/components/ui/Art';
 import { cn } from '@/lib/cn';
 
-/** Five bars showing how a set of cards spreads across intensity 1 to 5. */
-export function IntensityBars({ values, className, label = 'Intensity mix, level 1 to 5' }: { values: number[]; className?: string; label?: string }) {
-  const max = Math.max(1, ...values);
-  return (
-    <span role="img" aria-label={label} className={cn('inline-flex h-7 items-end gap-[3px]', className)}>
-      {values.map((v, i) => <span key={i} className="w-[7px] rounded-[2px] bg-current" style={{ height: `${Math.max(v ? 18 : 8, Math.round((v / max) * 100))}%`, opacity: v ? 1 : 0.3 }} />)}
-    </span>
-  );
-}
-
 /** A collapsible section with a coloured edge. Nest one inside another for sub-categories. */
 export function Fold({ title, count, hint, tone, defaultOpen = false, open: controlled, level = 0, right, children }: {
   title: string; count?: number | string; hint?: string; tone?: Paint; defaultOpen?: boolean; open?: boolean; level?: 0 | 1; right?: ReactNode; children: ReactNode;

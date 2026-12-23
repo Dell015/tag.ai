@@ -5,10 +5,10 @@ import { DeckArt } from './DeckArt';
 const INK = '#181310';
 const CARDS = [
   { deck: 'life', fill: '#24BECD', rgb: '36 190 205', ink: INK, rot: -24, x: -104, y: 22 },
-  { deck: 'deep', fill: '#8C68EB', rgb: '140 104 235', ink: '#fff', rot: -12, x: -52, y: 6 },
+  { deck: 'deep', fill: '#7E58E0', rgb: '126 88 224', ink: '#fff', rot: -12, x: -52, y: 6 },
   { deck: 'barkada', fill: '#FFC72C', rgb: '255 199 44', ink: INK, rot: 0, x: 0, y: -4 },
   { deck: 'lovers', fill: '#FF82B2', rgb: '255 130 178', ink: INK, rot: 12, x: 52, y: 6 },
-  { deck: 'spicy', fill: '#E83C2E', rgb: '232 60 46', ink: '#fff', rot: 24, x: 104, y: 22 },
+  { deck: 'spicy', fill: '#DC3023', rgb: '220 48 35', ink: '#fff', rot: 24, x: 104, y: 22 },
 ];
 
 /** Five printed cards dealt onto the home screen once: hazard stripes top and bottom, like the jeepney trim. */

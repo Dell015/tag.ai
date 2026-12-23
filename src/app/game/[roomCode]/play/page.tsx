@@ -1,7 +1,7 @@
 'use client';
-import { rewardReferral } from '@/lib/supabase/referral';
+import { countGame } from '@/lib/supabase/progress';
 import { rememberName } from '@/lib/recent-names';
-import { refreshAccount } from '@/components/AuthSync';
+import { checkRewards } from '@/components/AuthSync';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -29,7 +29,6 @@ import { reportCard } from '@/lib/supabase/moderation';
 import { useAccountStore } from '@/stores/account-store';
 import { ROOMS_ON } from '@/lib/features';
 import { FOCUS_RULES } from '@/lib/game/mid-game';
-import { useWalletStore } from '@/stores/wallet-store';
 import { cn } from '@/lib/cn';
 import { finishGame, startPublisher, takeOverGame, transferGame } from '@/lib/data/game-sync';
 import { fillDrink } from '@/lib/game/card-kinds';
@@ -64,8 +63,6 @@ export default function PlayPage() {
   const [firstGame, setFirstGame] = useState(false);
   useEffect(() => { try { setFirstGame(!window.localStorage.getItem('tagai-games-finished')); } catch { /* ignore */ } }, []);
   const [tools, setTools] = useState(false);
-  const applyCoins = useWalletStore((w) => w.apply);
-  const settled = useRef(false);
   useWakeLock(st.keepAwake && !ended && g.cardQueue.length > 0);
 
   // The undo bar makes no sense once the recap is up.
@@ -76,29 +73,14 @@ export default function PlayPage() {
     return () => clearTimeout(t);
   }, [undoBar, st.undoSeconds]);
 
-  // A game saved before D95 may still hold prepaid coins: give them back at the end.
-  useEffect(() => {
-    if (!ended || settled.current || g.pot <= 0) return;
-    settled.current = true;
-    if (room?.online) return;
-    const left = g.settlePot();
-    if (left > 0) applyCoins('refund', left, 'Unused coins returned');
-  }, [ended, g, applyCoins, room?.online]);
-
-  // A player who joined through an invite link earns the invite reward once they have played a game.
-  const rewardAsked = useRef(false);
-  useEffect(() => {
-    if (!ended || rewardAsked.current) return;
-    rewardAsked.current = true;
-    void rewardReferral().then((paid) => { if (paid) { toast('Invite reward: 30 coins', { tone: 'ok' }); void refreshAccount(); } });
-  }, [ended]);
-
   // Mark the room as ended once, so the lobby doesn't offer "resume".
   useEffect(() => {
     // Online rooms stay 'active' on the server through the recap; leaving the recap ends them.
     if (!ended || !room || room.online || room.status !== 'active') return;
     rooms.update(code, (r) => ({ ...r, status: 'ended' }));
-  }, [ended, room, code]);
+    // Runs once per game: counts it, then asks for the coins that come with a first finished game.
+    void countGame('finish', g.cardsPlayed).then(checkRewards);
+  }, [ended, room, code, g.cardsPlayed]);
 
   // Online: only the game phone plays. It reports every move so the others can watch, and carries on from the saved game when it just took over.
   const online = ROOMS_ON && !!room?.online;
@@ -235,7 +217,8 @@ export default function PlayPage() {
 
   return (
     <div data-mode={g.gameMode} className="flex h-dvh flex-col px-4 safe-top safe-bottom">
-      <header className="space-y-3 pb-3">
+      <h1 className="sr-only">TagAi game</h1>
+      <header className="space-y-3 pb-3 [@media(max-height:700px)]:space-y-2 [@media(max-height:700px)]:pb-2">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <Avatar value={current.avatarUrl} name={current.name} size={52} />
@@ -249,7 +232,7 @@ export default function PlayPage() {
             <button onClick={() => setPause(true)} aria-label="Pause menu" className="flex h-tap w-tap items-center justify-center rounded-xl border-2 border-line"><Icon name="pause" /></button>
           </div>
         </div>
-        <div className="flex min-h-tap flex-wrap items-center justify-between gap-x-3 text-sm font-bold text-muted [&>*]:whitespace-nowrap">
+        <div className="flex min-h-tap flex-wrap items-center justify-between gap-x-3 text-sm [@media(max-height:700px)]:min-h-0 font-bold text-muted [&>*]:whitespace-nowrap">
           <span>Card {Math.min(g.cardsPlayed + 1, g.cardCountTarget)} of {g.cardCountTarget}</span>
           {room.config.nonDrinkingMode && <span className="rounded-full bg-ok px-2 py-0.5 text-bg">Non-drinking</span>}
         </div>
@@ -269,7 +252,7 @@ export default function PlayPage() {
         {undoBar ? (
           <div role="status" className="flex h-12 w-full items-center justify-between gap-3 rounded-xl border-2 border-line bg-panel pl-4 pr-1">
             <span className="min-w-0 truncate text-lg font-bold">{undoBar.label}</span>
-            <button onClick={() => { undoBar.run(); setUndoBar(null); }} className="h-10 shrink-0 rounded-lg bg-accent px-5 text-lg font-extrabold text-onaccent active:translate-y-px">Undo</button>
+            <button onClick={() => { undoBar.run(); setUndoBar(null); }} className="h-11 shrink-0 rounded-lg bg-accent px-5 text-lg font-extrabold text-onaccent active:translate-y-px">Undo</button>
           </div>
         ) : (
           <p className="flex w-full items-center justify-center gap-3 text-base font-extrabold text-muted">
@@ -284,7 +267,7 @@ export default function PlayPage() {
         )}
       </div>
 
-      <footer className={cn('grid grid-cols-4 gap-2 transition-opacity', st.leftHanded && '[direction:rtl] [&>*]:[direction:ltr]', !revealed && 'pointer-events-none opacity-30')}>
+      <footer inert={!revealed} className={cn('grid grid-cols-4 gap-2 transition-opacity', st.leftHanded && '[direction:rtl] [&>*]:[direction:ltr]', !revealed && 'pointer-events-none opacity-30')}>
         <Button variant="secondary" className="!h-[4.75rem] flex-col !gap-1 !px-0 text-sm" onClick={() => (st.confirmTrash ? setTrashAsk(true) : resolve('trash'))} aria-label="Trash this card"><Icon name="trash" />Trash</Button>
         <Button variant="secondary" className="!h-[4.75rem] flex-col !gap-1 !px-0 text-sm" onClick={() => resolve('skip')} aria-label="Skip, new card for the same player"><Icon name="skip" />Skip</Button>
         <Button variant="secondary" className={cn('!h-[4.75rem] flex-col !gap-1 !px-0 text-sm', isHearted && '!text-accent')} onClick={heart} aria-pressed={isHearted} aria-label={isHearted ? 'Liked, tap to remove the like' : 'Like this card'}><Icon name="heart" filled={isHearted} />{isHearted ? 'Liked' : 'Like'}</Button>

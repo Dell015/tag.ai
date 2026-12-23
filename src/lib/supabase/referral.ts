@@ -4,27 +4,12 @@ import { getBrowserClient } from '@/lib/supabase/browser';
 export const REF_KEY = 'tagai-ref';
 export const REFERRAL_COINS = 30;
 
-export async function claimReferral(code: string): Promise<boolean> {
+/** Null when the server could not be reached, so the code is kept and tried again later. */
+export async function claimReferral(code: string): Promise<boolean | null> {
   const sb = getBrowserClient();
-  if (!sb) return false;
-  const { data } = await sb.rpc('claim_referral' as never, { p_code: code } as never);
-  return data === true;
-}
-
-/** A game just finished: if this player was invited, the server notes it and pays both sides once their account is an hour old (migration 045). */
-export async function rewardReferral(): Promise<boolean> {
-  const sb = getBrowserClient();
-  if (!sb) return false;
-  const { data } = await sb.rpc('reward_referral' as never);
-  return data === true;
-}
-
-/** Pays a finished first game that was waiting for the hour to pass. Called once when the app opens. */
-export async function settleReferral(): Promise<boolean> {
-  const sb = getBrowserClient();
-  if (!sb) return false;
-  const { data } = await sb.rpc('settle_referral' as never);
-  return data === true;
+  if (!sb) return null;
+  const { data, error, status } = await sb.rpc('claim_referral' as never, { p_code: code } as never);
+  return error && status === 0 ? null : data === true;
 }
 
 export async function myReferrals(): Promise<{ code: string; joined: number; paid: number } | null> {

@@ -25,12 +25,21 @@ const sizeFor = (n: number) => (n < 55 ? 3.4 : n < 100 ? 2.9 : n < 150 ? 2.2 : 1
 function CardBody({ children, watch }: { children: React.ReactNode; watch: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
-  const check = () => { const el = ref.current; if (el) setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 8); };
-  useEffect(() => { check(); }, [watch]);
+  const [long, setLong] = useState(false);
+  const check = () => { const el = ref.current; if (el) { setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 8); if (el.scrollHeight - el.clientHeight > 8) setLong(true); } };
+  // Looks again when the card's own tool adds a result, and when the phone turns.
+  useEffect(() => {
+    setLong(false); check();
+    const el = ref.current?.firstElementChild;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const o = new ResizeObserver(check); o.observe(el);
+    return () => o.disconnect();
+  }, [watch]);
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <div ref={ref} onScroll={check} className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-none"><div className="my-auto py-2">{children}</div></div>
-      {more && <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-current/0 to-transparent pt-8 text-center text-sm font-extrabold"><span className="rounded-full bg-bg px-3 py-1 text-text">Scroll for more</span></div>}
+      <div ref={ref} onScroll={check} tabIndex={long ? 0 : undefined} className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-none"><div className="my-auto py-2">{children}</div></div>
+      {/* Its own line under the text, so it never covers a word. It keeps its place after scrolling, so nothing jumps. */}
+      {long && <p aria-hidden className={cn('shrink-0 pt-1 text-center text-sm font-extrabold transition-opacity', !more && 'opacity-0')}>Scroll for more</p>}
     </div>
   );
 }
@@ -48,7 +57,6 @@ export function PlayCard({ card, revealed, onReveal, onDone, onRule, nonDrinking
   players?: number;
 }) {
   const swipe = useSettingsStore((st) => st.swipe);
-  const showPips = useSettingsStore((st) => st.showPips);
   const backId = useShopStore((st) => st.equipped.back);
   const back = cardBack(backId ? itemById(backId)?.value : undefined);
   const x = useMotionValue(0);
@@ -66,7 +74,7 @@ export function PlayCard({ card, revealed, onReveal, onDone, onRule, nonDrinking
 
   if (!revealed) {
     return (
-      <motion.button key={`back-${card.id}`} {...paint} onClick={() => { haptic('tap'); onReveal(); }} aria-label="Reveal card"
+      <motion.button key={`back-${card.id}`} {...paint} onClick={() => { haptic('tap'); onReveal(); }}
         initial={{ opacity: 0, x: 150, y: -50, rotate: 9 }} animate={{ opacity: 1, x: 0, y: 0, rotate: 0 }} whileTap={{ scale: 0.98 }}
         transition={{ type: 'spring', stiffness: 210, damping: 22 }}
         style={{ ...back.style, '--trim-a': 'var(--on-accent)', '--trim-b': 'var(--accent)' } as React.CSSProperties}
@@ -100,18 +108,13 @@ export function PlayCard({ card, revealed, onReveal, onDone, onRule, nonDrinking
       <motion.span style={{ opacity: doneOpacity }} className="sign pointer-events-none absolute right-5 top-8 rounded-lg border-4 border-current px-3 py-1 text-xl">Next</motion.span>
       <motion.span style={{ opacity: nextOpacity }} className="sign pointer-events-none absolute left-5 top-8 rounded-lg border-4 border-current px-3 py-1 text-xl">Next</motion.span>
 
-      <div className="flex min-h-0 flex-1 flex-col p-6">
+      <div className="flex min-h-0 flex-1 flex-col p-6 [@media(max-height:700px)]:p-5">
         <div className="flex items-center justify-between text-base font-bold">
-          {wild ? <span className="flex items-center"><span className="sign text-xl">Wild card</span><InfoTip k="wild" /></span> : <span className="flex min-w-0 flex-col"><span className="sign text-xl">{cardLabel(card)}</span><span className="mt-1 text-sm font-bold opacity-75">{deckName ?? card.category.replace(/_/g, ' ')}{card.adult ? ', 18+' : ''}</span></span>}
-          {!wild && showPips && (
-            <span className="flex gap-1" role="img" aria-label={`Intensity ${card.intensity} of 5`}>
-              {[1, 2, 3, 4, 5].map((i) => <span key={i} className={cn('h-3 w-3 rounded-sm border-2 border-current', i <= card.intensity ? 'bg-current' : 'opacity-40')} />)}
-            </span>
-          )}
+          {wild ? <span className="flex items-center"><span className="sign text-xl">Wild card</span><InfoTip k="wild" /></span> : <span className="flex min-w-0 flex-col"><span className="sign text-xl">{cardLabel(card)}</span><span className="mt-1 text-sm font-bold">{deckName ?? card.category.replace(/_/g, ' ')}{card.adult ? ', 18+' : ''}{card.by ? `, by ${card.by}` : ''}</span></span>}
         </div>
         {wild ? (
           <CardBody watch={card.id}>
-            <h2 className="display text-[4.2rem] leading-[0.9]">{wild.title}</h2>
+            <h2 className="display leading-[0.9]" style={{ fontSize: 'calc(4.2rem * var(--card-scale, 1))' }}>{wild.title}</h2>
             <p className="mt-4 text-balance text-2xl font-bold leading-snug">{wildDescription(card.wildCardType!, nonDrinking)}</p>
             <WildExtras key={card.id} type={card.wildCardType!} prompt={wildDescription(card.wildCardType!, nonDrinking)} nonDrinking={nonDrinking} players={players} />
           </CardBody>

@@ -37,7 +37,7 @@ export function BottomNav() {
   const path = usePathname();
   const items = useNavItems();
   const [small, setSmall] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     const arm = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setSmall(true), IDLE_MS); };

@@ -29,7 +29,6 @@ export interface Settings {
   swipe: boolean;
   undoSeconds: 3 | 5 | 8;
   confirmTrash: boolean;
-  showPips: boolean;
   leftHanded: boolean;
   // Display
   textSize: TextSize;
@@ -57,7 +56,6 @@ export const DEFAULT_SETTINGS: Settings = {
   swipe: true,
   undoSeconds: 5,
   confirmTrash: false,
-  showPips: true,
   leftHanded: false,
   textSize: 'normal',
   motion: 'system',

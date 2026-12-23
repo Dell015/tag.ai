@@ -7,8 +7,8 @@ import { useProfileStore } from '@/stores/profile-store';
 import { findCard } from '@/lib/data/card-pool';
 import { useAdultOn } from '@/lib/adult';
 import { CATEGORIES, categoryLabel } from './common';
-import { Fold, IntensityBars } from './parts';
-import { CATEGORY_GROUPS, intensityCounts } from '@/lib/data/taxonomy';
+import { Fold } from './parts';
+import { CATEGORY_GROUPS } from '@/lib/data/taxonomy';
 
 export function SavedList() {
   const ids = useProfileStore((s) => s.savedCardIds);
@@ -36,7 +36,7 @@ export function SavedList() {
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="display text-3xl" style={{ lineHeight: 1.05 }}>{fillDrink(c!.text, false)}</p>
-                  <p className="mt-2 text-base text-muted">{categoryLabel(c!.category)}, intensity {c!.intensity} of 5</p>
+                  <p className="mt-2 text-base text-muted">{categoryLabel(c!.category)}</p>
                   <button onClick={() => unsave(c!.id)} className="mt-1 h-tap text-base font-extrabold text-muted">Remove</button>
                 </div>
               </div>
@@ -72,7 +72,7 @@ export function SavedList() {
                   const list = cards.filter((c) => c!.category === cat);
                   if (list.length === 0) return null;
                   return (
-                    <Fold key={cat} level={1} title={categoryLabel(cat)} count={list.length} defaultOpen right={<IntensityBars values={intensityCounts(list as { intensity: number }[])} className="text-muted" />}>
+                    <Fold key={cat} level={1} title={categoryLabel(cat)} count={list.length} defaultOpen>
                       <ul>{list.map(row)}</ul>
                     </Fold>
                   );
