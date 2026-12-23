@@ -9,9 +9,11 @@ import { ToastHost } from "@/components/ui/Toast";
 import { MotionProvider } from "@/components/ui/MotionProvider";
 import { AuthSync } from "@/components/AuthSync";
 import { AgeGateOverlay } from "@/components/AgeGateOverlay";
+import { BlockedNotice } from "@/components/BlockedNotice";
 import { BrandIntro } from "@/components/brand/BrandIntro";
 import { SwRegister } from "@/components/ui/SwRegister";
 import { InstallPrompt } from "@/components/InstallPrompt";
+import { ErrorLog } from "@/components/ErrorLog";
 
 const SITE = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
@@ -45,11 +47,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="antialiased">
         {/* A solid strip at the very top. iOS 26 blurs the clock and battery of a Home Screen app unless the page has one (D100). */}
         <div aria-hidden className="status-strip" />
+        <ErrorLog />
         <StoreHydrator />
         <AuthSync />
         <SettingsApplier />
         <MotionProvider><div className="mx-auto min-h-dvh w-full">{children}</div></MotionProvider>
         <AgeGateOverlay />
+        <BlockedNotice />
         <BrandIntro />
         <OfflineBanner />
         <SwRegister />

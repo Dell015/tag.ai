@@ -3,7 +3,9 @@ import { useAccountStore } from '@/stores/account-store';
 import { signOutServer } from '@/lib/supabase/account';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
-import { Button, ConfirmSheet, InfoTip, ListRow, Plate, Screen, Section, SegmentedControl, Sheet, TextField, Toggle } from '@/components/ui';
+import { Button, ConfirmSheet, InfoTip, ListRow, Plate, Screen, Section, SegmentedControl, Sheet, TextField, Toggle, toast } from '@/components/ui';
+import { DeleteAccount } from '@/components/DeleteAccount';
+import { BUILD } from '@/lib/build';
 import { TopicPicker } from '@/components/TopicPicker';
 import type { InfoKey } from '@/lib/copy/info';
 import { MAX_CUSTOM_RULES } from '@/lib/game/setup-options';
@@ -11,7 +13,6 @@ import { useSettingsStore, type MotionPref, type TextSize } from '@/stores/setti
 import { useProfileStore } from '@/stores/profile-store';
 import { useWalletStore } from '@/stores/wallet-store';
 
-const BUILD = 'a1';
 /** Where feedback emails go. Change this when the TagAi domain has a mailbox. */
 import { CONTACT_EMAIL as FEEDBACK_EMAIL } from '@/lib/contact';
 
@@ -29,7 +30,7 @@ function Block({ label, hint, children }: { label: string; hint?: string; childr
   );
 }
 
-function ToggleRow({ label, hint, info, k }: { label: string; hint?: string; info?: InfoKey; k: 'vibration' | 'sounds' | 'keepAwake' | 'swipe' | 'confirmTrash' | 'showPips' | 'leftHanded' | 'highContrast' | 'nonDrinkingDefault' | 'testPurchases' }) {
+function ToggleRow({ label, hint, info, k }: { label: string; hint?: string; info?: InfoKey; k: 'vibration' | 'sounds' | 'keepAwake' | 'swipe' | 'confirmTrash' | 'leftHanded' | 'highContrast' | 'nonDrinkingDefault' | 'testPurchases' }) {
   const v = useSettingsStore((s) => s[k]);
   const set = useSettingsStore((s) => s.set);
   return <ListRow label={label} hint={hint} right={<>{info && <InfoTip k={info} />}<Toggle checked={v} onChange={(x) => set(k, x)} label={label} /></>} />;
@@ -39,10 +40,13 @@ export default function SettingsPage() {
   const router = useRouter();
   const s = useSettingsStore();
   const signOut = useProfileStore((p) => p.signOut);
-  const connected = useAccountStore((a) => a.status === 'signedIn');
+  const status = useAccountStore((a) => a.status);
+  const hasAccount = status === 'signedIn' || status === 'offline';
   const trashedCount = useProfileStore((p) => p.trashedCardIds.length);
   const [rule, setRule] = useState('');
-  const [ask, setAsk] = useState<null | 'profile'>(null);
+  const [ask, setAsk] = useState<null | 'profile' | 'delete'>(null);
+  /** Signing out and deleting both need the server, or the phone and the account would disagree. */
+  const needNet = (then: () => void) => () => { if (status === 'offline') toast('No connection. Try again later.', { tone: 'warn' }); else then(); };
   const [sheet, setSheet] = useState<null | 'topics' | 'rules'>(null);
 
   return (
@@ -67,7 +71,6 @@ export default function SettingsPage() {
           <SegmentedControl<'3' | '5' | '8'> label="Undo time" value={String(s.undoSeconds) as '3' | '5' | '8'} onChange={(v) => s.set('undoSeconds', Number(v) as 3 | 5 | 8)} options={[{ id: '3', label: '3 s' }, { id: '5', label: '5 s' }, { id: '8', label: '8 s' }]} />
         </Block>
         <ToggleRow k="confirmTrash" label="Confirm before trashing" hint="Ask before trashing a card." />
-        <ToggleRow k="showPips" label="Show intensity" hint="More filled squares means a bolder card." />
         <ToggleRow k="leftHanded" label="Left-handed layout" hint="Flips the button order." />
       </Group>
 
@@ -83,7 +86,8 @@ export default function SettingsPage() {
 
       <Group title="Your cards and account">
         <ListRow icon="trash" tone="orange" label="Trashed cards" hint="Bring cards back here." value={trashedCount} href="/me/settings/trashed" />
-        <ListRow label={connected ? 'Sign out' : 'Reset profile'} hint={connected ? 'Your coins and cards stay in your account.' : 'Removes your name and coins from this phone.'} danger onClick={() => setAsk('profile')} />
+        <ListRow label={hasAccount ? 'Sign out' : 'Reset profile'} hint={hasAccount ? 'Your coins and cards stay in your account.' : 'Removes your name and coins from this phone.'} danger={!hasAccount} onClick={needNet(() => setAsk('profile'))} />
+        {hasAccount && <ListRow label="Delete account" hint="Removes your account and coins for good." danger onClick={needNet(() => setAsk('delete'))} />}
       </Group>
 
       <Group title="About">
@@ -115,7 +119,8 @@ export default function SettingsPage() {
           )}
       </Sheet>
 
-      <ConfirmSheet open={ask === 'profile'} title={connected ? 'Sign out?' : 'Reset your profile?'} body={connected ? 'Your coins and liked cards stay in your account.' : 'Your name, coins, liked and trashed cards on this phone are removed.'} confirmLabel={connected ? 'Sign out' : 'Reset profile'} danger onConfirm={() => { if (connected) { void signOutServer().then(() => router.replace('/welcome')); return; } useWalletStore.getState().clear(); signOut(); router.replace('/welcome'); }} onClose={() => setAsk(null)} />
+      <ConfirmSheet open={ask === 'profile'} title={hasAccount ? 'Sign out?' : 'Reset your profile?'} body={hasAccount ? 'Your coins and liked cards stay in your account.' : 'Your name, coins, liked and trashed cards on this phone are removed.'} confirmLabel={hasAccount ? 'Sign out' : 'Reset profile'} danger onConfirm={() => { if (hasAccount) { void signOutServer().then(() => router.replace('/welcome')); return; } useWalletStore.getState().clear(); signOut(); router.replace('/welcome'); }} onClose={() => setAsk(null)} />
+      <DeleteAccount open={ask === 'delete'} onClose={() => setAsk(null)} />
     </Screen>
   );
 }

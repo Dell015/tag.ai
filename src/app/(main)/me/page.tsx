@@ -24,12 +24,14 @@ export default function MePage() {
   const [name, setName] = useState(profile.username);
   const [editing, setEditing] = useState(false);
 
-  const connected = useAccountStore((a) => a.status === 'signedIn');
+  const status = useAccountStore((a) => a.status);
+  const connected = status === 'signedIn';
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
   /** Saves name and look. With an account it goes to the server, so it survives signing in on another phone. */
   const save = async (next: { username?: string; avatar?: string }) => {
+    if (status === 'offline') { toast('No connection. Try again later.', { tone: 'warn' }); setName(profile.username); return false; }
     const username = next.username ?? profile.username;
     const avatar = next.avatar ?? profile.avatar;
     if (connected) {
@@ -75,9 +77,9 @@ export default function MePage() {
 
       <p className="mt-1 text-sm text-muted">Other players see this.</p>
 
-      <Link href="/me/wallet" aria-label="Balance, open your wallet" className="mt-5 flex items-center justify-between rounded-2xl border-b-4 border-black/35 bg-[#FFC72C] px-5 py-4 text-[#181310] active:translate-y-px">
+      <Link href="/me/wallet" className="mt-5 flex items-center justify-between rounded-2xl border-b-4 border-black/35 bg-[#FFC72C] px-5 py-4 text-[#181310] active:translate-y-px">
         <div>
-          <p className="text-sm font-extrabold">Your coins</p>
+          <p className="text-sm font-extrabold">Your coins<span className="sr-only">, open your wallet</span></p>
           <CoinAmount value={profile.coins} className="display text-[2.6rem]" />
         </div>
         <CoinStack count={stackFor(profile.coins)} size={72} />

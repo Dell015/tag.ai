@@ -45,7 +45,7 @@ export default function LeaderboardPage() {
       {posts && cards.length === 0 ? (
         <div className="mt-6">
           <EmptyState art={<Spot name="bubble" />} title="No rankings yet." body="Cheer cards in the Cards tab to start one." />
-          <Link href="/cards" className="mt-4 block text-center font-bold underline">Open Cards</Link>
+          <Link href="/cards" className="mt-2 block py-3 text-center font-bold underline">Open Cards</Link>
         </div>
       ) : (
         <>

@@ -9,6 +9,10 @@ import { adminCardReports, adminDismissReports, adminPhotos, adminResolveCard, a
 import { Avatar } from '@/components/ui';
 import { CardReview } from '@/components/admin/CardReview';
 import { AuditLog } from '@/components/admin/AuditLog';
+import { Stats } from '@/components/admin/Stats';
+import { Errors } from '@/components/admin/Errors';
+import { BlockSheet, Players } from '@/components/admin/Players';
+import { Monthly } from '@/components/admin/Monthly';
 import { useAccountStore } from '@/stores/account-store';
 import { useHydrated } from '@/lib/hydration';
 import { refreshContent } from '@/lib/content-sync';
@@ -22,8 +26,8 @@ import { DECLINE_REASONS, declineText } from '@/lib/data/decline-reasons';
 import { DECK_BY_ID, type DeckId } from '@/lib/game/decks';
 import type { CardCategory } from '@/types/game';
 
-type Tab = 'review' | 'queue' | 'pay' | 'audit' | 'cards' | 'words' | 'coins' | 'codes' | 'photos' | 'mail';
-const TABS: { id: Tab; label: string }[] = [{ id: 'review', label: 'Review cards' }, { id: 'queue', label: 'Queue' }, { id: 'pay', label: 'Payments' }, { id: 'audit', label: 'Audit log' }, { id: 'cards', label: 'Cards' }, { id: 'words', label: 'Words' }, { id: 'coins', label: 'Coins' }, { id: 'codes', label: 'Codes' }, { id: 'photos', label: 'Photos' }, { id: 'mail', label: 'Mail' }];
+type Tab = 'review' | 'queue' | 'players' | 'monthly' | 'pay' | 'audit' | 'cards' | 'words' | 'coins' | 'codes' | 'photos' | 'mail' | 'stats' | 'errors';
+const TABS: { id: Tab; label: string }[] = [{ id: 'review', label: 'Review cards' }, { id: 'queue', label: 'Queue' }, { id: 'players', label: 'Players' }, { id: 'monthly', label: 'Monthly deck' }, { id: 'pay', label: 'Payments' }, { id: 'stats', label: 'Stats' }, { id: 'errors', label: 'Errors' }, { id: 'audit', label: 'Audit log' }, { id: 'cards', label: 'Cards' }, { id: 'words', label: 'Words' }, { id: 'coins', label: 'Coins' }, { id: 'codes', label: 'Codes' }, { id: 'photos', label: 'Photos' }, { id: 'mail', label: 'Mail' }];
 
 const CATEGORIES: { id: CardCategory; label: string }[] = [
   { id: 'hot_takes', label: 'Hot takes' }, { id: 'hypotheticals', label: 'Hypotheticals' }, { id: 'memories', label: 'Memories' },
@@ -36,6 +40,7 @@ const kindLabel = (k: string) => KIND_META[k as CardKind]?.label ?? k;
 function ReportedPlayers() {
   const [items, setItems] = useState<ReportedPlayer[] | null>(null);
   const [ask, setAsk] = useState<ReportedPlayer | null>(null);
+  const [block, setBlock] = useState<ReportedPlayer | null>(null);
   const load = useCallback(async () => { const r = await adminPlayerReports(); setItems(r.ok ? r.data ?? [] : []); }, []);
   useEffect(() => { void load(); }, [load]);
   if (!items || items.length === 0) return null;
@@ -60,6 +65,7 @@ function ReportedPlayers() {
             {p.postBody && <p className="mt-1 text-base text-muted">Card: {p.postBody}</p>}
             <div className="mt-3 flex flex-wrap gap-2">
               {p.avatar.startsWith('p:') && <Button variant="danger" onClick={() => setAsk(p)}>Remove photo</Button>}
+              <Button variant="danger" onClick={() => setBlock(p)}>Block player</Button>
               <Button variant="secondary" onClick={() => void adminDismissReports(p.userId).then((r) => done(r, 'Dismissed'))}>Dismiss</Button>
             </div>
           </li>
@@ -67,6 +73,7 @@ function ReportedPlayers() {
       </ul>
       <ConfirmSheet open={!!ask} title="Remove this photo?" body={ask ? `${ask.name} goes back to a colour and the file is deleted. They are not told.` : ''} confirmLabel="Remove photo" danger
         onConfirm={() => { if (ask) void adminRemovePhoto(ask.userId).then((r) => done(r, 'Photo removed')); }} onClose={() => setAsk(null)} />
+      <BlockSheet player={block} onClose={() => setBlock(null)} onDone={() => void load()} />
     </section>
   );
 }
@@ -135,6 +142,7 @@ function ReportedCards() {
 
 function ReportedPosts() {
   const [items, setItems] = useState<ReportedPost[] | null>(null);
+  const [block, setBlock] = useState<{ userId: string; name: string } | null>(null);
   const load = useCallback(async () => { const r = await adminReportedPosts(); setItems(r.ok ? r.data ?? [] : []); }, []);
   useEffect(() => { void load(); }, [load]);
   if (!items || items.length === 0) return null;
@@ -151,13 +159,15 @@ function ReportedPosts() {
           <li key={p.id} className="rounded-2xl border-2 border-line/60 bg-panel p-4">
             <p className="flex items-center gap-2 text-sm font-bold text-muted">{p.authorName}, {p.kind}, {p.deckId}<Badge tone={p.hidden ? 'accent' : 'line'}>{p.hidden ? 'Hidden' : `${p.reports} report`}</Badge></p>
             <p className="mt-2 text-lg">{p.body}</p>
-            <div className="mt-3 flex gap-2">
+            <div className="mt-3 flex flex-wrap gap-2">
               <Button variant="secondary" onClick={() => void act(() => adminRestorePost(p.id), 'Restored')}>Restore</Button>
               <Button variant="danger" onClick={() => void act(() => deletePost(p.id), 'Deleted')}>Delete</Button>
+              {p.authorId && <Button variant="danger" onClick={() => setBlock({ userId: p.authorId as string, name: p.authorName })}>Block player</Button>}
             </div>
           </li>
         ))}
       </ul>
+      <BlockSheet player={block} onClose={() => setBlock(null)} onDone={() => void load()} />
     </section>
   );
 }
@@ -342,7 +352,9 @@ function Payments() {
     void load();
   };
   if (!rows) return <p className="text-base text-muted">Loading.</p>;
-  const pending = rows.filter((r) => r.status === 'pending');
+  const pending = rows.filter((r) => r.status === 'pending' && r.via !== 'paymongo');
+  // Pages opened at PayMongo and not paid. They confirm themselves; adding coins by hand is only for when that failed.
+  const online = rows.filter((r) => r.status === 'pending' && r.via === 'paymongo');
   const handled = rows.filter((r) => r.status !== 'pending');
   return (
     <div>
@@ -363,11 +375,20 @@ function Payments() {
           ))}
         </ul>
       )}
+      {online.length > 0 && (
+        <details className="mt-6 rounded-xl border-2 border-line p-3">
+          <summary className="cursor-pointer text-lg font-extrabold">Started online, not paid: {online.length}</summary>
+          <p className="mt-2 text-base text-muted">PayMongo confirms these by itself. Add coins by hand only if PayMongo shows the payment as paid.</p>
+          <ul className="mt-2 divide-y divide-line/60">
+            {online.map((r) => <li key={r.id} className="flex items-center justify-between gap-3 py-2 text-base"><span><b>{r.ref}</b>, ₱{r.price_php}, {r.username ?? r.email}, {ago(r.created_at)}</span><button className="min-h-tap shrink-0 font-bold underline" onClick={() => setAsk(r)}>Add coins</button></li>)}
+          </ul>
+        </details>
+      )}
       {handled.length > 0 && (
         <>
           <h3 className="mt-6 text-xl font-extrabold">Last 7 days</h3>
           <ul className="mt-2 divide-y divide-line/60">
-            {handled.map((r) => <li key={r.id} className="py-2 text-base"><b>{r.ref}</b> {r.status === 'rejected' ? 'declined' : r.status}, ₱{r.price_php}, {r.username ?? r.email}, {ago(r.created_at)}{r.reject_reason && <span className="block text-sm text-muted">{r.reject_reason}</span>}</li>)}
+            {handled.map((r) => <li key={r.id} className="py-2 text-base"><b>{r.ref}</b> {r.status === 'rejected' ? 'declined' : r.status}{r.via === 'paymongo' ? ' online' : ''}, ₱{r.price_php}, {r.username ?? r.email}, {ago(r.created_at)}{r.reject_reason && <span className="block text-sm text-muted">{r.reject_reason}</span>}</li>)}
           </ul>
         </>
       )}
@@ -381,7 +402,7 @@ function Payments() {
       <Sheet open={!!declining} onClose={() => setDeclining(null)} title={declining ? `Decline ${declining.ref}?` : undefined}>
         {declining && (
           <>
-            <p className="-mt-2 text-base text-muted">₱{declining.price_php} for {declining.coins} coins, {declining.username ?? declining.email}. Pick why. They get it in their inbox and the Shop, with what to do next.</p>
+            <p className="text-base text-muted">₱{declining.price_php} for {declining.coins} coins, {declining.username ?? declining.email}. Pick why. They get it in their inbox and the Shop, with what to do next.</p>
             <div className="mt-4 flex flex-wrap gap-2">
               {DECLINE_REASONS.map((d) => <Chip key={d.id} selected={why === d.id} onClick={() => setWhy(why === d.id ? null : d.id)}>{d.label}</Chip>)}
             </div>
@@ -541,7 +562,7 @@ export default function AdminPage() {
         <Select label="Section" value={tab} onChange={(e) => setTab(e.target.value as Tab)} options={TABS} />
       </div>
       <div className="mt-4">{tab === 'review' ? <CardReview /> : tab === 'queue' ? <><ReportedPlayers /><ReportedCards />
-      <ReportedPosts /><Queue /></> : tab === 'pay' ? <Payments /> : tab === 'audit' ? <AuditLog /> : tab === 'cards' ? <Cards /> : tab === 'coins' ? <Coins /> : tab === 'codes' ? <Codes /> : tab === 'photos' ? <Photos /> : tab === 'mail' ? <Mail /> : <Words />}</div>
+      <ReportedPosts /><Queue /></> : tab === 'players' ? <Players /> : tab === 'monthly' ? <Monthly /> : tab === 'pay' ? <Payments /> : tab === 'audit' ? <AuditLog /> : tab === 'cards' ? <Cards /> : tab === 'coins' ? <Coins /> : tab === 'codes' ? <Codes /> : tab === 'photos' ? <Photos /> : tab === 'mail' ? <Mail /> : tab === 'stats' ? <Stats /> : tab === 'errors' ? <Errors /> : <Words />}</div>
     </Screen>
   );
 }

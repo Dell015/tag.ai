@@ -79,3 +79,35 @@ export async function adminResolveCard(cardId: string, retire: boolean): Promise
   const { error } = await sb.rpc('admin_resolve_card' as never, { p_card: cardId, p_retire: retire } as never);
   return error ? { ok: false, error: text(error) } : { ok: true };
 }
+
+// ─── Players and blocking (migration 048) ────────────────────────────────────
+
+export const BLOCK_REASONS = ['Rude or hateful', 'Bullying or harassment', 'Spam', 'Fake payments', 'Coin farming', 'Under 18'] as const;
+
+export interface AdminPlayer {
+  userId: string; name: string | null; avatar: string; code: string; email: string; createdAt: string;
+  coins: number; admin: boolean; reports: number; posts: number; blockedAt: string | null; reason: string | null;
+}
+
+/** By nickname, email or code. Empty text lists blocked players, then the newest accounts. */
+export async function adminFindPlayers(query: string): Promise<Result<AdminPlayer[]>> {
+  const sb = getBrowserClient();
+  if (!sb) return noClient;
+  const { data, error } = await sb.rpc('admin_find_players' as never, { p_q: query.trim().slice(0, 80) || null } as never);
+  return error ? { ok: false, error: text(error) } : { ok: true, data: (data ?? []) as unknown as AdminPlayer[] };
+}
+
+/** Signs the player out everywhere, hides their cards and keeps them out. They see the reason. */
+export async function adminBlockPlayer(userId: string, reason: string): Promise<Result> {
+  const sb = getBrowserClient();
+  if (!sb) return noClient;
+  const { error } = await sb.rpc('admin_block_player' as never, { p_user: userId, p_reason: reason } as never);
+  return error ? { ok: false, error: text(error) } : { ok: true };
+}
+
+export async function adminUnblockPlayer(userId: string): Promise<Result> {
+  const sb = getBrowserClient();
+  if (!sb) return noClient;
+  const { error } = await sb.rpc('admin_unblock_player' as never, { p_user: userId } as never);
+  return error ? { ok: false, error: text(error) } : { ok: true };
+}

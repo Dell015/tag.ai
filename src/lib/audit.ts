@@ -21,11 +21,11 @@ export const AREAS: { id: string; label: string; icon: IconName; paint: 'blue' |
 export const areaOf = (id: string) => AREAS.find((a) => a.id === id) ?? AREAS[0];
 
 const ACTION_LABELS: Record<string, string> = {
-  'coins.pot': 'Pot paid', 'coins.refund': 'Pot refund', 'coins.shop': 'Shop purchase', 'coins.purchase': 'Coin purchase', 'coins.topup': 'Coins added',
-  'payment.requested': 'Payment requested', 'payment.paid': 'Payment confirmed', 'payment.rejected': 'Payment rejected', 'payment.cancelled': 'Payment cancelled', 'payment.receipt': 'Receipt uploaded',
-  'player.joined': 'Joined', 'player.adult_confirmed': 'Confirmed 18+', 'player.renamed': 'Renamed',
+  'coins.welcome': 'Welcome gift', 'coins.referral': 'Invite reward', 'coins.voucher': 'Code redeemed', 'coins.pot': 'Pot paid', 'coins.refund': 'Pot refund', 'coins.shop': 'Shop purchase', 'coins.purchase': 'Coin purchase', 'coins.topup': 'Coins added', 'coins.reward': 'Writer reward',
+  'payment.requested': 'Payment requested', 'payment.paid': 'Payment confirmed', 'payment.rejected': 'Payment rejected', 'payment.cancelled': 'Payment cancelled', 'payment.receipt': 'Receipt uploaded', 'payment.problem': 'Payment needs a look',
+  'player.joined': 'Joined', 'player.adult_confirmed': 'Confirmed 18+', 'player.renamed': 'Renamed', 'player.deleted': 'Account deleted', 'player.blocked': 'Player blocked', 'player.unblocked': 'Player unblocked',
   'suggestion.sent': 'Card suggested', 'suggestion.approved': 'Suggestion approved', 'suggestion.rejected': 'Suggestion rejected',
-  'card.added': 'Card added', 'card.retired': 'Card retired', 'card.approved': 'Card approved', 'card.pending': 'Card set to pending',
+  'card.added': 'Card added', 'card.retired': 'Card retired', 'card.approved': 'Card approved', 'card.pending': 'Card set to pending', 'card.monthly': 'Monthly deck published',
   'post.created': 'Post created', 'post.hidden': 'Post hidden', 'post.restored': 'Post restored', 'post.deleted': 'Post deleted', 'post.reported': 'Post reported',
   'message.sent': 'Message sent', 'message.claimed': 'Gift claimed',
   'word.added': 'Word blocked', 'word.removed': 'Word unblocked',
