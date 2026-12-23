@@ -6,8 +6,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { safeStorage } from '@/lib/storage';
-import { isConnected } from '@/stores/account-store';
-import { setCardMark } from '@/lib/supabase/account';
+import { markCard } from '@/lib/supabase/marks';
 
 export const WELCOME_COINS = 30;
 
@@ -68,22 +67,22 @@ export const useProfileStore = create<ProfileState>()(
         if (profile) set({ profile: { ...profile, ...patch } });
       },
 
-      // When signed in, saved and trashed cards are also written to the server (own rows only).
+      // With an account, saved and trashed cards are also written to the server (own rows only), or kept for later when there is no internet.
       saveCard: (id) => {
         set((s) => (s.savedCardIds.includes(id) ? s : { savedCardIds: [...s.savedCardIds, id] }));
-        if (isConnected()) void setCardMark('saved_cards', id, true);
+        markCard(get().profile?.id, 'saved_cards', id, true);
       },
       unsaveCard: (id) => {
         set((s) => ({ savedCardIds: s.savedCardIds.filter((c) => c !== id) }));
-        if (isConnected()) void setCardMark('saved_cards', id, false);
+        markCard(get().profile?.id, 'saved_cards', id, false);
       },
       trashCard: (id) => {
         set((s) => (s.trashedCardIds.includes(id) ? s : { trashedCardIds: [...s.trashedCardIds, id] }));
-        if (isConnected()) void setCardMark('trashed_cards', id, true);
+        markCard(get().profile?.id, 'trashed_cards', id, true);
       },
       untrashCard: (id) => {
         set((s) => ({ trashedCardIds: s.trashedCardIds.filter((c) => c !== id) }));
-        if (isConnected()) void setCardMark('trashed_cards', id, false);
+        markCard(get().profile?.id, 'trashed_cards', id, false);
       },
       markHintsSeen: () => set({ hasSeenHints: true }),
       signOut: () => set({ profile: null, savedCardIds: [], trashedCardIds: [], hasSeenHints: false }),

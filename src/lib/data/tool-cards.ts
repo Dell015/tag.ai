@@ -73,7 +73,7 @@ const ROWS: Row[] = [
 
   // Vote, everyone points at once
   { kind: 'vote', intensity: 1, text: 'Who here has the best laugh? Count down and point. The winner picks someone to {drink}.', tool: { seconds: 3 } },
-  { kind: 'vote', intensity: 1, text: 'Who here would win a singing contest? The winner picks someone to {drink}.', tool: { seconds: 3 } },
+  { kind: 'vote', intensity: 2, text: 'Who here would win a singing contest? The winner picks someone to {drink}.', tool: { seconds: 3 } },
   { kind: 'vote', intensity: 2, text: 'Who here is most likely to be late to their own wedding? Most votes: {drink}.', tool: { seconds: 3 } },
   { kind: 'vote', intensity: 2, text: 'Who here is the best cook? The winner picks a player to {drink}.', tool: { seconds: 3 } },
   { kind: 'vote', intensity: 3, text: 'Who here is most likely to forget a friend\'s birthday? Most votes: {drink}.', tool: { seconds: 3 } },

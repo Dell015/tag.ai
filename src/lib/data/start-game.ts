@@ -6,7 +6,6 @@ import { DECK_BY_ID } from '@/lib/game/decks';
 import { useShopStore } from '@/stores/shop-store';
 import { useGameStore } from '@/stores/game-store';
 import { useProfileStore } from '@/stores/profile-store';
-import { useWalletStore } from '@/stores/wallet-store';
 import { isPotValid, gameBasket, basketCost, basketCards } from '@/lib/game/pot';
 import { basketNames, type Basket } from '@/lib/game/decks';
 import { buildBasketQueue, buildPoolQueue, modeForBasket } from '@/lib/game/card-queue-builder';
@@ -83,11 +82,9 @@ export function startGame(room: Room, trashedCardIds: string[], opts2: { keepSta
     ? buildPoolQueue({ pool: sourceCards(plan.source), count: plan.cards, ...opts })
     : buildBasketQueue({ basket, ...opts }, buildLibrary());
   if (queue.cards.length === 0) return false;
-  const paid = free ? 0 : total;
 
   useGameStore.getState().initializeBasket(queue, plan.source || plan.picks ? 'barkada' : modeForBasket(basket));
-  if (paid > 0) useWalletStore.getState().apply('pot', -paid, 'Cards for a TagAi game');
-  useGameStore.getState().fundPot(paid);
+  useGameStore.getState().fundPot(0);
   useGameStore.setState({
     turnRotation: {
       players: players.map((p) => ({ id: p.userId, name: p.displayName, avatarUrl: p.avatarUrl, turnOrder: p.turnOrder })),

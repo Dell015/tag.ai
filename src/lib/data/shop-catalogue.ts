@@ -4,7 +4,7 @@
 export type ShopKind = 'coins' | 'deck' | 'tool' | 'frame' | 'back' | 'theme';
 
 export interface CoinPackage { id: string; name: string; price: number; coins: number; bonus?: number; badge?: string }
-export interface ShopItem { id: string; kind: Exclude<ShopKind, 'coins'>; name: string; price: number; description: string; value?: string; /** Hidden in the Shop unless 18+ cards are on. */ adult?: boolean }
+export interface ShopItem { id: string; kind: Exclude<ShopKind, 'coins'>; name: string; price: number; description: string; value?: string; /** Hidden in the Shop unless 18+ cards are on. */ adult?: boolean; /** Given, never sold: only shown to players who have it. */ gift?: boolean }
 
 /** Beta prices. The database holds the same numbers (coin_packages, migration 015): change both together. */
 export const COIN_PACKAGES: CoinPackage[] = [
@@ -27,6 +27,8 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'frame-stripe', kind: 'frame', name: 'Stripe frame', price: 10, description: 'A striped ring around your avatar.', value: 'stripe' },
   { id: 'frame-dots', kind: 'frame', name: 'Dots frame', price: 10, description: 'A dotted ring around your avatar.', value: 'dots' },
   { id: 'frame-double', kind: 'frame', name: 'Double frame', price: 10, description: 'Two thin rings around your avatar.', value: 'double' },
+  // Given to writers in the first three Monthly decks (D102, migration 050).
+  { id: 'frame-early', kind: 'frame', name: 'Early contributor', price: 0, description: 'You wrote a card in an early Monthly deck.', value: 'early', gift: true },
 
   { id: 'back-jeepney', kind: 'back', name: 'Jeepney stripes', price: 15, description: 'Face-down cards in loud diagonal stripes.', value: 'jeepney' },
   { id: 'back-checker', kind: 'back', name: 'Checker', price: 15, description: 'Face-down cards in a checkerboard.', value: 'checker' },
