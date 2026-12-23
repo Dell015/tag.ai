@@ -1,0 +1,11 @@
+{
+  "name": "tagai-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Plays TagAi in a real browser against a copy of the database made from supabase/migrations. Never touches the live project.",
+  "scripts": { "test": "node run.mjs && node later.mjs" },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "playwright": "^1.47.2"
+  }
+}
