@@ -2,12 +2,14 @@
  * Everything the app asks of the real database, in one place. All calls use the signed-in
  * player's session and the public key; row-level security and the RPC functions decide what is allowed.
  */
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { getBrowserClient } from '@/lib/supabase/browser';
 import { rpcArgs, type AuditRow } from '@/lib/audit';
 import { clearFailures, lockSeconds, recordFailure } from '@/lib/throttle';
 import type { QueuedCard } from '@/lib/game/escalation-engine';
-import type { TalkTopic } from '@/lib/data/talk-topics';
 import type { Remote } from '@/lib/data/remote-content';
+import { CONTACT_EMAIL } from '@/lib/contact';
+import { CAPTCHA_FAILED } from '@/lib/captcha';
 
 export interface Result<T = unknown> { ok: boolean; error?: string; data?: T }
 
@@ -26,9 +28,12 @@ export interface AccountData {
   saved: string[];
   trashed: string[];
   isAdmin: boolean;
+  /** Why an admin blocked this account (migration 048). Null for everyone else. */
+  blocked?: string | null;
 }
 
 const num = (v: number | string): number => (typeof v === 'number' ? v : parseFloat(v));
+export const BLOCKED_TEXT = `This account is blocked. If you think that is wrong, email ${CONTACT_EMAIL}.`;
 const msg = (e: { message?: string } | null | undefined): string => {
   const m = typeof e?.message === 'string' ? e.message.trim() : '';
   // An empty or JSON-ish body ("{}") is not a message a player can read.
@@ -37,6 +42,8 @@ const msg = (e: { message?: string } | null | undefined): string => {
 };
 /** Friendly text for the errors the database raises on purpose. */
 export const friendly = (m: string): string => {
+  if (/is banned/i.test(m)) return BLOCKED_TEXT;
+  if (/captcha/i.test(m)) return CAPTCHA_FAILED;
   if (/Not enough coins/i.test(m)) return 'Not enough coins.';
   if (/name is taken/i.test(m)) return 'That name is taken. Try another.';
   if (/Name must be/i.test(m)) return 'Use 2 to 16 letters, numbers or underscores.';
@@ -45,33 +52,87 @@ export const friendly = (m: string): string => {
 };
 
 const noClient = { ok: false, error: 'Not connected' } as const;
+const CODE_WRONG = 'That code did not work. Check it or ask for a new one.';
 
-export async function sendEmailCode(email: string): Promise<Result> {
+/**
+ * True once sign in emails reach every player (domain verified in Resend, templates changed). Shows Forgot password and
+ * lets new accounts be confirmed with a code. Set NEXT_PUBLIC_EMAILS=on in Vercel after the steps in docs/AUTH_SETUP.md.
+ */
+export const emailsOn = process.env.NEXT_PUBLIC_EMAILS === 'on' || process.env.NEXT_PUBLIC_CODE_SIGNIN === 'on';
+
+const mailError = (error: { message?: string; status?: number }): string => {
+  if (/rate limit|too many|only request this after/i.test(error.message ?? '') || error.status === 429) return 'Too many tries. Wait a minute and try again.';
+  if (!error.message || error.status === 500 || /^[{[]/.test(error.message.trim())) return 'We could not send the code to that email right now. Try again in a minute.';
+  return friendly(msg(error));
+};
+
+export async function sendEmailCode(email: string, captchaToken?: string): Promise<Result> {
   const sb = getBrowserClient();
   if (!sb) return noClient;
-  const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
-  if (!error) return { ok: true };
-  const status = (error as { status?: number }).status;
-  if (/rate limit|too many/i.test(error.message ?? '') || status === 429) {
-    return { ok: false, error: 'Too many tries. Wait a minute and try again.' };
-  }
-  if (!error.message || status === 500 || /^[{[]/.test(error.message.trim())) {
-    return { ok: false, error: 'We could not send the code to that email right now. Try again in a minute.' };
-  }
-  return { ok: false, error: friendly(msg(error)) };
+  const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true, captchaToken } });
+  return error ? { ok: false, error: mailError(error) } : { ok: true };
+}
+
+/** Sends the code for a new account again (Confirm email is on). */
+export async function resendSignUpCode(email: string, captchaToken?: string): Promise<Result> {
+  const sb = getBrowserClient();
+  if (!sb) return noClient;
+  const { error } = await sb.auth.resend({ type: 'signup', email: email.trim(), options: { captchaToken } });
+  return error ? { ok: false, error: mailError(error) } : { ok: true };
+}
+
+/** Forgot password, step 1. The answer is the same whether or not the email has an account. */
+export async function sendResetCode(email: string, captchaToken?: string): Promise<Result> {
+  const sb = getBrowserClient();
+  if (!sb) return noClient;
+  const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { captchaToken });
+  return error ? { ok: false, error: mailError(error) } : { ok: true };
+}
+
+let picking = false;
+/**
+ * True between the right code and the new password. The code already signed the player in, and without this the app
+ * would load the account and leave the screen before the password is saved.
+ */
+export const pickingPassword = (): boolean => picking;
+export const stopPicking = (): void => { picking = false; };
+
+/** Step 2. The code signs the player in, so the new password can be saved. */
+export async function verifyResetCode(email: string, token: string): Promise<Result> {
+  const sb = getBrowserClient();
+  if (!sb) return noClient;
+  picking = true;
+  const { error } = await sb.auth.verifyOtp({ email: email.trim(), token: token.trim(), type: 'recovery' });
+  if (error) picking = false;
+  return error ? { ok: false, error: /is banned/i.test(error.message) ? BLOCKED_TEXT : CODE_WRONG } : { ok: true };
+}
+
+/** Step 3. Every other phone is signed out, in case someone else had the old password. */
+export async function setNewPassword(password: string): Promise<Result> {
+  const sb = getBrowserClient();
+  if (!sb) return noClient;
+  const { error } = await sb.auth.updateUser({ password });
+  if (error) return { ok: false, error: authText(error.message, 'Could not save the password. Try again.') };
+  picking = false;
+  clearFailures();
+  await sb.auth.signOut({ scope: 'others' });
+  return { ok: true };
 }
 
 export async function verifyEmailCode(email: string, token: string): Promise<Result> {
   const sb = getBrowserClient();
   if (!sb) return noClient;
   const { error } = await sb.auth.verifyOtp({ email: email.trim(), token: token.trim(), type: 'email' });
-  return error ? { ok: false, error: 'That code did not work. Check it or ask for a new one.' } : { ok: true };
+  return error ? { ok: false, error: /is banned/i.test(error.message) ? BLOCKED_TEXT : CODE_WRONG } : { ok: true };
 }
 
 const authText = (m: string | undefined, fallback: string): string => {
   const t = (m ?? '').trim();
+  if (/is banned/i.test(t)) return BLOCKED_TEXT;
   if (/invalid login credentials/i.test(t)) return 'Wrong email or password.';
   if (/already registered|already been registered/i.test(t)) return 'That email already has an account. Sign in instead.';
+  if (/captcha/i.test(t)) return CAPTCHA_FAILED;
+  if (/different from the old/i.test(t)) return 'That is your old password. Pick a new one.';
   if (/password should be|weak password|at least/i.test(t)) return 'Use a password with at least 8 characters.';
   if (/rate limit|too many/i.test(t)) return 'Too many tries. Wait a minute and try again.';
   if (/failed to fetch|network|load failed/i.test(t)) return 'No connection. Check your internet and try again.';
@@ -80,24 +141,29 @@ const authText = (m: string | undefined, fallback: string): string => {
   return t;
 };
 
-/** Makes an account with an email and a password. Needs "Confirm email" switched off in Supabase, since no email is sent. */
-export async function signUpWithPassword(email: string, password: string): Promise<Result> {
+/**
+ * Makes an account with an email and a password. With "Confirm email" on in Supabase no session comes back: `needsCode`
+ * then says to ask for the code from the email.
+ */
+export async function signUpWithPassword(email: string, password: string, captchaToken?: string): Promise<Result & { needsCode?: boolean }> {
   const sb = getBrowserClient();
   if (!sb) return noClient;
-  const { data, error } = await sb.auth.signUp({ email: email.trim(), password });
+  const { data, error } = await sb.auth.signUp({ email: email.trim(), password, options: { captchaToken } });
   if (error) return { ok: false, error: authText(error.message, 'Could not create the account. Try again.') };
-  // With email confirmation on, no session comes back and a mail is needed, which this app cannot send yet.
-  if (!data.session) return { ok: false, error: 'This email may already have an account. Try signing in.' };
-  return { ok: true };
+  if (data.session) return { ok: true };
+  // An address that already has an account gets an answer with no way in, and no email.
+  if (!data.user?.identities?.length) return { ok: false, error: 'That email already has an account. Sign in instead.' };
+  return emailsOn ? { ok: true, needsCode: true } : { ok: false, error: 'This email may already have an account. Try signing in.' };
 }
 
-export async function signInWithPassword(email: string, password: string): Promise<Result> {
+export async function signInWithPassword(email: string, password: string, captchaToken?: string): Promise<Result & { needsCode?: boolean }> {
   const sb = getBrowserClient();
   if (!sb) return noClient;
   const wait = lockSeconds();
   if (wait > 0) return { ok: false, error: `Too many tries. Wait ${wait} seconds, then try again.` };
-  const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
-  if (error) { recordFailure(); return { ok: false, error: authText(error.message, 'Could not sign in. Try again.') }; }
+  const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password, options: { captchaToken } });
+  if (error && emailsOn && /email not confirmed/i.test(error.message)) return { ok: true, needsCode: true };
+  if (error) { if (/invalid login/i.test(error.message)) recordFailure(); return { ok: false, error: authText(error.message, 'Could not sign in. Try again.') }; }
   clearFailures();
   return { ok: true };
 }
@@ -136,22 +202,30 @@ export async function signOutServer(): Promise<void> {
   await getBrowserClient()?.auth.signOut();
 }
 
-/** Loads the signed-in player's account, or null when there is no session. */
-export async function loadAccount(): Promise<AccountData | null> {
+/** What loadAccount answers when there is a session on this phone but the server did not reply. Never treated as signed out. */
+export const UNREACHABLE = 'unreachable' as const;
+
+/** Loads the signed-in player's account, null when there is no session, or UNREACHABLE when the server cannot be asked. */
+export async function loadAccount(): Promise<AccountData | null | typeof UNREACHABLE> {
   const sb = getBrowserClient();
   if (!sb) return null;
-  const { data: sess } = await sb.auth.getSession();
+  const { data: sess, error: sessError } = await sb.auth.getSession();
+  // An expired session that could not be renewed because the network is down is still a session.
+  if (sessError && isAuthRetryableFetchError(sessError)) return UNREACHABLE;
   const user = sess.session?.user;
   if (!user) return null;
 
-  const [p, t, o, s, tr, a] = await Promise.all([
+  const [p, t, o, s, tr, a, b] = await Promise.all([
     sb.from('profiles').select('id, username, avatar, coins, is_adult_confirmed, created_at').eq('id', user.id).maybeSingle(),
     sb.from('transactions').select('id, kind, amount, note, created_at').order('created_at', { ascending: false }).limit(200),
     sb.from('owned_items').select('item_id, equipped'),
     sb.from('saved_cards').select('card_id'),
     sb.from('trashed_cards').select('card_id'),
     sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle(),
+    // Before migration 048 there is no such function: that answer is an error and means not blocked.
+    sb.rpc('my_block' as never),
   ]);
+  if (p.error || t.error || o.error || s.error || tr.error) return UNREACHABLE;
   const profile = p.data as ProfileRow | null;
   if (!profile) return null;
   const owned = (o.data ?? []) as OwnedRow[];
@@ -171,6 +245,7 @@ export async function loadAccount(): Promise<AccountData | null> {
     saved: ((s.data ?? []) as CardIdRow[]).map((r) => r.card_id),
     trashed: ((tr.data ?? []) as CardIdRow[]).map((r) => r.card_id),
     isAdmin: !!a.data,
+    blocked: typeof b.data === 'string' ? b.data : null,
   };
 }
 
@@ -186,20 +261,6 @@ export async function confirmAdult(): Promise<Result> {
   if (!sb) return noClient;
   const { error } = await sb.rpc('confirm_adult');
   return error ? { ok: false, error: friendly(msg(error)) } : { ok: true };
-}
-
-export async function rpcSpend(kind: 'pot' | 'shop' | 'purchase', amount: number, note: string): Promise<Result<number>> {
-  const sb = getBrowserClient();
-  if (!sb) return noClient;
-  const { data, error } = await sb.rpc('spend_coins', { kind, amount, note });
-  return error ? { ok: false, error: friendly(msg(error)) } : { ok: true, data: num(data as number | string) };
-}
-
-export async function rpcRefund(amount: number, note: string): Promise<Result<number>> {
-  const sb = getBrowserClient();
-  if (!sb) return noClient;
-  const { data, error } = await sb.rpc('refund_coins', { amount, note });
-  return error ? { ok: false, error: friendly(msg(error)) } : { ok: true, data: num(data as number | string) };
 }
 
 export async function rpcBuyItem(itemId: string): Promise<Result> {
@@ -239,20 +300,15 @@ interface CardRow {
   id: string; text: string; kind: string; card_type: 'question' | 'action' | 'wild'; intensity: number; category: string;
   topics: string[] | null; adult: boolean; wild_type: string | null; extra: Record<string, unknown> | null; pack_id: string | null;
 }
-interface TopicRow { id: string; group: string; format: string | null; text: string; deeper: string | null; a: string | null; b: string | null; topics: string[] | null }
 
 export type RemoteContent = Remote;
 
-/** Cards and talk topics the database says are approved. Row-level security hides retired cards and, until 18+ is confirmed, adult ones. */
+/** Cards the database says are approved. Row-level security hides retired cards and, until 18+ is confirmed, adult ones. */
 export async function loadContent(): Promise<Result<RemoteContent>> {
   const sb = getBrowserClient();
   if (!sb) return noClient;
-  const [c, t] = await Promise.all([
-    sb.from('cards').select('id,text,kind,card_type,intensity,category,topics,adult,wild_type,extra,pack_id').eq('status', 'approved').order('id').limit(2000),
-    sb.from('talk_topics').select('id,group,format,text,deeper,a,b,topics').eq('status', 'approved').order('id').limit(2000),
-  ]);
+  const c = await sb.from('cards').select('id,text,kind,card_type,intensity,category,topics,adult,wild_type,extra,pack_id').eq('status', 'approved').order('id').limit(2000);
   if (c.error) return { ok: false, error: msg(c.error) };
-  if (t.error) return { ok: false, error: msg(t.error) };
   const cards: QueuedCard[] = [];
   for (const r of (c.data ?? []) as unknown as CardRow[]) {
     const card: QueuedCard = {
@@ -265,13 +321,7 @@ export async function loadContent(): Promise<Result<RemoteContent>> {
     // Until migration 046 runs, the old shop packs are still separate: leave those out.
     if (!r.pack_id) cards.push(card);
   }
-  const topics = ((t.data ?? []) as unknown as TopicRow[]).map((r): TalkTopic => ({
-    id: r.id, group: r.group as TalkTopic['group'], text: r.text, topics: r.topics ?? [],
-    ...(r.format ? { format: r.format as TalkTopic['format'] } : {}),
-    ...(r.deeper ? { deeper: r.deeper } : {}),
-    ...(r.a ? { a: r.a } : {}), ...(r.b ? { b: r.b } : {}),
-  }));
-  return { ok: true, data: { cards, topics } };
+  return { ok: true, data: { cards } };
 }
 
 // ─── Admin ───────────────────────────────────────────────────────────────────
@@ -548,13 +598,13 @@ export async function deletePost(id: string): Promise<Result> {
   return error ? { ok: false, error: msg(error) } : { ok: true };
 }
 
-export interface ReportedPost { id: string; authorName: string; kind: string; deckId: string; body: string; hidden: boolean; reports: number }
+export interface ReportedPost { id: string; authorId: string | null; authorName: string; kind: string; deckId: string; body: string; hidden: boolean; reports: number }
 export async function adminReportedPosts(): Promise<Result<ReportedPost[]>> {
   const sb = getBrowserClient();
   if (!sb) return noClient;
   const { data, error } = await sb.rpc('admin_reported_posts');
   if (error) return { ok: false, error: msg(error) };
-  return { ok: true, data: ((data ?? []) as { id: string; author_name: string; kind: string; deck_id: string; body: string; hidden: boolean; reports: number }[]).map((p) => ({ id: p.id, authorName: p.author_name, kind: p.kind, deckId: p.deck_id, body: p.body, hidden: p.hidden, reports: p.reports })) };
+  return { ok: true, data: ((data ?? []) as { id: string; author_name: string; kind: string; deck_id: string; body: string; hidden: boolean; reports: number; author_id?: string }[]).map((p) => ({ id: p.id, authorId: p.author_id ?? null, authorName: p.author_name, kind: p.kind, deckId: p.deck_id, body: p.body, hidden: p.hidden, reports: p.reports })) };
 }
 
 export async function adminRestorePost(id: string): Promise<Result> {
@@ -564,8 +614,8 @@ export async function adminRestorePost(id: string): Promise<Result> {
   return error ? { ok: false, error: msg(error) } : { ok: true };
 }
 
-export interface PaymentRequest { id: string; ref: string; price_php: number; coins: number; status: 'pending' | 'paid' | 'rejected' | 'cancelled'; created_at: string; reject_reason?: string | null; handled_at?: string | null }
-export interface AdminPaymentRequest extends PaymentRequest { email: string; username: string | null; receipt_path: string | null; claimed_at?: string | null }
+export interface PaymentRequest { id: string; ref: string; price_php: number; coins: number; status: 'pending' | 'paid' | 'rejected' | 'cancelled'; created_at: string; reject_reason?: string | null; handled_at?: string | null; /** `paymongo` pays on PayMongo's page and is confirmed by itself (migration 051). Missing means QR. */ via?: 'qr' | 'paymongo'; checkout_url?: string | null }
+export interface AdminPaymentRequest extends PaymentRequest { email: string; username: string | null; receipt_path: string | null; claimed_at?: string | null; payment_id?: string | null }
 
 /** The player says they paid (I have paid). Marks the request so the admin sees it first. */
 export async function claimPayment(id: string): Promise<Result> {

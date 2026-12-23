@@ -11,7 +11,7 @@ export function AuthShell({ step, total = 3, progress = true, onBack, title, sub
   step: number; total?: number; progress?: boolean; onBack?: () => void; title: string; subtitle?: ReactNode; children: ReactNode;
 }) {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-6 safe-top safe-bottom">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-6 safe-top safe-bottom">
       <div className="flex items-center gap-4">
         {onBack ? (
           <button type="button" onClick={onBack} aria-label="Back" className="flex h-tap w-tap shrink-0 items-center justify-center rounded-xl border-2 border-line"><Icon name="back" /></button>
@@ -36,7 +36,7 @@ export function AuthShell({ step, total = 3, progress = true, onBack, title, sub
         {subtitle && <p className="mt-3 text-lg text-muted">{subtitle}</p>}
         {children}
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -108,7 +108,7 @@ export function Divider({ children }: { children: ReactNode }) {
 }
 
 /** The player's card, filled in live while they type. When `dealt` is true it turns over (a 2D squash, no 3D, so it stays smooth). */
-export function PlayerCard({ name, avatar, coins, dealt }: { name: string; avatar: string; coins: number; dealt?: boolean }) {
+export function PlayerCard({ name, avatar, dealt }: { name: string; avatar: string; dealt?: boolean }) {
   const c = avatarColor(avatar, name || '?');
   const initial = (name.trim()[0] ?? '?').toUpperCase();
   const [phase, setPhase] = useState<0 | 1 | 2>(0); // 0 front, 1 squashed, 2 back
@@ -130,7 +130,7 @@ export function PlayerCard({ name, avatar, coins, dealt }: { name: string; avata
                 <span className="mt-2 max-w-full truncate text-lg font-extrabold">{name.trim() || 'Your name'}</span>
               </div>
               <div className="mx-2 mb-2 flex items-center justify-center gap-1.5 rounded-lg bg-[#181310] py-1.5 text-sm font-extrabold text-white">
-                <Icon name="coin" size={16} />{coins} coins
+                <Icon name="check" size={16} />Ready to play
               </div>
             </div>
           ) : (

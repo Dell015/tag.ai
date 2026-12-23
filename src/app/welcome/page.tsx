@@ -1,16 +1,19 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useIntroStore } from '@/stores/intro-store';
 import { Button, Logo, AvatarPicker, DeckFan, Icon, Splash } from '@/components/ui';
 import { AuthField, AuthShell, Divider, ErrorNote, GoogleButton, PlayerCard } from '@/components/auth/AuthParts';
+import { Captcha, withCaptcha, type CaptchaHandle } from '@/components/auth/Captcha';
+import { CodeForm } from '@/components/auth/CodeForm';
+import { ResetPassword } from '@/components/auth/ResetPassword';
 import { emailLooksValid, suggestEmailFix } from '@/lib/email-hint';
 import { useProfileStore, WELCOME_COINS } from '@/stores/profile-store';
 import { useHydrated } from '@/lib/hydration';
 import { supabaseConfigured } from '@/lib/supabase/config';
 import { useAccountStore } from '@/stores/account-store';
-import { codeLoginEnabled, completeProfile, confirmAdult, googleAvailable, sendEmailCode, signInWithGoogle, signInWithPassword, signUpWithPassword, verifyEmailCode } from '@/lib/supabase/account';
+import { BLOCKED_TEXT, codeLoginEnabled, completeProfile, confirmAdult, emailsOn, googleAvailable, resendSignUpCode, sendEmailCode, signInWithGoogle, signInWithPassword, signUpWithPassword, verifyEmailCode, type Result } from '@/lib/supabase/account';
 import { refreshAccount } from '@/components/AuthSync';
 import { AgeForm } from '@/components/AgeForm';
 import { ageLockLeft, lockText, setAgeLock } from '@/lib/age';
@@ -27,10 +30,12 @@ function WelcomeInner() {
   const createProfile = useProfileStore((s) => s.createProfile);
   const [name, setName] = useState('');
   const [avatar, setAvatar] = useState('c0');
-  const [step, setStep] = useState<0 | 1 | 2 | 3 | 4 | 5 | 6>(0); // 0 intro, 1 age, 2 name, 3 closed, 4 email code, 5 code, 6 account (Google or password)
+  const [step, setStep] = useState<0 | 1 | 2 | 3 | 4 | 5 | 6 | 7>(0); // 0 intro, 1 age, 2 name, 3 closed, 4 email code, 5 code, 6 account (Google or password), 7 forgot password
   const account = useAccountStore();
   const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
+  /** The code on step 5 confirms a new account, instead of signing in. */
+  const [confirming, setConfirming] = useState(false);
+  const captcha = useRef<CaptchaHandle>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [adultOk, setAdultOk] = useState(false);
@@ -40,6 +45,15 @@ function WelcomeInner() {
   const [emailErr, setEmailErr] = useState<string | null>(null);
   const [pwErr, setPwErr] = useState<string | null>(null);
   const [dealt, setDealt] = useState(false);
+  // Google sends the player back with a reason when it did not work, for example a blocked account.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search), h = new URLSearchParams(window.location.hash.slice(1));
+    const why = q.get('error_description') ?? h.get('error_description');
+    if (!why) return;
+    setCreating(false); setStep(6);
+    setError(/banned/i.test(why) ? BLOCKED_TEXT : 'Google sign in did not finish. Try again.');
+    window.history.replaceState(window.history.state, '', window.location.pathname);
+  }, []);
   useEffect(() => { const left = ageLockLeft(); if (left > 0) { setLockLeft(left); setStep(3); } }, []);
 
   // Signed in but no nickname yet (for example the tab was closed after the code): go straight to the name step.
@@ -63,10 +77,18 @@ function WelcomeInner() {
   if (existing) { router.replace(dest); return <Splash />; }
 
   const valid = name.trim().length >= 2;
+  /** Signed in: load the account, then pick a nickname or go on playing. */
+  const finish = async () => {
+    if (adultOk) await confirmAdult();
+    await refreshAccount();
+    const now = useAccountStore.getState();
+    if (now.status === 'signedOut') return; // blocked, BlockedNotice says so
+    if (now.needsProfile) setStep(2); else { useIntroStore.getState().show('short'); router.replace(dest); }
+  };
 
   if (step === 0) {
     return (
-      <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-x-clip px-5 safe-top safe-bottom">
+      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-x-clip px-5 safe-top safe-bottom">
         <Logo className="text-3xl" />
         <DeckFan className="mt-8" />
         <h1 className="mt-12 text-[3rem] leading-[0.95]">
@@ -78,7 +100,7 @@ function WelcomeInner() {
           {supabaseConfigured && <Button full variant="secondary" onClick={() => { setError(''); setCreating(false); setStep(6); }}>Sign in</Button>}
           <p className="text-center text-sm text-muted">For ages 18 and up. Drink responsibly.</p>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -110,12 +132,13 @@ function WelcomeInner() {
           e.preventDefault();
           if (!emailOk || busy) return;
           setBusy(true); setError('');
-          const r = await sendEmailCode(email);
+          const r = await withCaptcha(captcha, (t) => sendEmailCode(email, t));
           setBusy(false);
-          if (r.ok) { setCode(''); setStep(5); } else setError(r.error ?? 'Could not send the code.');
+          if (r.ok) { setConfirming(false); setStep(5); } else setError(r.error ?? 'Could not send the code.');
         }}>
           <AuthField label="Email" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@email.com" />
           {error && <ErrorNote>{error}</ErrorNote>}
+          <Captcha ref={captcha} action="code" />
           <div className="mt-auto pt-8">
             <Button size="lg" full type="submit" disabled={!emailOk || busy}>{busy ? 'Sending' : 'Send code'}</Button>
           </div>
@@ -125,30 +148,13 @@ function WelcomeInner() {
   }
 
   if (step === 5) {
-    const codeOk = /^\d{6,8}$/.test(code.trim());
     return (
-      <AuthShell step={2} onBack={() => { setError(''); setStep(4); }} title="Enter your code" subtitle={<>We sent it to {email.trim()}. Check spam if you do not see it.</>}>
-        <form className="mt-6 flex flex-1 flex-col" noValidate onSubmit={async (e) => {
-          e.preventDefault();
-          if (!codeOk || busy) return;
-          setBusy(true); setError('');
-          const r = await verifyEmailCode(email, code);
-          if (!r.ok) { setBusy(false); setError(r.error ?? 'That code did not work.'); return; }
-          if (adultOk) await confirmAdult();
-          await refreshAccount();
-          setBusy(false);
-          if (useAccountStore.getState().needsProfile) setStep(2); else { useIntroStore.getState().show('short'); router.replace(dest); }
-        }}>
-          <AuthField label="Code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="6 digit code" className="tracking-widest" />
-          {error && <ErrorNote>{error}</ErrorNote>}
-          <div className="mt-auto space-y-3 pt-8">
-            <Button size="lg" full type="submit" disabled={!codeOk || busy}>{busy ? 'Checking' : 'Continue'}</Button>
-            <Button full type="button" variant="secondary" disabled={busy} onClick={async () => { setError(''); const r = await sendEmailCode(email); if (!r.ok) setError(r.error ?? 'Could not send the code.'); }}>Send a new code</Button>
-          </div>
-        </form>
-      </AuthShell>
+      <CodeForm step={2} email={email.trim()} onBack={() => { setError(''); setStep(confirming ? 6 : 4); }} verify={(c) => verifyEmailCode(email, c)}
+        resend={(t) => (confirming ? resendSignUpCode(email, t) : sendEmailCode(email, t))} onDone={finish} />
     );
   }
+
+  if (step === 7) return <ResetPassword email={email} onEmail={setEmail} onBack={() => { setError(''); setStep(6); }} onDone={finish} />;
 
   if (step === 6) {
     const fix = suggestEmailFix(email);
@@ -160,18 +166,22 @@ function WelcomeInner() {
       setEmailErr(eErr); setPwErr(pErr); setError('');
       if (eErr || pErr) return;
       setBusy(true);
-      const r = creating ? await signUpWithPassword(email, password) : await signInWithPassword(email, password);
+      const r: Result & { needsCode?: boolean } = await withCaptcha(captcha, (t) => (creating ? signUpWithPassword(email, password, t) : signInWithPassword(email, password, t)));
       if (!r.ok) { setBusy(false); setError(r.error ?? 'Something went wrong. Try again.'); return; }
-      if (adultOk) await confirmAdult();
-      await refreshAccount();
+      if (r.needsCode) {
+        // A new account already got its code. An old one that was never confirmed needs a new code first.
+        if (!creating) { const again = await withCaptcha(captcha, (t) => resendSignUpCode(email, t)); if (!again.ok) { setBusy(false); setError(again.error ?? 'Could not send the code.'); return; } }
+        setBusy(false); setConfirming(true); setStep(5);
+        return;
+      }
+      await finish();
       setBusy(false);
-      if (useAccountStore.getState().needsProfile) setStep(2); else { useIntroStore.getState().show('short'); router.replace(dest); }
     };
     return (
       <AuthShell
         step={2} progress={creating} onBack={() => { setError(''); setStep(adultOk ? 1 : 0); }}
         title={creating ? 'Make your account' : 'Welcome back'}
-        subtitle={creating ? <span className="inline-flex items-center gap-2"><span style={{ animationDelay: '250ms' }} className="seat-pop flex h-8 w-8 items-center justify-center rounded-full bg-accent text-onaccent"><Icon name="coin" size={18} /></span>You start with {WELCOME_COINS} free coins.</span> : 'Sign in to get your coins and decks back.'}
+        subtitle={creating ? <span className="inline-flex items-center gap-2"><span style={{ animationDelay: '250ms' }} className="seat-pop flex h-8 w-8 items-center justify-center rounded-full bg-accent text-onaccent"><Icon name="coin" size={18} /></span>Get {WELCOME_COINS} coins after your first game.</span> : 'Sign in to get your coins and decks back.'}
       >
         {googleEnabled && (
           <div className="mt-6">
@@ -197,7 +207,9 @@ function WelcomeInner() {
               helper={creating && !pwErr ? <span className={`flex items-center gap-1.5 ${pwOk ? 'text-ok' : ''}`}><Icon name={pwOk ? 'check' : 'minus'} size={16} />8 or more characters</span> : undefined}
             />
           </div>
+          {!creating && emailsOn && <button type="button" disabled={busy} onClick={() => { setError(''); setStep(7); }} className="mt-1 min-h-tap self-start text-base font-bold text-muted underline">Forgot password?</button>}
           {error && <ErrorNote>{error}</ErrorNote>}
+          <Captcha ref={captcha} action={creating ? 'signup' : 'signin'} />
           <div className="mt-auto pt-8">
             <Button size="lg" full type="submit" disabled={busy || !email.trim() || !password}>{busy ? 'One moment' : creating ? 'Create account' : 'Sign in'}</Button>
             <button type="button" disabled={busy} onClick={() => { setCreating(!creating); setError(''); setEmailErr(null); setPwErr(null); }} className="mx-auto mt-3 block py-2 text-base font-bold text-muted underline">{creating ? 'Already have an account? Sign in' : 'New here? Make an account'}</button>
@@ -225,7 +237,7 @@ function WelcomeInner() {
         useIntroStore.getState().show('short');
         router.replace(dest);
       }}>
-        <PlayerCard name={name} avatar={avatar} coins={WELCOME_COINS} dealt={dealt} />
+        <PlayerCard name={name} avatar={avatar} dealt={dealt} />
         <div className="mt-5"><AuthField label="Nickname" value={name} maxLength={16} onChange={(e) => setName(e.target.value)} placeholder="Nickname" autoComplete="nickname" /></div>
         <p className="mb-3 mt-5 text-base font-bold text-muted">Pick your colour</p>
         <AvatarPicker value={avatar} onChange={setAvatar} />
