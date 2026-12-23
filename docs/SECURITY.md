@@ -1,6 +1,6 @@
 # TagAi security notes (updated 2026-12-23)
 
-For the owner and anyone testing the app. Checked on the live Supabase project (`mqdwmrokvtvtexaecqdv`) on 23 December 2026 as a normal player and as a visitor: 40 tries to change coins, become an admin or read other people's data, all refused. Rows marked 047 to 051 are true once those migrations have run.
+For the owner and anyone testing the app. Checked on the live Supabase project (`mqdwmrokvtvtexaecqdv`) on 23 December 2026 as a normal player and as a visitor: 40 tries to change coins, become an admin or read other people's data, all refused. Migrations 047 to 051 ran on 24 December 2026.
 
 ## What protects what
 

@@ -12,7 +12,7 @@ A drinking-game web app (PWA) for Filipino barkadas, 18 and over. **One phone is
 
 The loop: sign up (birth date, account, nickname), Start a game, add names in seat order, pick decks and topics to skip, play, recap.
 
-- **Cards:** 782 in the app, 742 on the live database until migration 049 runs. Kinds: truth, dare, dice, coin, bottle, wheel, timer, vote, rule, plus wild cards (Call Out, Voice Note, Lucky Roll, Double or Nothing). Each has a penalty line. Every card appears at most once a game, in random order.
+- **Cards:** 782 live, the same in the app and the database. Kinds: truth, dare, dice, coin, bottle, wheel, timer, vote, rule, plus wild cards (Call Out, Voice Note, Lucky Roll, Double or Nothing). Each has a penalty line. Every card appears at most once a game, in random order.
 - **Decks:** Life, Deep, Barkada, Lovers, Spicy, Adult, and Shuffle everything. 30 free cards each; the rest unlock once with coins (50, Adult 80). **Monthly** (player cards picked by the owner) is free and shows only while it has cards.
 - **Buttons:** Trash, Skip (new card, same player), Like, Next. Undo for a few seconds. Swiping does the same as Next.
 - **Non-drinking mode:** every drink becomes a dare.
@@ -27,8 +27,6 @@ Principles: easy to use, hard to make mistakes, sign up in under a minute, secur
 ## 2. Current status (2026-12-23)
 
 Built and tested: everything in section 1, offline play, account deletion, crash log and stats in Admin, automatic full-game test. Beta with friends and family.
-
-**Waiting:** migrations 047 to 051 are written and tested on a copy of the database. Check the changelog for whether they have run on the live one.
 
 **Built, switched off until the owner's setup:** Forgot password and Confirm email codes (`NEXT_PUBLIC_EMAILS`), CAPTCHA (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`), PayMongo (`NEXT_PUBLIC_PAYMONGO`). Steps: `docs/AUTH_SETUP.md` and `docs/PAYMONGO_SETUP.md`.
 
@@ -262,9 +260,9 @@ Sources used when deciding the above: thefountaininstitute.com "7 signs a UI has
 
 ## 11. Changelog / session log
 
-- **2026-12-23 (the rest of the build list)** — D102. Migrations 048 to 051 written and tested on a copy of the database, **NOT applied yet: run 047 to 051 in order once the new version is live.** Functions `create-checkout` and `paymongo-webhook` written, not deployed. 330 tests pass, 25 browser checks on the app as it is live and 39 with the switches on, about 240 database checks, no accessibility faults on 60 screens, `npm audit` shows 0 problems.
+- **2026-12-23 (the rest of the build list)** — D102. Migrations 047 to 051 applied on 24 December: every function matches the tested copy, a trial run on the live database (undone afterwards) refused 18 of 18 attacks by a normal player, coins and accounts unchanged. Functions `create-checkout` and `paymongo-webhook` written, not deployed. 330 tests pass, 25 browser checks on the app as it is live and 39 with the switches on, about 240 database checks, no accessibility faults on 60 screens, `npm audit` shows 0 problems.
 
-- **2026-12-23 (launch list)** — D101. Migration 047 written and tested on a copy of the database (124 checks), **NOT applied yet: run it once the new version is live.** 299 tests pass, 25 browser checks pass, no accessibility faults found on 40 screens, `npm audit` shows 0 problems.
+- **2026-12-23 (launch list)** — D101. Migration 047 written and tested on a copy of the database (124 checks), applied on 24 December with 048 to 051. 299 tests pass, 25 browser checks pass, no accessibility faults found on 40 screens, `npm audit` shows 0 problems.
 
 - **2026-12-23 (wording, cards and cleanup)** — D100: approved text everywhere, info buttons, pot and packs gone, rooms and friends hidden, card pass with 60 new cards, balanced free cards, card reports reach Admin, invites pay again, install prompt, iPhone status bar fix (needs a re-added icon). Migrations 045 and 046 applied the same day: 742 live cards, equal to the app's. 359 tests pass, build OK.
 
