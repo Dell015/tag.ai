@@ -10,7 +10,7 @@ const STEPS = [
   ['Add players', 'Tap Start a game. Add names in the order you sit, clockwise.'],
   ['Pick decks', 'Choose decks and topics to skip, then start.'],
   ['Pass the phone', 'Tap the card, then answer or do it.'],
-  ['Next or skip', 'Next passes the turn. Skip swaps the card for free.'],
+  ['Next or skip', 'Next passes the turn. Skip swaps the card for free, and it does not count.'],
 ];
 
 const GLOSSARY = [

@@ -12,7 +12,7 @@ describe('focusUpcoming', () => {
     const r = focusUpcoming(queue, buffer, 0, 'dares');
     expect(r.queue.map((x) => x.id).slice(0, 4)).toEqual(['a', 'd1', 'd2', 'd3']);
     expect(r.queue).toHaveLength(5);
-    expect(r.buffer.map((x) => x.id)).toEqual(['q']);
+    expect(r.buffer.map((x) => x.id)).toEqual(['q', 'c']); // c was pushed off the end, so it can still come up later
   });
   it('never touches played cards', () => {
     const r = focusUpcoming(queue, buffer, 2, 'dares');

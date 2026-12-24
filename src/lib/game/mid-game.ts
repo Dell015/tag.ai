@@ -21,9 +21,11 @@ export function focusUpcoming(queue: QueuedCard[], buffer: QueuedCard[], current
   const chosen = pool.slice(0, rule.count);
   const ids = new Set(chosen.map((c) => c.id));
   const rest = upcoming.filter((c) => !ids.has(c.id));
+  const all = [...head, ...chosen, ...rest];
   return {
-    queue: [...head, ...chosen, ...rest].slice(0, queue.length),
-    buffer: buffer.filter((c) => !ids.has(c.id)),
+    queue: all.slice(0, queue.length),
+    // Cards pushed off the end were not played, so they go back to the undealt ones.
+    buffer: [...buffer.filter((c) => !ids.has(c.id)), ...all.slice(queue.length).filter((c) => c.cardType !== 'wild')],
     matched: chosen.length,
   };
 }

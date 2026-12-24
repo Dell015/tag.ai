@@ -479,8 +479,8 @@ export function buildStack(cfg: StackConfig, random: () => number = Math.random)
   const avoid = new Set(cfg.avoid ?? []);
   const order = [...shuffle(eligible.filter((c) => !avoid.has(c.id)), random), ...shuffle(eligible.filter((c) => avoid.has(c.id)), random)];
   const cards = order.slice(0, cfg.count);
-  // The buffer replaces trashed cards: the next unused cards, still never a repeat.
-  const buffer = order.slice(cfg.count, cfg.count + Math.ceil(cfg.count * 0.2));
+  // Everything not dealt: it replaces skipped and trashed cards and feeds Keep going, still never a repeat (D113).
+  const buffer = order.slice(cfg.count);
   const queue = placeWilds(cards, random);
   return { cards: queue, buffer, modes: [mode], asked: cfg.count, target: queue.length };
 }

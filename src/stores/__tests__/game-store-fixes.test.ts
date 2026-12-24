@@ -38,11 +38,11 @@ describe('game store fixes', () => {
     expect(useGameStore.getState().heatLevel).toBeCloseTo(2.5);
   });
 
-  it('skip lowers heat a little, counts as played, and 3 in a row drop half a level', () => {
+  it('skip lowers heat a little, does not count as played, and 3 in a row drop half a level', () => {
     useGameStore.setState({ heatLevel: 3.0, cardCountTarget: 20 });
     useGameStore.getState().skipCard();
     expect(useGameStore.getState().heatLevel).toBeCloseTo(2.9);
-    expect(useGameStore.getState().cardsPlayed).toBe(1);
+    expect(useGameStore.getState().cardsPlayed).toBe(0);
     useGameStore.getState().skipCard();
     useGameStore.getState().skipCard();
     expect(useGameStore.getState().heatLevel).toBeCloseTo(2.3); // 3.0 -0.1 -0.1, then 3rd skip -0.5

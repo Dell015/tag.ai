@@ -27,6 +27,8 @@ export interface UndoSnapshot {
   bufferCards: QueuedCard[];
   currentCardIndex: number;
   cardsPlayed: number;
+  /** Missing in games saved before D113. */
+  cardCountTarget?: number;
   heatLevel: number;
   consecutiveSkips: number;
   heatSpikeRemaining: number;
@@ -173,6 +175,7 @@ function snapshot(state: GameState, kind: CardAction): UndoSnapshot {
     bufferCards: state.bufferCards,
     currentCardIndex: state.currentCardIndex,
     cardsPlayed: state.cardsPlayed,
+    cardCountTarget: state.cardCountTarget,
     heatLevel: state.heatLevel,
     consecutiveSkips: state.consecutiveSkips,
     heatSpikeRemaining: state.heatSpikeRemaining,
@@ -214,14 +217,16 @@ function resolveCard(state: GameState, action: CardAction): Partial<GameState> {
   const cardQueue = [...state.cardQueue];
   const bufferCards = [...state.bufferCards];
 
-  if (action === 'trash' && bufferCards.length > 0) {
-    // The trashed card is gone for good: top the queue up from the buffer.
-    cardQueue.push(bufferCards.shift()!);
-  }
+  // A skipped or trashed card does not use up the game (D113): an undealt card takes its place. With none left,
+  // the game gets one card shorter instead, so the count on screen stays true.
+  const free = action === 'skip' || action === 'trash';
+  const spare = free ? bufferCards.shift() : undefined;
+  if (spare) cardQueue.push(spare);
+  const cardCountTarget = state.cardCountTarget - (free && !spare ? 1 : 0);
 
-  const newCardsPlayed = state.cardsPlayed + 1;
+  const newCardsPlayed = state.cardsPlayed + (free ? 0 : 1);
   const newCardIndex = state.currentCardIndex + 1;
-  const shouldEnd = newCardsPlayed >= state.cardCountTarget;
+  const shouldEnd = newCardsPlayed >= cardCountTarget;
   // No heat steering any more (D94): the stack is played in the random order it was dealt.
 
   return {
@@ -231,6 +236,7 @@ function resolveCard(state: GameState, action: CardAction): Partial<GameState> {
     peakHeat: Math.max(state.peakHeat, effectiveHeat),
     turnRotation: keepTurn ? state.turnRotation : advanceTurn(state.turnRotation),
     cardsPlayed: newCardsPlayed,
+    cardCountTarget,
     currentCardIndex: newCardIndex,
     currentCardState: 'face_down',
     consecutiveSkips,
@@ -365,11 +371,13 @@ export const useGameStore = create<GameState>()(
         const st = get();
         const snap = st.history[st.history.length - 1];
         if (!snap) return false;
-        const card = (snap.kind === 'trash' ? snap.cardQueue : st.cardQueue)[snap.currentCardIndex];
+        // These two changed the stack itself, so the stack goes back too.
+        const swapped = snap.kind === 'trash' || snap.kind === 'skip';
+        const card = (swapped ? snap.cardQueue : st.cardQueue)[snap.currentCardIndex];
         const sorted = [...st.turnRotation.players].sort((a, b) => a.turnOrder - b.turnOrder);
         const at = snap.playerId ? sorted.findIndex((p) => p.id === snap.playerId) : -1;
         set({
-          ...(snap.kind === 'trash' ? { cardQueue: snap.cardQueue, bufferCards: snap.bufferCards } : {}),
+          ...(swapped ? { cardQueue: snap.cardQueue, bufferCards: snap.bufferCards, cardCountTarget: snap.cardCountTarget ?? st.cardCountTarget } : {}),
           currentCardIndex: snap.currentCardIndex,
           cardsPlayed: snap.cardsPlayed,
           heatLevel: snap.heatLevel,
