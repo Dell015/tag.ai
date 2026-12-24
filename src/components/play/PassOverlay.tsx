@@ -15,7 +15,7 @@ export function PassOverlay({ name, avatar, onReady, onUndo }: { name: string; a
     >
       <button onClick={onReady} className="flex h-full w-full flex-col justify-between px-6 text-left safe-top safe-bottom focus-visible:!outline-current focus-visible:!-outline-offset-8">
         <span className={cn('mt-6 text-2xl font-extrabold', onUndo && 'pr-28')}>Pass the phone to</span>
-        <FitName name={name} max={7} min={2} fill className="display my-4 !leading-[0.85]" />
+        <FitName name={name} max={7} min={1.2} fill className="display my-4 !leading-[0.85]" />
         <span className="mb-4 flex w-full items-center gap-4">
           <Avatar value={avatar} name={name} size={72} className="shrink-0 !bg-transparent border-4 border-current" />
           <span className="flex-1 rounded-xl border-4 border-current px-3 py-4 text-center text-xl font-extrabold">Tap when you have it</span>

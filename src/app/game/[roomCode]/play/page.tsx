@@ -238,7 +238,7 @@ export default function PlayPage() {
             <Avatar value={current.avatarUrl} name={current.name} size={52} />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-bold text-muted">{revealed && card?.everyone ? 'Reads the card' : 'Your turn'}</p>
-              <p className="display"><FitName name={current.name} max={2.25} min={1.25} oneLine /></p>
+              <p className="display"><FitName name={current.name} max={2.25} min={0.75} oneLine /></p>
             </div>
           </div>
           <div className="flex shrink-0 gap-2">
