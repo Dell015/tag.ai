@@ -1,11 +1,12 @@
 'use client';
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Avatar, Badge, Button, CoinStack, InfoTip, Screen, SegmentedControl, Sheet, toast } from '@/components/ui';
 import { PayBySheet, PendingPayments } from '@/components/shop/PayBySheet';
 import { PaymentReturn } from '@/components/shop/PaymentReturn';
+import { takeGameForReturn } from '@/lib/pay-return';
 import { useAccountStore } from '@/stores/account-store';
 import type { PaymentRequest } from '@/lib/supabase/account';
 import { COIN_PACKAGES, SHOP_ITEMS, type CoinPackage, type ShopItem } from '@/lib/data/shop-catalogue';
@@ -53,6 +54,12 @@ function ShopInner() {
   /** Came from picking decks: the way back to that game, seats and picks still there. */
   const from = params.get('game');
   const game = from && /^[A-Z0-9]{6}$/.test(from) ? from : null;
+  // Back from PayMongo, paid or not: its page does not know about the game, the phone does.
+  useEffect(() => {
+    if (game) return;
+    const left = takeGameForReturn();
+    if (left) router.replace(`/shop?tab=coins${paidCode ? `&paid=${paidCode}` : ''}&game=${left}`, { scroll: false });
+  }, [game, paidCode, router]);
   const signedIn = useAccountStore((st) => st.status === 'signedIn');
   const coins = useProfileStore((s) => s.profile?.coins ?? 0);
   const shop = useShopStore();

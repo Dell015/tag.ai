@@ -1,4 +1,5 @@
 /** Automatic payments through PayMongo (D102). Off until the setup in docs/PAYMONGO_SETUP.md is done. */
+import { keepGameForReturn } from '@/lib/pay-return';
 import { getBrowserClient } from '@/lib/supabase/browser';
 import { friendly, type PaymentRequest, type Result } from '@/lib/supabase/account';
 
@@ -28,6 +29,7 @@ export async function startCheckout(packageId: string): Promise<Result<{ url: st
 
 export const openPayPage = (r: Pick<PaymentRequest, 'checkout_url'>): boolean => {
   if (!isPayPage(r.checkout_url)) return false;
+  keepGameForReturn(new URLSearchParams(window.location.search).get('game'));
   window.location.assign(r.checkout_url);
   return true;
 };
