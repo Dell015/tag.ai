@@ -1,17 +1,25 @@
 # Roadmap: what is left before release
 
-Updated 2026-12-23. The first roadmap is in git history. Done items are not listed.
+Updated 2026-12-24. The first roadmap is in git history. Done items are not listed.
+
+## Beta with people you know: ready now
+
+1. **Play one full game on the live site**, then one in airplane mode. No game was counted yet after the update of 24 December (Admin, Stats).
+2. **Google sign in must be public.** Google Cloud, Google Auth Platform, Audience: the publishing status must say "In production". While it says "Testing", only people on its test list can sign in with Google.
+3. **Supabase, Authentication, URL Configuration:** the Site URL is the plain address, without `/**` (`docs/AUTH_SETUP.md`).
+4. **Coins for testers come from a code:** Admin, Codes. Do not take money from them yet.
+5. Ask people you know, all 18 or older. Email is not confirmed yet, so do not post the link in public.
 
 ## Before the public launch
 
 These need an account, money or a decision from the owner.
 
-1. **Own domain** (about PHP 600 a year). Then in Vercel: add the domain and set `NEXT_PUBLIC_APP_URL`. In Supabase: change the Site URL and the redirect list. In Google Cloud: add it to the sign in client.
+1. **Own domain** (about PHP 600 a year). Then in Vercel: add the domain and set `NEXT_PUBLIC_APP_URL`. In Supabase: change the Site URL and the redirect list. In Google Cloud: add it to the sign in client. In `src/lib/contact.ts`: swap the personal Gmail for an address on the domain; players see it in Help, Privacy, Terms and payments.
 2. **Resend domain.** Emails can then reach every player, not only the owner. Then follow `docs/AUTH_SETUP.md`: Forgot password and Confirm email are built and wait for a switch.
 3. **CAPTCHA** (Cloudflare Turnstile, free). Built, waits for a key: `docs/AUTH_SETUP.md`.
 4. **Supabase Pro** (about USD 25 a month): daily backups, no pause after a week of silence, leaked password protection. **Vercel Pro** once money comes in, since the free plan is for non-commercial use.
 5. **DTI and BIR registration** before selling coins to strangers. Ask an accountant about receipts.
-6. **A lawyer** reads Terms and Privacy. Then the "Draft" badge comes off (`src/components/legal/LegalPage.tsx`).
+6. **A lawyer** reads Terms and Privacy. "Who we are" on the Privacy page still has to name you or the registered business. Then the "Draft" badge comes off (`src/components/legal/LegalPage.tsx`).
 7. **Two step sign in** on GitHub, Vercel, Supabase, Google, Resend and the GCash and bank accounts.
 8. **Three real phones**, one full game each: an iPhone, a mid-range Android, a cheap Android. Include one game with the internet off.
 9. **Review the cards** nobody has looked at yet: Admin, Review cards.

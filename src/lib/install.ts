@@ -17,6 +17,25 @@ export function installWay(ua: string, standalone: boolean, touchPoints = 0): In
   return ios ? 'ios' : 'android';
 }
 
+/** Google refuses to sign anyone in from the browser inside Messenger, Instagram and so on (error 403, disallowed_useragent). */
+export const googleWorksHere = (ua: string): boolean => installWay(ua, false) !== 'inapp';
+
+/**
+ * Where "Add to Home Screen" starts on an iPhone. Apple moves it almost every year, and one wrong step is a dead end:
+ * `menu` iOS 27, behind the page menu on the left of the address bar. `dots` iOS 26, behind the three dots on the right.
+ * `share` iOS 18 and older, Share in the bottom bar. `chrome` Chrome on iPhone. `ipad` Share at the top. `other` the rest.
+ * The number is Safari's own "Version/27.0": the "iPhone OS" part has said 18 since iOS 26.
+ */
+export type IosStart = 'menu' | 'dots' | 'share' | 'chrome' | 'ipad' | 'other';
+export function iosStart(ua: string, touchPoints = 0): IosStart {
+  if (/CriOS\//.test(ua)) return 'chrome';
+  if (/EdgiOS|FxiOS|OPT\/|OPiOS|DuckDuckGo|GSA\/|YaBrowser/i.test(ua)) return 'other';
+  if (/ipad/i.test(ua) || (/macintosh/i.test(ua) && touchPoints > 1)) return 'ipad';
+  const version = Number(/Version\/(\d+)/.exec(ua)?.[1] ?? 0);
+  if (!version) return 'other';
+  return version >= 27 ? 'menu' : version === 26 ? 'dots' : 'share';
+}
+
 export const INSTALL_KEY = 'tagai-install';
 export const SNOOZE_DAYS = 3;
 /** What the player said: `done` is never asked again, a time is when they last said "Not now". */
@@ -34,4 +53,15 @@ if (typeof window !== 'undefined') {
   window.addEventListener('appinstalled', () => { waiting = null; try { window.localStorage.setItem(INSTALL_KEY, 'done'); } catch { /* private mode */ } listeners.forEach((f) => f()); });
 }
 export const installEvent = (): InstallEvent | null => waiting;
+/** Opens the phone's own "Install app?" window (Android). Must be called from a tap. False when the browser has none ready. */
+export async function installNow(): Promise<boolean> {
+  const e = waiting;
+  if (!e) return false;
+  waiting = null; // a browser lets the page use it once, and sends a new one later
+  listeners.forEach((f) => f());
+  await e.prompt();
+  const { outcome } = await e.userChoice;
+  try { window.localStorage.setItem(INSTALL_KEY, outcome === 'accepted' ? 'done' : String(Date.now())); } catch { /* private mode */ }
+  return true;
+}
 export const onInstallChange = (f: () => void): (() => void) => { listeners.add(f); return () => { listeners.delete(f); }; };

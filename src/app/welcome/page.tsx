@@ -17,6 +17,8 @@ import { BLOCKED_TEXT, codeLoginEnabled, completeProfile, confirmAdult, emailsOn
 import { refreshAccount } from '@/components/AuthSync';
 import { AgeForm } from '@/components/AgeForm';
 import { ageLockLeft, lockText, setAgeLock } from '@/lib/age';
+import { googleWorksHere } from '@/lib/install';
+import { copyAppLink } from '@/lib/copy-link';
 
 function WelcomeInner() {
   const router = useRouter();
@@ -24,8 +26,9 @@ function WelcomeInner() {
   const [next, setNext] = useState<string | null>(null);
   useEffect(() => { setNext(new URLSearchParams(window.location.search).get('next')); }, []);
   const hydrated = useHydrated();
-  const [googleEnabled, setGoogleEnabled] = useState(false);
-  useEffect(() => { void googleAvailable().then(setGoogleEnabled); }, []);
+  // `elsewhere`: opened inside Messenger or Instagram, where Google would only show an error.
+  const [google, setGoogle] = useState<'off' | 'on' | 'elsewhere'>('off');
+  useEffect(() => { void googleAvailable().then((on) => setGoogle(!on ? 'off' : googleWorksHere(navigator.userAgent) ? 'on' : 'elsewhere')); }, []);
   const existing = useProfileStore((s) => s.profile);
   const createProfile = useProfileStore((s) => s.createProfile);
   const [name, setName] = useState('');
@@ -183,18 +186,23 @@ function WelcomeInner() {
         title={creating ? 'Make your account' : 'Welcome back'}
         subtitle={creating ? <span className="inline-flex items-center gap-2"><span style={{ animationDelay: '250ms' }} className="seat-pop flex h-8 w-8 items-center justify-center rounded-full bg-accent text-onaccent"><Icon name="coin" size={18} /></span>Get {WELCOME_COINS} coins after your first game.</span> : 'Sign in to get your coins and decks back.'}
       >
-        {googleEnabled && (
+        {google !== 'off' && (
           <div className="mt-6">
-            <GoogleButton disabled={busy} onClick={async () => {
+            {google === 'elsewhere' ? (
+              <div className="flex items-center gap-3 rounded-xl border-2 border-line py-3 pl-4 pr-3">
+                <p className="flex-1 text-base leading-snug text-muted">For Google sign in, open TagAi in Chrome or Safari.</p>
+                <Button variant="secondary" className="shrink-0 px-4" onClick={() => void copyAppLink()}>Copy link</Button>
+              </div>
+            ) : <GoogleButton disabled={busy} onClick={async () => {
               setError('');
               try { if (adultOk) sessionStorage.setItem('tagai-adult-ok', '1'); } catch { /* private mode */ }
               const r = await signInWithGoogle(next ?? undefined);
               if (!r.ok) setError(r.error ?? 'Google sign in is not available right now.');
-            }} />
+            }} />}
             <Divider>or use your email</Divider>
           </div>
         )}
-        <form className={`${googleEnabled ? '' : 'mt-6 '}flex flex-1 flex-col`} noValidate onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+        <form className={`${google !== 'off' ? '' : 'mt-6 '}flex flex-1 flex-col`} noValidate onSubmit={(e) => { e.preventDefault(); void submit(); }}>
           <div className="space-y-4">
             <AuthField
               label="Email" type="email" inputMode="email" autoComplete="email" value={email} placeholder="you@email.com" error={emailErr}

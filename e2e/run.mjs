@@ -44,6 +44,17 @@ try {
   await page.goto(`${APP}/me/redeem`); await page.getByLabel('Code').fill('NOPE99'); await button('Redeem', true).click();
   check('a wrong code says so', await sees('That code does not exist.'));
 
+  console.log('\nInstall on Android');
+  const question = page.getByRole('dialog', { name: 'Install TagAi' });
+  await page.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36' }));
+  await page.evaluate(() => localStorage.removeItem('tagai-install')); await page.goto(`${APP}/`); await wait(2500);
+  check('no list of steps before one tap can work', !(await question.isVisible()));
+  await page.evaluate(() => { const e = new Event('beforeinstallprompt', { cancelable: true }); e.prompt = async () => { window.phoneAsked = true; }; e.userChoice = Promise.resolve({ outcome: 'accepted' }); window.dispatchEvent(e); });
+  await question.waitFor({ timeout: 8000 }).catch(() => undefined); await shot('install android');
+  await question.getByRole('button', { name: 'Install TagAi' }).click();
+  check("one tap opens the phone's own question", (await page.evaluate(() => window.phoneAsked)) === true); await wait(400);
+  check('and it is never asked again', (await page.evaluate(() => localStorage.getItem('tagai-install'))) === 'done');
+
   console.log('\nNo internet');
   await page.goto(`${APP}/`); await page.evaluate(() => navigator.serviceWorker.ready); 
   for (let i = 0; i < 60 && !(await page.evaluate(async () => { for (const k of await caches.keys()) if (await (await caches.open(k)).match('/stacks/in-game/ZZTAG0')) return true; return false; })); i++) await wait(500);

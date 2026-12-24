@@ -31,6 +31,7 @@ const FAQ = [
   ['What is the Adult deck?', 'Flirty to frank 18+ cards. Only play it if everyone is 18 or older and okay with it.'],
   ['Can we play without alcohol?', 'Yes. Turn on non-drinking mode when you pick decks.'],
   ['How do I remove a card?', 'Tap Trash. You can undo it in Settings.'],
+  ['How do I put it on my phone?', 'Open Me, then Settings, then Install TagAi. It shows the steps for your phone.'],
   ['Does it work offline?', 'Yes, once you have opened it with internet. Only the Shop, Cards and account pages need a connection.'],
   ['When do I get my welcome coins?', 'After your first finished game, 5 cards or more.'],
   ['How do I delete my account?', 'Settings, then Delete account. Your coins and decks go with it.'],

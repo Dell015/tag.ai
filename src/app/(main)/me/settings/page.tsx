@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { Button, ConfirmSheet, InfoTip, ListRow, Plate, Screen, Section, SegmentedControl, Sheet, TextField, Toggle, toast } from '@/components/ui';
 import { DeleteAccount } from '@/components/DeleteAccount';
+import { InstallWindow, useInstall } from '@/components/InstallWindow';
+import { installNow } from '@/lib/install';
 import { BUILD } from '@/lib/build';
 import { TopicPicker } from '@/components/TopicPicker';
 import type { InfoKey } from '@/lib/copy/info';
@@ -47,7 +49,9 @@ export default function SettingsPage() {
   const [ask, setAsk] = useState<null | 'profile' | 'delete'>(null);
   /** Signing out and deleting both need the server, or the phone and the account would disagree. */
   const needNet = (then: () => void) => () => { if (status === 'offline') toast('No connection. Try again later.', { tone: 'warn' }); else then(); };
-  const [sheet, setSheet] = useState<null | 'topics' | 'rules'>(null);
+  const [sheet, setSheet] = useState<null | 'topics' | 'rules' | 'install'>(null);
+  const install = useInstall();
+  const canInstall = install.way !== 'installed' && install.way !== 'none';
 
   return (
     <Screen title="Settings" back="/me">
@@ -91,6 +95,7 @@ export default function SettingsPage() {
       </Group>
 
       <Group title="About">
+        {canInstall && <ListRow label="Install TagAi" hint="Adds the icon to your phone." onClick={() => { if (install.ready) void installNow(); else setSheet('install'); }} />}
         <ListRow label="Terms" href="/legal/terms" />
         <ListRow label="Privacy" href="/legal/privacy" />
         <ListRow label="Send feedback" hint="Opens your mail app." onClick={() => { window.location.href = `mailto:${FEEDBACK_EMAIL}?subject=TagAi%20feedback`; }} />
@@ -98,6 +103,7 @@ export default function SettingsPage() {
       </Group>
 
 
+      <InstallWindow {...install} open={sheet === 'install'} onClose={() => setSheet(null)} />
       <Sheet open={sheet === 'topics'} onClose={() => setSheet(null)} title="Topics to skip">
         <p className="mb-3 flex items-center text-base text-muted">Left out of every game you start.<InfoTip k="topics" /></p>
         <TopicPicker value={s.skipTopics} onChange={(t) => s.set('skipTopics', t)} />
