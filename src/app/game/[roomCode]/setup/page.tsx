@@ -150,13 +150,13 @@ export default function SetupPage() {
       action={<button onClick={() => setInfo(true)} aria-label="How decks work" className="inline-flex h-tap w-tap shrink-0 items-center justify-center rounded-xl text-muted active:bg-raised"><Icon name="info" /></button>}>
       <div className="pr-1 pt-2">
         <DeckPile merged={everything} strips={[
-          { key: 'chaos', node: <DeckStrip deck="chaos" name="Shuffle everything" on={everything} still onToggle={() => { if (!everything) haptic('success'); toggleDeck('chaos'); }} /> },
+          { key: 'chaos', node: <DeckStrip deck="chaos" name="Shuffle everything" mood={DECK_BY_ID.chaos.mood} note="Every card you can play" on={everything} still onToggle={() => { if (!everything) haptic('success'); toggleDeck('chaos'); }} /> },
           ...allDecks.map((id) => {
             const mine = ownsDeck(owned, id);
             const size = sizes[id] ?? 0;
             return { key: id, node: (
-              <DeckStrip deck={id} name={DECK_BY_ID[id].name} on={picks.decks.includes(id)} inPile={everything} onToggle={() => toggleDeck(id)}
-                tag={mine ? `All ${size}` : `${Math.min(FREE_CARDS, size)} free`} onUnlock={mine ? undefined : () => setUnlock(id)} />
+              <DeckStrip deck={id} name={DECK_BY_ID[id].name} mood={DECK_BY_ID[id].mood} on={picks.decks.includes(id)} inPile={everything} onToggle={() => toggleDeck(id)}
+                note={mine ? `All ${size} cards` : `${Math.min(FREE_CARDS, size)} free cards`} unlock={mine ? undefined : { price: deckPrice(id), onOpen: () => setUnlock(id) }} />
             ) };
           }),
         ]} />
@@ -170,7 +170,7 @@ export default function SetupPage() {
             <ul className="space-y-2 pr-1">
               {sources.map((x) => (
                 <li key={`${x.kind}-${x.id}`}>
-                  <DeckStrip name={x.name} tag={`${x.count}`} onToggle={() => toggleSource(x)}
+                  <DeckStrip name={x.name} note={`${x.count} ${x.count === 1 ? 'card' : 'cards'}`} onToggle={() => toggleSource(x)}
                     on={picks.sources.some((p) => p.kind === x.kind && p.id === x.id)} />
                 </li>
               ))}
@@ -209,7 +209,7 @@ export default function SetupPage() {
 
       <Sheet open={info} onClose={() => setInfo(false)} title="How decks work">
         <ul className="space-y-4 pb-4 text-lg">
-          <li><b>Free cards.</b> <span className="text-muted">{FREE_CARDS} in every deck. Tap the lock to unlock the rest.</span></li>
+          <li><b>Free cards.</b> <span className="text-muted">{FREE_CARDS} in every deck. Tap Unlock all for the rest.</span></li>
           <li><b>Shuffle everything.</b> <span className="text-muted">Mixes every card you can play.</span></li>
           <li><b>No repeats.</b> <span className="text-muted">Cards come in random order, once each.</span></li>
           <li><b>Non-drinking.</b> <span className="text-muted">Every drink becomes a dare.</span></li>
