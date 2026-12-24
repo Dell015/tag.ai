@@ -25,7 +25,7 @@ export function Sheet({ open, onClose, title, children, top, at = 'bottom', stic
           <motion.div
             ref={panel} tabIndex={-1}
             role="dialog" aria-modal="true" aria-label={title}
-            className={`relative !outline-none w-full border-line sm:max-w-md bg-panel px-5 ${hangs ? 'rounded-b-sheet border-b-2 pb-4 safe-top' : 'rounded-t-sheet border-t-2 pt-2 safe-bottom'}`}
+            className={`relative !outline-none w-full will-change-transform border-line sm:max-w-md bg-panel px-5 ${hangs ? 'rounded-b-sheet border-b-2 pb-4 safe-top' : 'rounded-t-sheet border-t-2 pt-2 safe-bottom'}`}
             initial={{ y: hangs ? '-100%' : '100%' }} animate={{ y: 0 }} exit={{ y: hangs ? '-100%' : '100%' }}
             transition={{ type: 'tween', duration: 0.22, ease: 'easeOut' }}
           >

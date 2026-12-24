@@ -35,6 +35,8 @@ const nextConfig = {
   // One name per release: the service worker and the error log use it.
   env: { NEXT_PUBLIC_BUILD: (process.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 7) || Date.now().toString(36) },
   poweredByHeader: false,
+  // Pages carry no data of their own (it lives on the phone), so a page loaded ahead stays good for half an hour. The default is 5 minutes.
+  experimental: { staleTimes: { static: 1800 } },
   reactStrictMode: true,
   // Addresses from older versions, so saved links still open something.
   async redirects() {

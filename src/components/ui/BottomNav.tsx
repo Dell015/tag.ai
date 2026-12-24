@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '@/lib/cn';
 import { useAccountStore } from '@/stores/account-store';
 import { Icon, type IconName } from './Icon';
@@ -60,38 +59,33 @@ export function BottomNav() {
     <div className="pointer-events-none fixed bottom-0 left-0 right-0 z-30 w-full lg:hidden" style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 14px)' }}>
       {/* Same centred column as the page content, so the bar lines up with it on tablets. */}
       <div className="mx-auto w-full max-w-2xl px-4">
-      <motion.nav
-        aria-label="Main"
-        initial={false}
-        animate={{ width: small ? 60 : '100%', height: small ? 60 : 68 }}
-        transition={{ type: 'spring', stiffness: 380, damping: 36 }}
-        className="pointer-events-auto overflow-hidden rounded-full border-2 border-line bg-panel shadow-[0_6px_0_0_rgba(0,0,0,0.35)]"
-      >
-        <AnimatePresence initial={false} mode="popLayout">
-          {small ? (
-            <motion.button key="dot" aria-label={`${current.label}. Open menu`} onClick={() => setSmall(false)}
-              initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }}
-              className="flex h-full w-full items-center justify-center bg-accent text-onaccent">
-              <Icon name={current.icon} size={26} />
-            </motion.button>
-          ) : (
-            <motion.ul key="bar" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }} className="grid h-full items-center px-1.5">
-              {items.map((i) => {
-                const active = path === i.href;
-                return (
-                  <li key={i.href} className="flex justify-center">
-                    <Link href={i.href} aria-label={i.label} aria-current={active ? 'page' : undefined}
-                      className={cn('relative flex h-[3.25rem] w-full max-w-[4.4rem] items-center justify-center rounded-full transition-colors', active ? 'text-onaccent' : 'text-muted')}>
-                      {active && <motion.span layoutId="nav-pill" transition={{ type: 'spring', stiffness: 500, damping: 38 }} className="absolute inset-0 rounded-full bg-accent" />}
-                      <Icon name={i.icon} size={24} className="relative" />
-                    </Link>
-                  </li>
-                );
-              })}
-            </motion.ul>
-          )}
-        </AnimatePresence>
-      </motion.nav>
+      {/* The bar and the circle are both always here and only fade and scale, so the page layout is never worked out again while scrolling (D115). */}
+      <nav aria-label="Main" className="relative h-[68px]">
+        <button aria-label={`${current.label}. Open menu`} onClick={() => setSmall(false)}
+          className={cn('absolute bottom-0 left-0 flex h-[60px] w-[60px] items-center justify-center rounded-full border-2 border-line bg-accent text-onaccent shadow-[0_6px_0_0_rgba(0,0,0,0.35)] transition-[transform,opacity,visibility] duration-200 ease-out will-change-transform',
+            small ? 'pointer-events-auto delay-75' : 'invisible scale-[0.6] opacity-0')}>
+          <Icon name={current.icon} size={26} />
+        </button>
+        <div className={cn('absolute inset-0 origin-left rounded-full border-2 border-line bg-panel px-1.5 shadow-[0_6px_0_0_rgba(0,0,0,0.35)] transition-[transform,opacity,visibility] duration-200 ease-out will-change-transform',
+          small ? 'invisible scale-x-[0.2] opacity-0' : 'pointer-events-auto')}>
+          <ul style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }} className="relative grid h-full items-center">
+            <li aria-hidden className="pointer-events-none absolute inset-y-0 left-0 flex items-center justify-center transition-transform duration-200 ease-out will-change-transform" style={{ width: `${100 / items.length}%`, transform: `translateX(${items.indexOf(current) * 100}%)` }}>
+              <span className="h-[3.25rem] w-full max-w-[4.4rem] rounded-full bg-accent" />
+            </li>
+            {items.map((i) => {
+              const active = path === i.href;
+              return (
+                <li key={i.href} className="flex justify-center">
+                  <Link href={i.href} aria-label={i.label} aria-current={active ? 'page' : undefined}
+                    className={cn('relative flex h-[3.25rem] w-full max-w-[4.4rem] items-center justify-center rounded-full transition-colors', active ? 'text-onaccent' : 'text-muted')}>
+                    <Icon name={i.icon} size={24} className="relative" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </nav>
       </div>
     </div>
   );

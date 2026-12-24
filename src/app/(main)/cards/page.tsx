@@ -1,7 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { Avatar, Button, ConfirmSheet, EmptyState, Icon, Screen, SegmentedControl, Sheet, Spot, Toggle, toast } from '@/components/ui';
 import { supabaseConfigured } from '@/lib/supabase/config';
 import { useAccountStore } from '@/stores/account-store';
@@ -25,8 +24,8 @@ const ADULT_KEY = 'tagai-feed-adult';
 
 function FeedCard({ p, i, onCheer, onMore }: { p: FeedPost; i: number; onCheer: () => void; onMore: () => void }) {
   return (
-    <motion.li initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 28, delay: Math.min(i, 8) * 0.04 }}
-      data-deck={p.deckId} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border-[3px] border-[#181310] bg-accent p-4 text-onaccent">
+    <li style={{ '--d': `${Math.min(i, 8) * 30}ms` } as React.CSSProperties}
+      data-deck={p.deckId} className="rise flex min-w-0 flex-col overflow-hidden rounded-2xl border-[3px] border-[#181310] bg-accent p-4 text-onaccent">
       <div className="flex items-center justify-between">
         <span className="sign text-sm">{KIND_META[p.kind as CardKind]?.label ?? p.kind}</span>
         <span className="text-xs font-extrabold opacity-75">{DECK_BY_ID[p.deckId as keyof typeof DECK_BY_ID]?.name ?? p.deckId}</span>
@@ -41,7 +40,7 @@ function FeedCard({ p, i, onCheer, onMore }: { p: FeedPost; i: number; onCheer: 
           <Icon name="shot" size={18} filled={p.cheered} />{p.cheers}
         </button>
       </div>
-    </motion.li>
+    </li>
   );
 }
 

@@ -90,7 +90,8 @@ export interface GameView {
 }
 
 export interface RoomRepository {
-  create(host: { id: string; name: string; avatar: string }): Room;
+  /** `code` is one the screen picked ahead, so the lobby could be loaded before the tap. */
+  create(host: { id: string; name: string; avatar: string }, code?: string): Room;
   get(code: string): Room | null;
   /** Stores a room as is (used for rooms that arrive from the server). */
   put(room: Room): void;
@@ -157,8 +158,8 @@ function notify(code: string) {
 }
 
 export const localRoomRepository: RoomRepository = {
-  create(host) {
-    let code = generateRoomCode();
+  create(host, picked) {
+    let code = picked ?? generateRoomCode();
     for (let i = 0; i < 20 && read(code); i++) code = generateRoomCode();
     const room: Room = {
       code,

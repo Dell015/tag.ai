@@ -33,7 +33,7 @@ interface StageProps {
 }
 
 const Shadow = ({ lift }: { lift: number[] }) => (
-  <motion.span aria-hidden className="mt-3 block h-4 w-32 rounded-full bg-onaccent/30 blur-sm" animate={{ scaleX: lift, opacity: [0.2, 0.6, 0.3, 0.6, 0.4, 0.6] }} transition={{ duration: 1.8, ease: 'easeOut' }} />
+  <motion.span aria-hidden className="mt-3 block h-4 w-32 rounded-full bg-onaccent/30 will-change-transform" animate={{ scaleX: lift, opacity: [0.2, 0.6, 0.3, 0.6, 0.4, 0.6] }} transition={{ duration: 1.8, ease: 'easeOut' }} />
 );
 
 /** Big finish: the result line, then buttons. */
@@ -54,7 +54,7 @@ const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0,
 function Die({ v, landed, offset }: { v: number; landed: boolean; offset: number }) {
   return (
     <div className="flex flex-col items-center">
-      <motion.div initial={{ y: -420, x: offset * 2, rotate: -90, opacity: 0 }}
+      <motion.div className="will-change-transform" initial={{ y: -420, x: offset * 2, rotate: -90, opacity: 0 }}
         animate={{ y: [-420, 0, -150, 0, -50, 0, -14, 0], x: [offset * 2, offset, -offset / 2, offset / 3, 0, 0, 0, 0], rotate: [-90, 180, 330, 480, 600, 690, 720, 720], opacity: 1 }}
         transition={{ duration: 1.8, ease: 'easeOut' }}>
         <motion.span animate={landed ? { scale: [1, 1.18, 0.94, 1] } : {}} transition={{ duration: 0.4 }}
@@ -175,7 +175,7 @@ function BottleStage({ onClose }: StageProps) {
       <div className="flex flex-1 flex-col items-center justify-center">
         <div className="relative flex h-[22rem] w-[22rem] max-w-full items-center justify-center">
           <span aria-hidden className="absolute inset-3 rounded-full border-[3px] border-dashed border-onaccent/40" />
-          <motion.svg viewBox="0 0 80 240" className="h-[20rem]" animate={{ rotate: angle }} transition={{ duration: spinMs.current / 1000, ease: [0.1, 0.6, 0.12, 1] }} aria-label="Bottle" role="img">
+          <motion.svg viewBox="0 0 80 240" className="h-[20rem] will-change-transform" animate={{ rotate: angle }} transition={{ duration: spinMs.current / 1000, ease: [0.1, 0.6, 0.12, 1] }} aria-label="Bottle" role="img">
             <path d="M33 4h14v8h-2l1 42c0 10 14 18 14 44v118c0 14-10 20-20 20s-20-6-20-20V98c0-26 14-34 14-44l1-42h-2z" fill="rgb(var(--on-accent))" />
             <path d="M24 130h32v70H24z" fill="rgb(var(--accent))" opacity="0.9" />
             <rect x="31" y="2" width="18" height="7" rx="2" fill="rgb(var(--accent))" />
@@ -222,7 +222,7 @@ function WheelStage({ labels = ['Truth', 'Dare'], nonDrinking, onResult, onClose
       <div className="flex flex-1 flex-col items-center justify-center">
         <div className="relative">
           <span aria-hidden className="absolute -top-3 left-1/2 z-10 h-0 w-0 -translate-x-1/2 border-x-[14px] border-t-[26px] border-x-transparent border-t-onaccent" />
-          <motion.svg viewBox="0 0 300 300" className="h-[21rem] w-[21rem] max-w-[88vw]" animate={{ rotate: angle }} transition={{ duration: ms / 1000, ease: [0.12, 0.65, 0.1, 1] }} role="img" aria-label="Wheel">
+          <motion.svg viewBox="0 0 300 300" className="h-[21rem] w-[21rem] max-w-[88vw] will-change-transform" animate={{ rotate: angle }} transition={{ duration: ms / 1000, ease: [0.12, 0.65, 0.1, 1] }} role="img" aria-label="Wheel">
             <circle cx="150" cy="150" r="146" fill="rgb(var(--on-accent))" />
             {labels.map((l, i) => {
               const a0 = i * slice; const a1 = (i + 1) * slice;

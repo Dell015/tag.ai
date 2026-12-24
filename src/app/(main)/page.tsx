@@ -3,8 +3,9 @@ import { ADULT_TOPIC } from '@/lib/adult';
 import { useSettingsStore } from '@/stores/settings-store';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { generateRoomCode } from '@/lib/validators';
+import { usePrefetch } from '@/lib/use-prefetch';
 import { Dealt, Icon } from '@/components/ui';
-import { motion } from 'framer-motion';
 import { cn } from '@/lib/cn';
 import { haptic } from '@/lib/haptics';
 import { useProfileStore } from '@/stores/profile-store';
@@ -42,8 +43,12 @@ export default function HomePage() {
     try { setCoach(!window.localStorage.getItem('tagai-games-finished')); } catch { /* ignore */ }
   }, []);
 
+  // The lobby of the next game is loaded ahead, which needs its code before the tap.
+  const [nextCode] = useState(generateRoomCode);
+  usePrefetch(`/game/${nextCode}`, resume && `/game/${resume}/play`);
+
   const host = () => {
-    const room = rooms.create({ id: profile.id, name: profile.username, avatar: profile.avatar });
+    const room = rooms.create({ id: profile.id, name: profile.username, avatar: profile.avatar }, nextCode);
     const d = useSettingsStore.getState();
     rooms.update(room.code, (r) => ({
       ...r,
@@ -92,9 +97,9 @@ export default function HomePage() {
           );
           const cls = cn('flex min-h-[5.25rem] w-full items-center gap-3 rounded-2xl border-b-4 border-black/35 px-4 py-3 text-left transition-transform active:translate-y-[3px] active:border-b-[1px]', r.hot ? 'bg-text text-bg' : 'bg-accent text-onaccent');
           return (
-            <motion.div key={r.key} data-mode={mode} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 26, delay: 0.35 + i * 0.1 }}>
+            <div key={r.key} data-mode={mode} className="rise" style={{ '--d': `${i * 50}ms` } as React.CSSProperties}>
               {r.href ? <Link href={r.href} className={cls}>{inner}</Link> : <button onClick={() => { haptic('tap'); r.onClick?.(); }} className={cls}>{inner}</button>}
-            </motion.div>
+            </div>
           );
         })}
         {!coach && tip && <Link href="/help" className="block pt-1 text-center text-sm text-muted">{tip}</Link>}

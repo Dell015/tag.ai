@@ -9,6 +9,7 @@ import { ROOMS_ON } from '@/lib/features';
 import { PlayerRow } from '@/components/lobby/PlayerRow';
 import { LiveView } from '@/components/lobby/LiveView';
 import { FriendInviteSheet } from '@/components/lobby/FriendInviteSheet';
+import { usePrefetch } from '@/lib/use-prefetch';
 import { useRoom } from '@/hooks/use-room';
 import { useRequireProfile } from '@/lib/use-profile';
 import { rooms, withPlayer, withoutPlayer, MAX_PLAYERS } from '@/lib/data/rooms';
@@ -25,6 +26,7 @@ export default function LobbyPage() {
   const router = useRouter();
   const { ready, profile } = useRequireProfile(`/game/${code}`);
   const { status, room } = useRoom(code);
+  usePrefetch('/', `/game/${code}/setup`);
   const [guest, setGuest] = useState('');
   const [leaving, setLeaving] = useState(false);
   const [inviting, setInviting] = useState(false);

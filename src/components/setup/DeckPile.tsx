@@ -50,7 +50,7 @@ export function DeckPile({ merged, strips }: { merged: boolean; strips: { key: s
             scaleX: [1, 1, 0.9, 0.9, 0.9, 0.9, 1 - i * 0.012],
           };
         return (
-          <motion.li key={key} ref={i === 0 ? first : undefined} className="absolute inset-x-0 top-0" style={{ zIndex: n - i }}
+          <motion.li key={key} ref={i === 0 ? first : undefined} className="absolute inset-x-0 top-0 will-change-transform" style={{ zIndex: n - i }}
             initial={false} animate={target}
             transition={riffling && merged ? { duration: 1.25, times: [0, 0.3, 0.45, 0.58, 0.73, 0.86, 1], ease: 'easeInOut' } : { duration: 0.35, ease: 'easeOut', delay: merged ? 0 : i * 0.03 }}>
             {node}

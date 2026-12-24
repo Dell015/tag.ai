@@ -1,7 +1,7 @@
 # TagAi: project context (single source of truth)
 
 > Read this file first, every session. It is meant to be enough to start working with almost no questions.
-> Last updated: 2026-12-23. Owner: Randel (GitHub: Dell015/tag.ai).
+> Last updated: 2026-12-25. Owner: Randel (GitHub: Dell015/tag.ai).
 > Everything in `docs/old/` is history. Where it disagrees with this file, **this file wins**.
 
 ---
@@ -164,6 +164,7 @@ Built and tested: everything in section 1, offline play, account deletion, crash
 | D112 | **Last small fixes from the frontend check (2026-12-24, owner).** **Me** has a visible title like the other tabs, and a long nickname shrinks to fit its box (never under 16px, because iPhones zoom in on smaller fields). **End screen:** the finished game is cleared when the play page closes, not before, so "No game running here" no longer flashes. **Shared picture:** `fitText` makes a long card smaller until all of it fits. **Sign up:** a player who already has a profile is sent on from an effect, not while the page is drawing, which cleared the React warning. | Owner 2026-12-24. |
 | D113 | **Game length, Keep going, and skips that don't count (2026-12-24, owner).** **Length:** 30, 60 or All on Pick decks, 30 to start with, remembered in Settings (`gameLength`). Wild cards come on top. **Keep going** on the end screen adds up to 30 cards not dealt yet. It shows only when the cards ran out, not after End game, and a game that keeps going is counted as finished once (`extended`). **Skips and trash** no longer use up a card: an undealt card takes its place, and with none left the game gets one shorter. This is why `bufferCards` now holds every undealt card, and why anything that changes the stack must put cards back there. **Repeats:** the phone remembers the cards it showed (`src/lib/seen-cards.ts`), and a shorter game deals the others first. Replaces "a game plays the whole pool" in D94 and D95. | Owner 2026-12-24. |
 | D114 | **The last open findings from the frontend check (2026-12-24, owner: go with the recommended fix).** **Wild cards** no longer glow: a solid yellow edge instead (`.wild-card`). **Card text** shrinks until the card fits its screen, never under 22px (`CardBody` in `PlayCard`), so short phones seldom scroll. Players who chose large text keep their size. **Back to game** also shows after PayMongo, paid or cancelled: the phone keeps the game code while they pay (`src/lib/pay-return.ts`), nothing changed on the server. **Very wide names** (16 W's) fit on the pass screen and in the play header. | Owner 2026-12-24. |
+| D115 | **Faster and smoother (2026-12-25, owner: it felt sluggish).** Measured on a real build with the processor slowed 6 times. **Waiting on taps:** the game pages were only loaded after the tap, so Pick decks and Start waited for the internet (about 460 ms at 400 ms delay, now about 40 ms). `usePrefetch` (`src/lib/use-prefetch.ts`) loads the next page ahead, Home picks the room code before the tap, and `staleTimes` keeps loaded pages for 30 minutes. Give every new screen that leads into a game page a `usePrefetch`. **Motion:** card deal and flip, Home fan, list entrances and the swipe hint are CSS (`.card-deal`, `.card-flip`, `.home-deal`, `.rise`). The tab bar and `SegmentedControl` move with transform and opacity only. Do not animate width or height, and do not use Framer's `layoutId`, on anything seen often. **Also:** setup only goes through the cards again when the picks change, seen cards are saved after the flip, and Home's button shows at once. Changes D54 a little: the tab bar fades and shrinks into the circle. | Owner 2026-12-25. |
 
 Open / unknown (owner can't remember — decide when it comes up, then record it above):
 - Whether phone-OTP login is still wanted (docs said email/Google/phone; code has email + Google only).
@@ -271,6 +272,8 @@ Sources used when deciding the above: thefountaininstitute.com "7 signs a UI has
 ---
 
 ## 11. Changelog / session log
+
+- **2026-12-25 (speed and smoothness)** — D115. Old and new builds compared in Chrome at 360 wide with a slowed processor, plus offline start, swipe and Reduced motion. Not checked on a real phone. 360 tests pass, lint and types clean, build OK.
 
 - **2026-12-24 (last open findings)** — D114. Checked in a browser at 360x640 and 360x600, without accounts. 360 tests pass, lint and types clean, build OK.
 

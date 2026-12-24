@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { DeckPile } from '@/components/setup/DeckPile';
 import { DeckStrip } from '@/components/setup/DeckStrip';
 import { Avatar, Button, Icon, InfoTip, SegmentedControl, Screen, Sheet, Splash, toast } from '@/components/ui';
+import { usePrefetch } from '@/lib/use-prefetch';
 import { useRoom } from '@/hooks/use-room';
 import { useRequireProfile } from '@/lib/use-profile';
 import { startGameOnline } from '@/lib/data/game-sync';
@@ -38,6 +39,7 @@ export default function SetupPage() {
   const router = useRouter();
   const { ready, profile } = useRequireProfile(`/game/${code}/setup`);
   const { status, room } = useRoom(code);
+  usePrefetch(`/game/${code}/play`, `/game/${code}`);
   const trashed = useProfileStore((s) => s.trashedCardIds);
   const owned = useShopStore((s) => s.owned);
   const length = useSettingsStore((s) => s.gameLength);
@@ -53,6 +55,15 @@ export default function SetupPage() {
   const decks = useMemo(() => decksFor(library), [library]);
   const sizes = useMemo(() => Object.fromEntries(decks.map((d) => [d.id, deckPool(d, library).length])) as Record<DeckId, number>, [decks, library]);
 
+  const sources = availableSources();
+  const saved = room?.config.picks;
+  // Retired decks (Icebreaker, Family) drop out of rooms saved before they were retired.
+  const picks = saved ? { ...saved, decks: saved.decks.filter((id) => isPlayable(id) && decks.some((d) => d.id === id)), sources: saved.sources.filter((p) => sources.some((x) => x.kind === p.kind && x.id === p.id)) } : { decks: [] as DeckId[], sources: [] };
+  // Going through every card is only needed when the picks change, not on every tap on this page.
+  const poolKey = JSON.stringify([picks, sources.map((x) => x.count)]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the key stands for the picks and own cards
+  const pool = useMemo(() => picksPool(picks, library, owned), [poolKey, library, owned]);
+
   if (!ready || !profile || status === 'loading') return <Splash />;
   if (status === 'missing' || !room || (room.online && !ROOMS_ON)) { router.replace('/'); return <Splash />; }
   if (room.status === 'active' && !starting.current) { router.replace(`/game/${code}`); return <Splash />; }
@@ -64,11 +75,8 @@ export default function SetupPage() {
   const accountPlayers = room.players.filter((p) => !p.isGuest);
   const phoneId = accountPlayers.some((p) => p.userId === phone) ? phone : profile.id;
 
-  const sources = availableSources();
-  // Retired decks (Icebreaker, Family) drop out of rooms saved before they were retired.
-  const picks = cfg.picks ? { ...cfg.picks, decks: cfg.picks.decks.filter((id) => isPlayable(id) && decks.some((d) => d.id === id)), sources: cfg.picks.sources.filter((p) => sources.some((x) => x.kind === p.kind && x.id === p.id)) } : { decks: [] as DeckId[], sources: [] };
   const skips = skipTopics(room);
-  const poolSize = tableCards(picksPool(picks, library, owned), room, trashed);
+  const poolSize = tableCards(pool, room, trashed);
   const setPicks = (next: typeof picks) => set({ picks: next, potStyle: 'solo', source: undefined, basket: {}, playerBaskets: {} });
   const allDecks = decks.filter((d) => d.id !== 'chaos').map((d) => d.id);
   const toggleDeck = (id: DeckId) => {

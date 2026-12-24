@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { DeckArt } from '@/components/ui/DeckArt';
 import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
 import { Button, FitName, Icon, InfoTip, Screen, Section, Sheet, TextField } from '@/components/ui';
 import { useProfileStore } from '@/stores/profile-store';
 import { useStackStore } from '@/stores/stack-store';
@@ -68,13 +67,13 @@ export default function StacksPage() {
       <Section title="TagAi decks" hint={`${FREE_CARDS} free cards each.`} action={<InfoTip k="free" />}>
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6 lg:gap-4">
           {decks.map((d, i) => (
-            <motion.div key={d.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 28, delay: Math.min(i, 9) * 0.035 }}>
+            <div key={d.id} className="rise" style={{ '--d': `${Math.min(i, 9) * 25}ms` } as React.CSSProperties}>
               <Link href={`/stacks/in-game/${d.id}`} data-deck={d.id} className={cn(card, 'bg-accent text-onaccent')}>
                 <span aria-hidden />
                 <DeckArt id={d.id} size={52} className="pointer-events-none absolute right-1 top-1 opacity-95" />
                 <span><FitName name={d.name} max={0.95} min={0.74} className="sign leading-tight" /><span className="mt-1 block text-sm leading-tight font-extrabold">{d.id === 'chaos' ? 'Mixes your decks' : d.id === 'monthly' ? `${counts[d.id]} cards, free` : ownsDeck(owned, d.id) ? `${counts[d.id]} cards` : `${FREE_CARDS} of ${counts[d.id]} free`}</span></span>
               </Link>
-            </motion.div>
+            </div>
           ))}
         </div>
       </Section>

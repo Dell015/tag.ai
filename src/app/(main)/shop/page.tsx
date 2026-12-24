@@ -2,7 +2,6 @@
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { motion } from 'framer-motion';
 import { Avatar, Badge, Button, CoinStack, InfoTip, Screen, SegmentedControl, Sheet, toast } from '@/components/ui';
 import { PayBySheet, PendingPayments } from '@/components/shop/PayBySheet';
 import { PaymentReturn } from '@/components/shop/PaymentReturn';
@@ -89,14 +88,14 @@ function ShopInner() {
           <p className="mb-2 flex items-center text-base font-bold">You have {formatPot(coins)} coins.<InfoTip k="coins" /></p>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
             {COIN_PACKAGES.map((p, idx) => (
-              <motion.li key={p.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 28, delay: idx * 0.05 }}
-                className="relative flex flex-col rounded-2xl border-2 border-b-4 border-line/60 bg-panel p-3.5">
+              <li key={p.id} style={{ '--d': `${idx * 30}ms` } as React.CSSProperties}
+                className="rise relative flex flex-col rounded-2xl border-2 border-b-4 border-line/60 bg-panel p-3.5">
                 {p.badge && <span className="absolute right-3 top-3"><Badge>{p.badge}</Badge></span>}
                 <CoinStack count={idx + 2} size={56} />
                 <p className="display mt-2 text-[2.2rem] leading-none tabular-nums">{p.coins}</p>
                 <p className="text-sm font-bold text-muted">{p.bonus ? `coins, ${p.bonus} bonus` : 'coins'}</p>
                 <Button className="mt-3 w-full px-3" onClick={() => setPkg(p)}>₱{p.price}</Button>
-              </motion.li>
+              </li>
             ))}
           </ul>
         </>
@@ -109,8 +108,8 @@ function ShopInner() {
             const have = owned(i);
             const short = !have && coins < i.price;
             return (
-              <motion.li key={i.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 28, delay: Math.min(idx, 8) * 0.04 }}
-                className="flex flex-col rounded-2xl border-2 border-b-4 border-line/60 bg-panel p-2.5">
+              <li key={i.id} style={{ '--d': `${Math.min(idx, 8) * 30}ms` } as React.CSSProperties}
+                className="rise flex flex-col rounded-2xl border-2 border-b-4 border-line/60 bg-panel p-2.5">
                 <Preview item={i} />
                 <p className="mt-2.5 px-1 text-lg font-extrabold leading-tight">{i.name}</p>
                 <p className="mt-0.5 flex-1 px-1 text-sm leading-snug text-muted">{i.description}{i.kind === 'deck' && ` ${deckSize(i.value)} cards, ${FREE_CARDS} free.`}</p>
@@ -123,7 +122,7 @@ function ShopInner() {
                   )}
                   {short && <p className="mt-1.5 text-center text-xs font-bold text-muted">Need {formatPot(i.price - coins)} more</p>}
                 </div>
-              </motion.li>
+              </li>
             );
           })}
         </ul>

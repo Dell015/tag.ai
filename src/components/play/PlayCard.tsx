@@ -92,11 +92,11 @@ export function PlayCard({ card, revealed, onReveal, onDone, onRule, nonDrinking
 
   if (!revealed) {
     return (
-      <motion.button key={`back-${card.id}`} {...paint} onClick={() => { haptic('tap'); onReveal(); }}
-        initial={{ opacity: 0, x: 150, y: -50, rotate: 9 }} animate={{ opacity: 1, x: 0, y: 0, rotate: 0 }} whileTap={{ scale: 0.98 }}
-        transition={{ type: 'spring', stiffness: 210, damping: 22 }}
+      // The deal and the flip are CSS on a wrapper, so they stay smooth while the app is busy with the next card (D115).
+      <div key={`back-${card.id}`} className="card-deal h-full w-full">
+      <button {...paint} onClick={() => { haptic('tap'); onReveal(); }}
         style={{ ...back.style, '--trim-a': 'var(--on-accent)', '--trim-b': 'var(--accent)' } as React.CSSProperties}
-        className={cn('relative flex h-full w-full flex-col justify-between overflow-hidden rounded-card p-6 text-left no-select', back.ink ? 'border-2 border-accent text-accent' : 'bg-accent text-onaccent')}>
+        className={cn('relative flex h-full w-full flex-col justify-between overflow-hidden rounded-card p-6 text-left no-select transition-transform duration-100 active:scale-[0.98]', back.ink ? 'border-2 border-accent text-accent' : 'bg-accent text-onaccent')}>
         <span aria-hidden className="trim absolute inset-x-0 top-0 h-4" />
         <span aria-hidden className="trim absolute inset-x-0 bottom-0 h-4" />
         {card.deckId && <DeckArt id={card.deckId} size={150} className="pointer-events-none absolute right-5 top-1/2 -translate-y-[62%] -rotate-6 opacity-95" />}
@@ -105,14 +105,16 @@ export function PlayCard({ card, revealed, onReveal, onDone, onRule, nonDrinking
           {deckName && <span className="text-lg font-extrabold">{deckName}</span>}
         </span>
         <span className={cn('display mb-5 self-start text-[5.5rem] leading-[0.85]', back.plate && 'rounded-xl bg-bg px-4 py-2 text-text')}>Tap to<br />reveal</span>
-      </motion.button>
+      </button>
+      </div>
     );
   }
 
   return (
+    <div key={card.id} className="card-flip h-full w-full">
     <motion.div
-      key={card.id} {...(wild ? {} : paint)} initial={{ rotateY: -88, opacity: 0.4 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-      style={{ x, rotate, touchAction: 'pan-y', transformPerspective: 1100 }} drag={swipe ? 'x' : false} dragControls={controls} dragListener={false} dragSnapToOrigin dragElastic={0.6}
+      {...(wild ? {} : paint)}
+      style={{ x, rotate, touchAction: 'pan-y', willChange: 'transform' }} drag={swipe ? 'x' : false} dragControls={controls} dragListener={false} dragSnapToOrigin dragElastic={0.6}
       /* A swipe starts only on the card itself. Buttons and fields on the card get plain taps, so a finger that moves a little does not eat the tap. */
       onPointerDown={(e) => { if (!(e.target as HTMLElement).closest('button, a, input, textarea, select, [role="switch"]')) controls.start(e); }}
       onDragEnd={(_, info) => {
@@ -150,5 +152,6 @@ export function PlayCard({ card, revealed, onReveal, onDone, onRule, nonDrinking
         </p>
       </div>
     </motion.div>
+    </div>
   );
 }

@@ -123,6 +123,7 @@ h1, h2, h3, .display {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
@@ -132,6 +133,7 @@ h1, h2, h3, .display {
 /* Settings: display options (set on <html> by SettingsApplier) */
 [data-motion="reduce"] *, [data-motion="reduce"] *::before, [data-motion="reduce"] *::after {
   animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }
@@ -164,6 +166,20 @@ body:has([role="dialog"]) .toast-host { bottom: auto; top: 0.75rem; }
 .deal { animation: deal 560ms cubic-bezier(0.2, 0.9, 0.3, 1.08) backwards; animation-delay: var(--d, 0ms); }
 @keyframes wobble { 0% { transform: rotate(9deg) scale(0.94); } 60% { transform: rotate(-6deg) scale(1.02); } 100% { transform: rotate(-3deg) scale(1); } }
 .wobble { animation: wobble 380ms ease-out both; }
+
+/* Game and home motion, in plain CSS for the same reason (D115). Without a `to`, each one ends on the element's own transform. */
+@keyframes rise { from { opacity: 0; transform: translate3d(0, 14px, 0); } }
+.rise { animation: rise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: var(--d, 0ms); }
+@keyframes home-deal { from { opacity: 0; transform: translate3d(160px, -80px, 0) rotate(50deg); } }
+.home-deal { animation: home-deal 480ms cubic-bezier(0.25, 1.25, 0.45, 1) backwards; animation-delay: var(--d, 0ms); }
+@keyframes home-tag { from { opacity: 0; transform: scale(0.6); } }
+.home-tag { animation: home-tag 300ms cubic-bezier(0.3, 1.4, 0.5, 1) backwards; animation-delay: var(--d, 0ms); }
+@keyframes card-deal { from { opacity: 0; transform: translate3d(150px, -50px, 0) rotate(9deg); } }
+.card-deal { animation: card-deal 340ms cubic-bezier(0.25, 1.15, 0.45, 1) backwards; }
+@keyframes card-flip { from { opacity: 0.4; transform: perspective(1100px) rotateY(-88deg); } to { opacity: 1; transform: perspective(1100px) rotateY(0deg); } }
+.card-flip { animation: card-flip 320ms cubic-bezier(0.25, 1.2, 0.45, 1) backwards; }
+@keyframes swipe-hint { 0%, 100% { transform: none; } 50% { transform: translate3d(var(--x), 0, 0); } }
+.swipe-hint { animation: swipe-hint 1.2s ease-in-out infinite; }
 
 /* Splash: the letters settle, the card lands and tilts into the A, then rocks gently while loading. */
 @keyframes splash-letter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

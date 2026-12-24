@@ -5,7 +5,7 @@ import { checkRewards } from '@/components/AuthSync';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import { Avatar, Button, FitName, Icon, Splash, toast } from '@/components/ui';
 import { PlayCard } from '@/components/play/PlayCard';
 import { PassOverlay } from '@/components/play/PassOverlay';
@@ -13,6 +13,7 @@ import { PauseSheet } from '@/components/play/PauseSheet';
 import { Recap } from '@/components/play/Recap';
 import { useRoom } from '@/hooks/use-room';
 import { useRequireProfile } from '@/lib/use-profile';
+import { usePrefetch } from '@/lib/use-prefetch';
 import { useWakeLock } from '@/hooks/use-wake-lock';
 import { moreCards, useGameStore } from '@/stores/game-store';
 import { rememberSeen } from '@/lib/seen-cards';
@@ -41,6 +42,7 @@ export default function PlayPage() {
   const router = useRouter();
   const { ready, profile } = useRequireProfile(`/game/${code}/play`);
   const { status, room } = useRoom(code);
+  usePrefetch('/', `/game/${code}/setup`);
   const g = useGameStore();
   const hasSeenHints = useProfileStore((s) => s.hasSeenHints);
   const markHintsSeen = useProfileStore((s) => s.markHintsSeen);
@@ -77,7 +79,8 @@ export default function PlayPage() {
 
   // Later games deal cards this table has not had lately.
   const shownId = g.currentCardState === 'revealed' && card?.cardType !== 'wild' ? card?.id : undefined;
-  useEffect(() => { if (shownId) rememberSeen(shownId); }, [shownId]);
+  // Saved a moment later, so writing to the phone never lands in the middle of the flip.
+  useEffect(() => { if (shownId) setTimeout(() => rememberSeen(shownId), 600); }, [shownId]);
 
   // Mark the room as ended once, so the lobby doesn't offer "resume".
   useEffect(() => {
@@ -272,9 +275,9 @@ export default function PlayPage() {
           <p className="flex w-full items-center justify-center gap-3 text-base font-extrabold text-muted">
             {revealed && st.swipe && firstGame ? (
               <>
-                <motion.span aria-hidden animate={{ x: [0, -7, 0] }} transition={{ duration: 1.2, repeat: Infinity }}><Icon name="chevron" size={22} className="rotate-180" /></motion.span>
+                <span aria-hidden className="swipe-hint" style={{ '--x': '-7px' } as React.CSSProperties}><Icon name="chevron" size={22} className="rotate-180" /></span>
                 Swipe for next
-                <motion.span aria-hidden animate={{ x: [0, 7, 0] }} transition={{ duration: 1.2, repeat: Infinity }}><Icon name="chevron" size={22} /></motion.span>
+                <span aria-hidden className="swipe-hint" style={{ '--x': '7px' } as React.CSSProperties}><Icon name="chevron" size={22} /></span>
               </>
             ) : null}
           </p>
