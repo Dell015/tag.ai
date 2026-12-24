@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Avatar, Button, Icon, Splash, toast } from '@/components/ui';
+import { Avatar, Button, FitName, Icon, Splash, toast } from '@/components/ui';
 import { PlayCard } from '@/components/play/PlayCard';
 import { PassOverlay } from '@/components/play/PassOverlay';
 import { PauseSheet } from '@/components/play/PauseSheet';
@@ -67,11 +67,12 @@ export default function PlayPage() {
 
   // The undo bar makes no sense once the recap is up.
   useEffect(() => { if (ended) { useToastStore.setState({ toasts: [] }); setUndoBar(null); } }, [ended]);
+  // The pass screen covers the bar and has its own Undo, so the seconds only count once the phone is passed.
   useEffect(() => {
-    if (!undoBar) return;
+    if (!undoBar || g.showPassPrompt) return;
     const t = setTimeout(() => setUndoBar(null), st.undoSeconds * 1000);
     return () => clearTimeout(t);
-  }, [undoBar, st.undoSeconds]);
+  }, [undoBar, g.showPassPrompt, st.undoSeconds]);
 
   // Mark the room as ended once, so the lobby doesn't offer "resume".
   useEffect(() => {
@@ -220,11 +221,11 @@ export default function PlayPage() {
       <h1 className="sr-only">TagAi game</h1>
       <header className="space-y-3 pb-3 [@media(max-height:700px)]:space-y-2 [@media(max-height:700px)]:pb-2">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             <Avatar value={current.avatarUrl} name={current.name} size={52} />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="text-sm font-bold text-muted">{revealed && card?.everyone ? 'Reads the card' : 'Your turn'}</p>
-              <p className="display truncate text-4xl">{current.name}</p>
+              <p className="display"><FitName name={current.name} max={2.25} min={1.25} oneLine /></p>
             </div>
           </div>
           <div className="flex shrink-0 gap-2">
@@ -275,7 +276,7 @@ export default function PlayPage() {
       </footer>
 
       <AnimatePresence>
-        {g.showPassPrompt && !ended && <PassOverlay name={current.name} avatar={current.avatarUrl} onReady={() => { g.dismissPassPrompt(); }} />}
+        {g.showPassPrompt && !ended && <PassOverlay name={current.name} avatar={current.avatarUrl} onReady={() => { g.dismissPassPrompt(); }} onUndo={undoBar ? () => { undoBar.run(); setUndoBar(null); } : undefined} />}
       </AnimatePresence>
 
       <PauseSheet

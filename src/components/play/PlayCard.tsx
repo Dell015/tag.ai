@@ -10,6 +10,7 @@ import { useSettingsStore } from '@/stores/settings-store';
 import { useShopStore } from '@/stores/shop-store';
 import { itemById } from '@/lib/data/shop-catalogue';
 import { cardBack } from '@/lib/card-back';
+import { CardFootSlot } from './CardFoot';
 import { CardToolView } from './CardTools';
 import { KIND_META, cardLabel, fillDrink, kindOf, penaltyFor, penaltyLine, voteEnding } from '@/lib/game/card-kinds';
 import { Icon, InfoTip } from '@/components/ui';
@@ -21,11 +22,12 @@ const SWIPE = 110;
 /** Card text scales down for long prompts but never below 28px. */
 const sizeFor = (n: number) => (n < 55 ? 3.4 : n < 100 ? 2.9 : n < 150 ? 2.2 : 1.8);
 
-/** Scrolling body for long cards, with a cue when there is more below. */
+/** Scrolling body for long cards, with a cue when there is more below. The card's own button sits under it (CardFoot). */
 function CardBody({ children, watch }: { children: React.ReactNode; watch: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
   const [long, setLong] = useState(false);
+  const [foot, setFoot] = useState<HTMLDivElement | null>(null);
   const check = () => { const el = ref.current; if (el) { setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 8); if (el.scrollHeight - el.clientHeight > 8) setLong(true); } };
   // Looks again when the card's own tool adds a result, and when the phone turns.
   useEffect(() => {
@@ -37,9 +39,10 @@ function CardBody({ children, watch }: { children: React.ReactNode; watch: strin
   }, [watch]);
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <div ref={ref} onScroll={check} tabIndex={long ? 0 : undefined} className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-none"><div className="my-auto py-2">{children}</div></div>
+      <div ref={ref} onScroll={check} tabIndex={long ? 0 : undefined} className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-none"><div className="my-auto py-2"><CardFootSlot.Provider value={foot}>{children}</CardFootSlot.Provider></div></div>
       {/* Its own line under the text, so it never covers a word. It keeps its place after scrolling, so nothing jumps. */}
       {long && <p aria-hidden className={cn('shrink-0 pt-1 text-center text-sm font-extrabold transition-opacity', !more && 'opacity-0')}>Scroll for more</p>}
+      <div ref={setFoot} className="shrink-0" />
     </div>
   );
 }
@@ -114,8 +117,8 @@ export function PlayCard({ card, revealed, onReveal, onDone, onRule, nonDrinking
         </div>
         {wild ? (
           <CardBody watch={card.id}>
-            <h2 className="display leading-[0.9]" style={{ fontSize: 'calc(4.2rem * var(--card-scale, 1))' }}>{wild.title}</h2>
-            <p className="mt-4 text-balance text-2xl font-bold leading-snug">{wildDescription(card.wildCardType!, nonDrinking)}</p>
+            <h2 className="display text-[calc(4.2rem*var(--card-scale,1))] leading-[0.9] [@media(max-height:700px)]:text-[2.2rem]">{wild.title}</h2>
+            <p className="mt-4 text-balance text-2xl font-bold leading-snug [@media(max-height:700px)]:mt-1 [@media(max-height:700px)]:text-xl [@media(max-height:700px)]:leading-tight">{wildDescription(card.wildCardType!, nonDrinking)}</p>
             <WildExtras key={card.id} type={card.wildCardType!} prompt={wildDescription(card.wildCardType!, nonDrinking)} nonDrinking={nonDrinking} players={players} />
           </CardBody>
         ) : (

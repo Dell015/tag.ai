@@ -8,7 +8,7 @@ import { useGameStore } from '@/stores/game-store';
 import { useProfileStore } from '@/stores/profile-store';
 import { isPotValid, gameBasket, basketCost, basketCards } from '@/lib/game/pot';
 import { basketNames, type Basket } from '@/lib/game/decks';
-import { buildBasketQueue, buildPoolQueue, modeForBasket } from '@/lib/game/card-queue-builder';
+import { buildBasketQueue, buildPoolQueue, eligibleCards, modeForBasket } from '@/lib/game/card-queue-builder';
 
 /** A stack needs at least this many cards to be played. */
 export const MIN_OWN_CARDS = 5;
@@ -59,6 +59,15 @@ export function roomPlan(room: Room) {
   return { picks: undefined, pool: [] as ReturnType<typeof buildLibrary>, source: undefined, basket, cards, coins, label: basketNames(basket) };
 }
 
+/** What fits this table: topics to skip, trashed cards and the number of players. The setup count and the game both use it. */
+const tableRules = (room: Room, trashedCardIds: string[]) =>
+  ({ comfortFilters: skipTopics(room), trashedCardIds, playerCount: room.players.length, fitPlayers: true });
+
+/** How many cards of a pool this table will really play. Wild cards come on top. */
+export function tableCards(pool: ReturnType<typeof buildLibrary>, room: Room, trashedCardIds: string[]): number {
+  return Math.min(eligibleCards({ pool, ...tableRules(room, trashedCardIds) }).length, MAX_CARDS);
+}
+
 /**
  * Builds the card queue on the host's phone from the basket, sets turn order, and flips the room
  * to `active`. Gameplay is local-first (CLAUDE.md section 3), so nothing else needs the network.
@@ -75,7 +84,7 @@ export function startGame(room: Room, trashedCardIds: string[], opts2: { keepSta
 
   // Seat order from the lobby is the order they play.
   const players = playOrder(room);
-  const opts = { comfortFilters: skipTopics(room), trashedCardIds, playerCount: players.length, fitPlayers: true };
+  const opts = tableRules(room, trashedCardIds);
   const queue = plan.picks
     ? buildPoolQueue({ pool: plan.pool, count: plan.cards, ...opts })
     : plan.source

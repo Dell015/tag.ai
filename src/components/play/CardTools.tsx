@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { CardFoot } from './CardFoot';
 import { ToolStage, type ToolResult } from './ToolStage';
 import { fillDrink, type CardKind, type CardTool } from '@/lib/game/card-kinds';
 import { haptic } from '@/lib/haptics';
@@ -47,7 +48,7 @@ export function CardToolView({ kind, tool, outcomes, prompt, nonDrinking, onResu
         </dl>
       )}
       {!(result && ONCE.has(kind)) && (
-        <button onClick={() => { haptic('tap'); setOpen(true); }} className="min-h-tap w-full rounded-xl bg-onaccent px-5 text-xl font-extrabold text-accent active:translate-y-px">{result ? again : first}</button>
+        <CardFoot><button onClick={() => { haptic('tap'); setOpen(true); }} className="mt-2 min-h-tap w-full rounded-xl bg-onaccent px-5 text-xl font-extrabold text-accent active:translate-y-px">{result ? again : first}</button></CardFoot>
       )}
       {open && (
         <ToolStage kind={kind} deck={deck} prompt={prompt} dice={tool?.dice ?? 1} outcomes={outcomes} labels={tool?.labels} seconds={tool?.seconds} nonDrinking={nonDrinking} players={players} endWord={ending?.word} endText={ending?.line}

@@ -9,7 +9,7 @@ import { useRoom } from '@/hooks/use-room';
 import { useRequireProfile } from '@/lib/use-profile';
 import { startGameOnline } from '@/lib/data/game-sync';
 import { rooms, skipTopics, type RoomConfig } from '@/lib/data/rooms';
-import { MIN_OWN_CARDS, enoughPlayers, startGame } from '@/lib/data/start-game';
+import { MIN_OWN_CARDS, enoughPlayers, startGame, tableCards } from '@/lib/data/start-game';
 import { availableSources } from '@/lib/data/game-source';
 import { picksPool } from '@/lib/data/game-pool';
 import { DECK_BY_ID, FREE_CARDS, deckPool, deckPrice, decksFor, isPlayable, deckItemId, newCards, ownsDeck, type DeckId } from '@/lib/game/decks';
@@ -19,7 +19,8 @@ import { useGameStore } from '@/stores/game-store';
 import { countGame } from '@/lib/supabase/progress';
 import { useLibrary } from '@/lib/use-library';
 import { TopicPicker } from '@/components/TopicPicker';
-import { expandComfortFilters, isCardFiltered, topicLabel } from '@/lib/game/comfort-filters';
+import { topicLabel } from '@/lib/game/comfort-filters';
+import { WILD_GAP } from '@/lib/game/card-queue-builder';
 import { ROOMS_ON } from '@/lib/features';
 import { cn } from '@/lib/cn';
 import { haptic } from '@/lib/haptics';
@@ -64,8 +65,7 @@ export default function SetupPage() {
   // Retired decks (Icebreaker, Family) drop out of rooms saved before they were retired.
   const picks = cfg.picks ? { ...cfg.picks, decks: cfg.picks.decks.filter((id) => isPlayable(id) && decks.some((d) => d.id === id)), sources: cfg.picks.sources.filter((p) => sources.some((x) => x.kind === p.kind && x.id === p.id)) } : { decks: [] as DeckId[], sources: [] };
   const skips = skipTopics(room);
-  const skipped = expandComfortFilters(skips);
-  const poolSize = picksPool(picks, library, owned).filter((c) => !isCardFiltered(c, skipped)).length;
+  const poolSize = tableCards(picksPool(picks, library, owned), room, trashed);
   const setPicks = (next: typeof picks) => set({ picks: next, potStyle: 'solo', source: undefined, basket: {}, playerBaskets: {} });
   const allDecks = decks.filter((d) => d.id !== 'chaos').map((d) => d.id);
   const toggleDeck = (id: DeckId) => {
@@ -106,7 +106,7 @@ export default function SetupPage() {
   const footer = isHost ? (
     <>
       <div className="mb-3 flex min-h-tap items-center justify-between gap-3">
-        <span className="text-base font-semibold text-muted" aria-live="polite">{poolSize > 0 ? `${poolSize} ${poolSize === 1 ? 'card' : 'cards'}` : 'No decks picked'}</span>
+        <span className="text-base font-semibold text-muted" aria-live="polite">{poolSize > 0 ? `${poolSize} ${poolSize === 1 ? 'card' : 'cards'}${poolSize > WILD_GAP * 1.25 ? ', plus wild cards' : ''}` : 'No decks picked'}</span>
         <button onClick={() => { haptic('tap'); set({ nonDrinkingMode: !cfg.nonDrinkingMode }); }} role="switch" aria-checked={cfg.nonDrinkingMode}
           className={cn('flex min-h-tap shrink-0 items-center gap-2 rounded-xl border-2 px-3 text-base font-extrabold transition-colors', cfg.nonDrinkingMode ? 'border-ok bg-ok/15' : 'border-line')}>
           Non-drinking
@@ -222,11 +222,11 @@ export default function SetupPage() {
           <>
             <p className="text-lg text-muted">{DECK_BY_ID[unlock].blurb}. All {lockedSize} cards, yours for good.</p>
             <p className="mt-3 text-lg font-bold">{newCards(unlock, library, owned)} of these are new to you.</p>
-            <p className="mt-1 text-lg">You have {profile.coins} coins.</p>
+            <p className="mt-1 text-lg">{price} coins. You have <b>{profile.coins}</b>.</p>
             <div className="mt-5 space-y-3 pb-2">
               {profile.coins >= price
                 ? <Button size="lg" full onClick={buyDeck}>Unlock for {price} coins</Button>
-                : <Link href="/shop?tab=coins" className="block"><Button size="lg" full>Get coins</Button></Link>}
+                : <Link href={`/shop?tab=coins&game=${code}`} className="block"><Button size="lg" full>Get coins</Button></Link>}
               <Button full variant="secondary" onClick={() => setUnlock(null)}>Not now</Button>
             </div>
           </>

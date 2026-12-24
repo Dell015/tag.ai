@@ -1,4 +1,4 @@
-import { Avatar, Icon } from '@/components/ui';
+import { Avatar, FitName, Icon } from '@/components/ui';
 
 /** One player in the lobby, in seat order (D96): the seat number, and arrows for the host to move them. */
 export function PlayerRow({ name, avatar, isHost, isGuest, isYou, onRemove, seat, onUp, onDown }: {
@@ -11,8 +11,8 @@ export function PlayerRow({ name, avatar, isHost, isGuest, isYou, onRemove, seat
       {seat !== undefined && <span aria-label={`Seat ${seat}`} className="sign w-6 shrink-0 text-center text-xl text-muted">{seat}</span>}
       <Avatar value={avatar} name={name} size={52} />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-2xl font-extrabold">{name}{isYou && <span className="ml-2 text-base font-semibold text-muted">you</span>}</div>
-        <div className="text-base text-muted">{seat === 1 ? 'Plays first' : isHost ? 'Host' : isGuest ? 'Player' : 'Joined'}</div>
+        <FitName name={name} max={1.5} className="font-extrabold leading-tight" />
+        <div className="text-base text-muted">{seat === 1 ? 'Plays first' : isHost ? 'Host' : isGuest ? 'Player' : 'Joined'}{isYou && ' (you)'}</div>
       </div>
       {(onUp || onDown) && (
         <span className="flex shrink-0">
