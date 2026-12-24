@@ -127,7 +127,7 @@ function WelcomeInner() {
 
   if (step === 1) {
     return (
-      <AuthShell step={1} onBack={() => setStep(0)} title="When were you born?" subtitle="TagAi is a drinking game, so it is for adults only.">
+      <AuthShell step={1} onBack={() => setStep(0)} title="When were you born?" subtitle="TagAi is a drinking game for adults.">
         <AgeForm
           onAdult={() => { saveSignupDraft({ adultAt: Date.now() }); setAdultOk(true); setCreating(true); setStep(supabaseConfigured ? 6 : 2); }}
           onUnderage={() => { clearSignupDraft(); setAgeLock(); setLockLeft(ageLockLeft()); setStep(3); }}
