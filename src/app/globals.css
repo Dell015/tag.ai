@@ -95,6 +95,9 @@ h1, h2, h3, .display {
 }
 
 :focus-visible { outline: 3px solid rgb(var(--accent)); outline-offset: 3px; border-radius: 6px; }
+/* On a coloured card the accent is the card itself, so the ring takes the colour of the words. */
+.bg-accent :focus-visible { outline-color: rgb(var(--on-accent)); }
+.wild-card :focus-visible { outline-color: rgb(var(--bg)); }
 
 /* iOS 26 looks for a fixed, full-width, solid box at the top of a Home Screen app and paints the status bar in its
    colour. Without one it lays a frosted blur over the clock, island and battery (D65, D100). It must stay fixed, solid,

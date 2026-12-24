@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CardFoot } from './CardFoot';
 import { ToolStage, type ToolResult } from './ToolStage';
@@ -23,13 +23,16 @@ export function CardToolView({ kind, tool, outcomes, prompt, nonDrinking, onResu
   players?: number; /** Vote: the word and line the countdown ends on. */ ending?: { word: string; line: string };
 }) {
   const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
   const [result, setResult] = useState<ToolResult | null>(null);
+  // A die, coin or wheel has no button left after it lands, so the keyboard goes on from the result.
+  const close = () => { setOpen(false); requestAnimationFrame(() => { if (document.activeElement === document.body) box.current?.focus({ preventScroll: true }); }); };
   if (kind === 'truth' || kind === 'dare' || kind === 'rule') return null;
   const [first, again] = LABEL[kind];
   // Both sides of a coin are on the card before the flip (D100). Skipped when the card text already says them.
   const sides = kind === 'coin' && !result && outcomes?.length === 2 && !/heads:/i.test(prompt) ? outcomes : null;
   return (
-    <div onPointerDownCapture={(e) => e.stopPropagation()} className="mt-4">
+    <div ref={box} tabIndex={-1} onPointerDownCapture={(e) => e.stopPropagation()} className="mt-4 !outline-none">
       {result && (
         <motion.p initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 320, damping: 18 }}
           className="mb-3 flex items-center gap-3 rounded-xl border-[3px] border-current px-4 py-3 text-xl font-extrabold leading-tight" role="status">
@@ -52,7 +55,7 @@ export function CardToolView({ kind, tool, outcomes, prompt, nonDrinking, onResu
       )}
       {open && (
         <ToolStage kind={kind} deck={deck} prompt={prompt} dice={tool?.dice ?? 1} outcomes={outcomes} labels={tool?.labels} seconds={tool?.seconds} nonDrinking={nonDrinking} players={players} endWord={ending?.word} endText={ending?.line}
-          onResult={(r) => { setResult(r); onResult?.(r.text); }} onClose={() => setOpen(false)} />
+          onResult={(r) => { setResult(r); onResult?.(r.text); }} onClose={close} />
       )}
     </div>
   );

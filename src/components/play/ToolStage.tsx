@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotionConfig } from 'framer-motion';
+import { useModal } from '@/components/ui/useModal';
 import { useCountdown } from './ToolsSheet';
 import { KIND_META, fillDrink, rollsPastTable, type CardKind } from '@/lib/game/card-kinds';
 import { haptic } from '@/lib/haptics';
@@ -70,7 +71,7 @@ function DiceStage({ dice = 1, outcomes, prompt, players = 0, nonDrinking, onRes
   const count = dice;
   const [faces, setFaces] = useState<number[]>(() => Array.from({ length: count }, () => 1 + pick(6)));
   const [landed, setLanded] = useState<ToolResult | null>(null);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionConfig();
   const done = useRef(false);
   const roll = useRef<() => void>(() => {});
   roll.current = () => {
@@ -114,7 +115,7 @@ function DiceStage({ dice = 1, outcomes, prompt, players = 0, nonDrinking, onRes
 function CoinStage({ outcomes, nonDrinking, onResult, onClose }: StageProps) {
   const [side] = useState<0 | 1>(() => (Math.random() < 0.5 ? 0 : 1));
   const [landed, setLanded] = useState<ToolResult | null>(null);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionConfig();
   const dur = reduced ? 0.4 : 1.8;
   useEffect(() => {
     const ticks = [0.15, 0.4, 0.62, 0.8].map((f) => setTimeout(() => haptic('tap'), f * dur * 1000));
@@ -152,7 +153,7 @@ function CoinStage({ outcomes, nonDrinking, onResult, onClose }: StageProps) {
 function BottleStage({ onClose }: StageProps) {
   const [angle, setAngle] = useState(0);
   const [spinning, setSpinning] = useState(false);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionConfig();
   const live = useRef(true);
   const spin = () => {
     const turns = 4 + Math.random() * 3;
@@ -204,7 +205,7 @@ function WheelStage({ labels = ['Truth', 'Dare'], nonDrinking, onResult, onClose
   const n = labels.length; const slice = 360 / n;
   const [angle, setAngle] = useState(0);
   const [landed, setLanded] = useState<ToolResult | null>(null);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionConfig();
   const ms = reduced ? 600 : 4200;
   const idx = useMemo(() => pick(n), [n]);
   useEffect(() => {
@@ -299,14 +300,16 @@ function VoteStage({ seconds = 3, endWord, endText, onClose }: StageProps) {
 /** A tool gets the whole screen. It plays on its own, hands the result back to the card and waits for Done. */
 export function ToolStage(props: StageProps) {
   const [mounted, setMounted] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
+  useModal(panel, mounted, props.onClose);
   useEffect(() => { setMounted(true); }, []);
   if (!mounted) return null;
   const Body = { dice: DiceStage, coin: CoinStage, bottle: BottleStage, wheel: WheelStage, timer: TimerStage, vote: VoteStage }[props.kind];
   return createPortal(
-    <motion.div {...(props.tint ? { 'data-group': props.tint } : props.deck ? { 'data-deck': props.deck } : { 'data-kind': props.kind })} role="dialog" aria-modal="true" aria-label={KIND_META[props.kind].label}
+    <motion.div ref={panel} tabIndex={-1} {...(props.tint ? { 'data-group': props.tint } : props.deck ? { 'data-deck': props.deck } : { 'data-kind': props.kind })} role="dialog" aria-modal="true" aria-label={KIND_META[props.kind].label}
       initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.2 }}
       onPointerDownCapture={(e) => e.stopPropagation()}
-      className="fixed inset-0 z-[100] flex flex-col overflow-hidden bg-accent px-6 pb-6 pt-12 text-onaccent">
+      className="!outline-none fixed inset-0 z-[100] flex flex-col overflow-hidden bg-accent px-6 pb-6 pt-12 text-onaccent">
       <header>
         <p className="sign text-xl">{KIND_META[props.kind].label}</p>
         <p className="mt-2 text-balance text-xl font-bold leading-snug opacity-90">{fillDrink(props.prompt, props.nonDrinking)}</p>
