@@ -45,6 +45,12 @@ export function shouldAsk(saved: string | null, now: number): boolean {
   return !t || now - t > SNOOZE_DAYS * 86_400_000;
 }
 
+let gameOver = false;
+/** Go home on the end screen. The question then waits for Home, so it never covers the end screen (D108). */
+export const askAfterGame = (): void => { gameOver = true; };
+export const isAfterGame = (): boolean => gameOver;
+export const askedAfterGame = (): void => { gameOver = false; };
+
 let waiting: InstallEvent | null = null;
 const listeners = new Set<() => void>();
 if (typeof window !== 'undefined') {

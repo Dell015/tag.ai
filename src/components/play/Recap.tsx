@@ -2,8 +2,8 @@
 import { fillDrink } from '@/lib/game/card-kinds';
 import { useEffect } from 'react';
 import { Button, toast } from '@/components/ui';
-import { InstallPrompt } from '@/components/InstallPrompt';
 import { categoryLabel } from '@/components/library/common';
+import { askAfterGame } from '@/lib/install';
 import { renderShareImage, shareImage } from '@/lib/share-image';
 import type { QueuedCard } from '@/lib/game/escalation-engine';
 import type { GameMode } from '@/types/game';
@@ -18,7 +18,8 @@ export function Recap({ mode, deckName, played, skipped, hearted, saved, nonDrin
     { v: String(hearted), l: 'liked' },
   ];
   const best = saved[saved.length - 1];
-  const funLine = skipped === 0 ? 'No skips tonight. Brave table.' : `${skipped} ${skipped === 1 ? 'card' : 'cards'} skipped tonight.`;
+  // The best card has its own spot above, so the list only holds the others.
+  const others = saved.slice(0, -1);
 
   const share = async () => {
     const blob = await renderShareImage({ mode, deckName, played, skipped, liked: hearted, nonDrinking, cardOfTheNight: best?.text });
@@ -41,7 +42,7 @@ export function Recap({ mode, deckName, played, skipped, hearted, saved, nonDrin
           </div>
         ))}
       </dl>
-      <p className="mt-6 text-xl font-bold">{funLine}</p>
+      {played > 0 && skipped === 0 && <p className="mt-6 text-xl font-bold">No skips tonight. Brave table.</p>}
       {best && (
         <section className="mt-6 border-t-2 border-line pt-4">
           <h2 className="text-2xl text-muted">Card of the night</h2>
@@ -49,10 +50,10 @@ export function Recap({ mode, deckName, played, skipped, hearted, saved, nonDrin
           <p className="mt-1 text-base text-muted">{categoryLabel(best.category)}</p>
         </section>
       )}
-      {saved.length > 0 && (
+      {others.length > 0 && (
         <section className="mt-6 border-t-2 border-line pt-4">
-          <h2 className="text-2xl">Liked tonight <span className="text-muted">{saved.length}</span></h2>
-          <ul className="mt-2">{saved.map((c) => <li key={c.id} className="border-b-2 border-line/60 py-2 text-lg">{fillDrink(c.text, nonDrinking)}</li>)}</ul>
+          <h2 className="text-2xl">Also liked</h2>
+          <ul className="mt-2">{others.map((c) => <li key={c.id} className="border-b-2 border-line/60 py-2 text-lg">{fillDrink(c.text, nonDrinking)}</li>)}</ul>
         </section>
       )}
 
@@ -61,10 +62,9 @@ export function Recap({ mode, deckName, played, skipped, hearted, saved, nonDrin
         <Button size="lg" full onClick={onAgain}>Play again</Button>
         <div className="grid grid-cols-2 gap-3">
           <Button variant="secondary" onClick={share}>Share recap</Button>
-          <Button variant="secondary" onClick={onHome}>Go home</Button>
+          <Button variant="secondary" onClick={() => { askAfterGame(); onHome(); }}>Go home</Button>
         </div>
       </div>
-      <InstallPrompt after="game" />
     </main>
   );
 }
