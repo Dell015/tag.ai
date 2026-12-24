@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useDragControls, useMotionValue, useTransform } from 'framer-motion';
 import type { QueuedCard } from '@/lib/game/escalation-engine';
 import { WILD_CARD_DEFINITIONS, wildDescription } from '@/lib/game/wild-cards';
@@ -19,7 +19,7 @@ import { DeckArt } from '@/components/ui/DeckArt';
 
 const SWIPE = 110;
 
-/** Card text scales down for long prompts but never below 28px. */
+/** Card text scales down for long prompts. On short screens CardBody shrinks it further, down to 22px. */
 const sizeFor = (n: number) => (n < 55 ? 3.4 : n < 100 ? 2.9 : n < 150 ? 2.2 : 1.8);
 
 /** Scrolling body for long cards, with a cue when there is more below. The card's own button sits under it (CardFoot). */
@@ -29,6 +29,21 @@ function CardBody({ children, watch }: { children: React.ReactNode; watch: strin
   const [long, setLong] = useState(false);
   const [foot, setFoot] = useState<HTMLDivElement | null>(null);
   const check = () => { const el = ref.current; if (el) { setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 8); if (el.scrollHeight - el.clientHeight > 8) setLong(true); } };
+  // Shrinks the words until the card fits, so a short screen seldom needs scrolling. It only gets smaller while the
+  // card is up, so nothing grows back after a flip. Large text is a choice, so that keeps its size and scrolls.
+  const normal = useSettingsStore((st) => st.textSize === 'normal');
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let f = 1, gone = false;
+    const fit = () => { while (!gone && normal && f > 0.6 && el.clientHeight && el.scrollHeight > el.clientHeight + 1) { f *= 0.96; el.style.setProperty('--fit', String(f)); } };
+    el.style.removeProperty('--fit');
+    fit();
+    void document.fonts?.ready.then(fit);
+    if (typeof ResizeObserver === 'undefined') return () => { gone = true; };
+    const o = new ResizeObserver(fit); o.observe(el);
+    return () => { gone = true; o.disconnect(); };
+  }, [watch, normal]);
   // Looks again when the card's own tool adds a result, and when the phone turns.
   useEffect(() => {
     setLong(false); check();
@@ -123,7 +138,7 @@ export function PlayCard({ card, revealed, onReveal, onDone, onRule, nonDrinking
           </CardBody>
         ) : (
           <CardBody watch={card.id}>
-            <p className="display text-balance" style={{ lineHeight: 1.02, fontSize: `calc(${(meta.tool || card.tool?.via) ? Math.min(sizeFor(text.length), 2.6) : sizeFor(text.length)}rem * var(--card-scale, 1))` }}>{text}</p>
+            <p className="display text-balance" style={{ lineHeight: 1.02, transitionProperty: 'none', fontSize: `max(22px, ${(meta.tool || card.tool?.via) ? Math.min(sizeFor(text.length), 2.6) : sizeFor(text.length)}rem * var(--card-scale, 1) * var(--fit, 1))` }}>{text}</p>
             {(meta.tool || card.tool?.via) && <CardToolView key={card.id} deck={card.deckId} kind={card.tool?.via ?? kind} tool={card.tool} outcomes={card.outcomes} prompt={text} players={players} ending={voteEnding(card)} nonDrinking={nonDrinking} onResult={kind === 'rule' ? (t) => onRule(t.replace(/^(Heads|Tails): /, '')) : undefined} />}
             {kind === 'rule' && <p className="mt-4 flex items-center text-lg font-extrabold">On until the next wild card.<InfoTip k="wild" /></p>}
             {kind === 'dare' && dareSeconds(text) && <TimerChip key={card.id} seconds={dareSeconds(text)!} />}
