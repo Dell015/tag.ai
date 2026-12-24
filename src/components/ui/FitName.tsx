@@ -27,12 +27,15 @@ export function FitName({ name, max, min = 0.85, oneLine, fill, className }: {
       while (fill && size > min && t.offsetHeight > b.clientHeight) { size = Math.max(min, size * 0.92); t.style.fontSize = `${size}rem`; }
     };
     fit();
-    if (typeof ResizeObserver === 'undefined') return;
+    // Letters measured before the font has loaded have the wrong width.
+    let gone = false;
+    void document.fonts?.ready.then(() => { if (!gone) fit(); });
+    if (typeof ResizeObserver === 'undefined') return () => { gone = true; };
     // Only a new width (or height, with `fill`) matters. The box growing with its own text must not start this again.
     let was = `${b.clientWidth} ${fill && b.clientHeight}`;
     const o = new ResizeObserver(() => { const now = `${b.clientWidth} ${fill && b.clientHeight}`; if (now !== was) { was = now; fit(); } });
     o.observe(b);
-    return () => o.disconnect();
+    return () => { gone = true; o.disconnect(); };
   }, [name, max, min, oneLine, fill]);
   return (
     <span ref={box} className={cn('block w-full min-w-0', fill && 'flex min-h-0 flex-1 items-center', className)}>
