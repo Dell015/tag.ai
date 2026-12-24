@@ -47,7 +47,7 @@ export function SavedList() {
   return (
     <>
       <div className="flex gap-2">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search liked cards" aria-label="Search liked cards" className="h-tap min-w-0 flex-1 rounded-xl border-2 border-line bg-transparent px-4 text-lg placeholder:text-muted/60 focus:border-accent" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search liked cards" aria-label="Search liked cards" className="h-tap min-w-0 flex-1 rounded-xl border-2 border-field bg-transparent px-4 text-lg placeholder:text-muted focus:border-accent" />
       </div>
       {usedCats.length > 1 && (
         <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 scrollbar-none">

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { DeckArt } from '@/components/ui/DeckArt';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Button, Icon, InfoTip, Screen, Section, Sheet, TextField } from '@/components/ui';
+import { Button, FitName, Icon, InfoTip, Screen, Section, Sheet, TextField } from '@/components/ui';
 import { useProfileStore } from '@/stores/profile-store';
 import { useStackStore } from '@/stores/stack-store';
 import { useLibrary } from '@/lib/use-library';
@@ -50,12 +50,12 @@ export default function StacksPage() {
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6 lg:gap-4">
           <Link href="/stacks/liked" data-deck="lovers" className={cn(card, 'bg-accent text-onaccent')}>
             <Icon name="heart" size={22} filled />
-            <span><span className="sign block text-[0.78rem] leading-tight">Liked</span><span className="mt-0.5 block text-xs font-extrabold">{liked} {liked === 1 ? 'card' : 'cards'}</span></span>
+            <span><FitName name="Liked" max={0.95} className="sign leading-tight" /><span className="mt-0.5 block text-sm leading-tight font-extrabold">{liked} {liked === 1 ? 'card' : 'cards'}</span></span>
           </Link>
           {stacks.map((s) => (
             <Link key={s.id} href={`/stacks/${s.id}`} className={cn(card, 'bg-raised')}>
               <Icon name="cards" size={22} className="text-accent" />
-              <span><span className="sign block break-words text-[0.78rem] leading-tight">{s.name}</span><span className="mt-0.5 block text-xs font-extrabold text-muted">{s.cardIds.length} {s.cardIds.length === 1 ? 'card' : 'cards'}</span></span>
+              <span><FitName name={s.name} max={s.name.length > 20 ? 0.8 : 0.95} min={0.8} className="sign leading-tight" /><span className="mt-0.5 block text-sm leading-tight font-extrabold text-muted">{s.cardIds.length} {s.cardIds.length === 1 ? 'card' : 'cards'}</span></span>
             </Link>
           ))}
           <button onClick={() => setOpen(true)} aria-label="New deck" className={cn(card, 'border-dashed border-line/80 text-muted')}>
@@ -72,7 +72,7 @@ export default function StacksPage() {
               <Link href={`/stacks/in-game/${d.id}`} data-deck={d.id} className={cn(card, 'bg-accent text-onaccent')}>
                 <span aria-hidden />
                 <DeckArt id={d.id} size={52} className="pointer-events-none absolute right-1 top-1 opacity-95" />
-                <span><span className="sign block break-words text-[0.74rem] leading-tight">{d.name}</span><span className="mt-1 block text-xs font-extrabold">{d.id === 'chaos' ? 'Mixes your decks' : d.id === 'monthly' ? `${counts[d.id]} cards, free` : ownsDeck(owned, d.id) ? `${counts[d.id]} cards` : `${FREE_CARDS} of ${counts[d.id]} free`}</span></span>
+                <span><FitName name={d.name} max={0.95} min={0.74} className="sign leading-tight" /><span className="mt-1 block text-sm leading-tight font-extrabold">{d.id === 'chaos' ? 'Mixes your decks' : d.id === 'monthly' ? `${counts[d.id]} cards, free` : ownsDeck(owned, d.id) ? `${counts[d.id]} cards` : `${FREE_CARDS} of ${counts[d.id]} free`}</span></span>
               </Link>
             </motion.div>
           ))}

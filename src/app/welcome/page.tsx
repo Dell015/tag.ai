@@ -17,6 +17,7 @@ import { BLOCKED_TEXT, codeLoginEnabled, completeProfile, confirmAdult, emailsOn
 import { refreshAccount } from '@/components/AuthSync';
 import { AgeForm } from '@/components/AgeForm';
 import { ageLockLeft, lockText, setAgeLock } from '@/lib/age';
+import { clearSignupDraft, readSignupDraft, saveSignupDraft } from '@/lib/signup-draft';
 import { googleWorksHere } from '@/lib/install';
 import { copyAppLink } from '@/lib/copy-link';
 
@@ -48,6 +49,15 @@ function WelcomeInner() {
   const [emailErr, setEmailErr] = useState<string | null>(null);
   const [pwErr, setPwErr] = useState<string | null>(null);
   const [dealt, setDealt] = useState(false);
+  // Left halfway: the nickname and colour come back, and a passed age check is not asked again for an hour. This runs
+  // first, so the effects below (Google's answer, the age lock, a signed in account) can still pick another step.
+  useEffect(() => {
+    const d = readSignupDraft();
+    if (d.name) setName(d.name);
+    if (d.avatar) setAvatar(d.avatar);
+    if (d.adult) { setAdultOk(true); setStep(supabaseConfigured ? 6 : 2); }
+  }, []);
+  useEffect(() => { if (existing) clearSignupDraft(); }, [existing]);
   // Google sends the player back with a reason when it did not work, for example a blocked account.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search), h = new URLSearchParams(window.location.hash.slice(1));
@@ -74,10 +84,18 @@ function WelcomeInner() {
     void confirmAdult().then(() => refreshAccount());
   }, [account.status, account.adultConfirmed]);
 
+  // Already has a profile: straight on. In an effect, because changing the page while drawing this one is an error in React.
+  const inside = hydrated && !!existing && !(supabaseConfigured && account.status === 'loading');
+  useEffect(() => {
+    if (!inside) return;
+    const to = new URLSearchParams(window.location.search).get('next');
+    router.replace(to?.startsWith('/') ? to : '/');
+  }, [inside, router]);
+
   if (!hydrated) return <Splash />;
   if (supabaseConfigured && account.status === 'loading') return <Splash />;
   const dest = next && next.startsWith('/') ? next : '/';
-  if (existing) { router.replace(dest); return <Splash />; }
+  if (existing) return <Splash />;
 
   const valid = name.trim().length >= 2;
   /** Signed in: load the account, then pick a nickname or go on playing. */
@@ -109,10 +127,10 @@ function WelcomeInner() {
 
   if (step === 1) {
     return (
-      <AuthShell step={1} onBack={() => setStep(0)} title="When were you born?" subtitle="TagAi is a drinking game, so it is for adults only.">
+      <AuthShell step={1} onBack={() => setStep(0)} title="When were you born?" subtitle="TagAi is a drinking game for adults.">
         <AgeForm
-          onAdult={() => { setAdultOk(true); setCreating(true); setStep(supabaseConfigured ? 6 : 2); }}
-          onUnderage={() => { setAgeLock(); setLockLeft(ageLockLeft()); setStep(3); }}
+          onAdult={() => { saveSignupDraft({ adultAt: Date.now() }); setAdultOk(true); setCreating(true); setStep(supabaseConfigured ? 6 : 2); }}
+          onUnderage={() => { clearSignupDraft(); setAgeLock(); setLockLeft(ageLockLeft()); setStep(3); }}
         />
       </AuthShell>
     );
@@ -246,9 +264,9 @@ function WelcomeInner() {
         router.replace(dest);
       }}>
         <PlayerCard name={name} avatar={avatar} dealt={dealt} />
-        <div className="mt-5"><AuthField label="Nickname" value={name} maxLength={16} onChange={(e) => setName(e.target.value)} placeholder="Nickname" autoComplete="nickname" /></div>
+        <div className="mt-5"><AuthField label="Nickname" value={name} maxLength={16} onChange={(e) => { setName(e.target.value); saveSignupDraft({ name: e.target.value }); }} placeholder="Nickname" autoComplete="nickname" /></div>
         <p className="mb-3 mt-5 text-base font-bold text-muted">Pick your colour</p>
-        <AvatarPicker value={avatar} onChange={setAvatar} />
+        <AvatarPicker value={avatar} onChange={(a) => { setAvatar(a); saveSignupDraft({ avatar: a }); }} />
         <div className="mt-auto pt-8">
           {error && <ErrorNote>{error}</ErrorNote>}
           <Button size="lg" full type="submit" className="mt-4" disabled={!valid || busy}>{busy ? 'Saving' : 'Start playing'}</Button>

@@ -1,10 +1,12 @@
 'use client';
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Avatar, Badge, Button, CoinStack, InfoTip, Screen, SegmentedControl, Sheet, toast } from '@/components/ui';
 import { PayBySheet, PendingPayments } from '@/components/shop/PayBySheet';
 import { PaymentReturn } from '@/components/shop/PaymentReturn';
+import { takeGameForReturn } from '@/lib/pay-return';
 import { useAccountStore } from '@/stores/account-store';
 import type { PaymentRequest } from '@/lib/supabase/account';
 import { COIN_PACKAGES, SHOP_ITEMS, type CoinPackage, type ShopItem } from '@/lib/data/shop-catalogue';
@@ -49,6 +51,15 @@ function ShopInner() {
   const router = useRouter();
   const back = params.get('paid');
   const paidCode = back && /^TG-[A-Z0-9]{5}$/.test(back) ? back : null;
+  /** Came from picking decks: the way back to that game, seats and picks still there. */
+  const from = params.get('game');
+  const game = from && /^[A-Z0-9]{6}$/.test(from) ? from : null;
+  // Back from PayMongo, paid or not: its page does not know about the game, the phone does.
+  useEffect(() => {
+    if (game) return;
+    const left = takeGameForReturn();
+    if (left) router.replace(`/shop?tab=coins${paidCode ? `&paid=${paidCode}` : ''}&game=${left}`, { scroll: false });
+  }, [game, paidCode, router]);
   const signedIn = useAccountStore((st) => st.status === 'signedIn');
   const coins = useProfileStore((s) => s.profile?.coins ?? 0);
   const shop = useShopStore();
@@ -69,6 +80,7 @@ function ShopInner() {
 
   return (
     <Screen title="Shop" wide>
+      {game && <Link href={`/game/${game}/setup`} className="mb-3 mt-1 block max-w-md"><Button full variant="secondary">Back to game</Button></Link>}
       {signedIn && <PendingPayments version={payVersion} onOpen={setExisting} onRetry={(r) => { const p = COIN_PACKAGES.find((x) => x.price === r.price_php && x.coins === r.coins) ?? COIN_PACKAGES.find((x) => x.price === r.price_php); if (p) setPkg(p); }} />}
       <div className="mb-5 mt-1 max-w-md"><SegmentedControl<Seg> label="Shop sections" options={SEGS} value={seg} onChange={setSeg} /></div>
 
@@ -135,7 +147,7 @@ function ShopInner() {
         )}
       </Sheet>
 
-      {signedIn && <PaymentReturn code={paidCode} onClose={() => { setPayVersion((v) => v + 1); router.replace('/shop?tab=coins', { scroll: false }); }} />}
+      {signedIn && <PaymentReturn code={paidCode} onClose={() => { setPayVersion((v) => v + 1); router.replace(`/shop?tab=coins${game ? `&game=${game}` : ''}`, { scroll: false }); }} />}
       {signedIn ? (
         <PayBySheet pkg={pkg} existing={existing} onClose={() => { setPkg(null); setExisting(null); setPayVersion((v) => v + 1); }} />
       ) : (

@@ -11,10 +11,13 @@ const CARDS = [
   { deck: 'spicy', fill: '#DC3023', rgb: '220 48 35', ink: '#fff', rot: 24, x: 104, y: 22 },
 ];
 
-/** Five printed cards dealt onto the home screen once: hazard stripes top and bottom, like the jeepney trim. */
+/**
+ * Five printed cards dealt onto the home screen once: hazard stripes top and bottom, like the jeepney trim.
+ * Spread out, the fan is about 432px wide, wider than its own box, so scale it to fit 432 and not 340.
+ */
 export function Dealt({ className }: { className?: string }) {
   return (
-    <div aria-hidden className={className} style={{ position: 'relative', width: 340, height: 270 }}>
+    <div aria-hidden className={className} style={{ position: 'relative', flexShrink: 0, width: 340, height: 270 }}>
       {CARDS.map((c, i) => (
         <motion.div key={i}
           initial={{ opacity: 0, x: 160, y: -80, rotate: 50 }}

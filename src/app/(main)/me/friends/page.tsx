@@ -88,7 +88,7 @@ function Friends() {
     <Screen title="Friends" back="/me">
       <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); void add(); }}>
         <input value={name} maxLength={17} onChange={(e) => setName(e.target.value)} placeholder="Add by player name" aria-label="Player name" autoCapitalize="none" autoCorrect="off"
-          className="h-tap min-w-0 flex-1 rounded-xl border-2 border-line bg-transparent px-4 text-lg placeholder:text-muted/60 focus:border-accent" />
+          className="h-tap min-w-0 flex-1 rounded-xl border-2 border-field bg-transparent px-4 text-lg placeholder:text-muted focus:border-accent" />
         <Button type="submit" disabled={busy || !name.trim()}><Icon name="plus" size={20} />Add</Button>
       </form>
       <p className="mt-2 text-sm text-muted">Ask your friend for the name on their Me screen.</p>

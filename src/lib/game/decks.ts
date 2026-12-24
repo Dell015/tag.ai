@@ -13,6 +13,8 @@ export interface DeckDef {
   id: DeckId;
   name: string;
   blurb: string;
+  /** The blurb in 18 characters or less, for the narrow strips on Pick decks. */
+  mood?: string;
   /** Coins one card uses from the pot. Every stack costs 1 coin a card, Wild cards are always free. */
   price: number;
   /** Base game mode: sets how likely each intensity is, entry heat and wild card gap. Its colour is the deck colour. */
@@ -40,22 +42,22 @@ const RULES: DeckDef[] = [
     has: (c) => real(c) && ((c.intensity <= 3 && inCats(c, ['hot_takes', 'hypotheticals', 'memories', 'dares'])) || c.intensity === 1) },
   { id: 'family', name: 'Family', blurb: 'Clean and safe for all ages', price: 1, mode: 'family', ready: true, retired: true,
     has: (c) => real(c) && c.intensity <= 2 && !c.topics.some((t) => RISKY.includes(t)) && !inCats(c, ['roasts', 'confessions', 'relationships']) },
-  { id: 'life', name: 'Life', blurb: 'Work, money, dreams and growing up', price: 1, mode: 'icebreaker', ready: true,
+  { id: 'life', name: 'Life', blurb: 'Work, money, dreams and growing up', mood: 'Work and dreams', price: 1, mode: 'icebreaker', ready: true,
     has: (c) => real(c) && c.intensity <= 4 && inCats(c, ['memories', 'hypotheticals', 'deep_philosophical']) },
-  { id: 'deep', name: 'Deep', blurb: 'Honest, slow questions about what matters', price: 1, mode: 'lovers', ready: true,
+  { id: 'deep', name: 'Deep', blurb: 'Honest, slow questions about what matters', mood: 'Honest talks', price: 1, mode: 'lovers', ready: true,
     has: (c) => real(c) && c.intensity >= 2 && inCats(c, ['deep_philosophical', 'confessions', 'memories']) },
-  { id: 'barkada', name: 'Barkada', blurb: 'Banter, roasts and dares for the squad', price: 1, mode: 'barkada', ready: true,
+  { id: 'barkada', name: 'Barkada', blurb: 'Banter, roasts and dares for the squad', mood: 'Roasts and dares', price: 1, mode: 'barkada', ready: true,
     has: (c) => real(c) && c.intensity >= 2 && inCats(c, ['roasts', 'hot_takes', 'dares', 'controversial', 'confessions']) },
-  { id: 'lovers', name: 'Lovers', blurb: 'Love, trust and what you never said', price: 1, mode: 'lovers', ready: true,
+  { id: 'lovers', name: 'Lovers', blurb: 'Love, trust and what you never said', mood: 'Love and trust', price: 1, mode: 'lovers', ready: true,
     has: (c) => real(c) && c.intensity >= 2 && inCats(c, ['relationships', 'confessions', 'memories']) },
-  { id: 'spicy', name: 'Spicy', blurb: 'Bold from the first card', price: 1, mode: 'spicy', ready: true,
+  { id: 'spicy', name: 'Spicy', blurb: 'Bold from the first card', mood: 'Bold questions', price: 1, mode: 'spicy', ready: true,
     has: (c) => real(c) && c.intensity >= 3 },
-  { id: 'adult', name: 'Adult', blurb: 'Flirty to frank, for adults only', price: 1, mode: 'spicy', ready: true, adult: true,
+  { id: 'adult', name: 'Adult', blurb: 'Flirty to frank, for adults only', mood: 'Flirty to frank', price: 1, mode: 'spicy', ready: true, adult: true,
     has: (c) => c.cardType !== 'wild' && !!c.adult },
   // The most cheered player cards of a month (D102). Only cards marked for it, and hidden while there are none.
-  { id: 'monthly', name: 'Monthly', blurb: 'Written by players, new every month', price: 1, mode: 'barkada', ready: true,
+  { id: 'monthly', name: 'Monthly', blurb: 'Written by players, new every month', mood: 'Made by players', price: 1, mode: 'barkada', ready: true,
     has: () => false },
-  { id: 'chaos', name: 'Shuffle everything', blurb: 'Every deck in one pile, 18+ included', price: 1, mode: 'chaos', ready: true, includesAdult: true,
+  { id: 'chaos', name: 'Shuffle everything', blurb: 'Every deck in one pile, 18+ included', mood: 'All decks in one', price: 1, mode: 'chaos', ready: true, includesAdult: true,
     // Every card some offered deck holds. Cards only the retired decks held (the mildest ones) stay out.
     has: (c) => c.cardType !== 'wild' && DECKS.some((d) => !d.retired && d.id !== 'chaos' && d.has(c)) },
 ];

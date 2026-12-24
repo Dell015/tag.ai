@@ -5,7 +5,7 @@ import { completeProfile } from '@/lib/supabase/account';
 import { refreshAccount } from '@/components/AuthSync';
 import { photoToAvatar } from '@/lib/avatar-photo';
 import { useProfileStore } from '@/stores/profile-store';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNotifications } from '@/hooks/use-notifications';
 import { useInboxStore } from '@/stores/inbox-store';
 import { supabaseConfigured } from '@/lib/supabase/config';
@@ -23,6 +23,22 @@ export default function MePage() {
   useEffect(() => { if (supabaseConfigured) void loadInbox(); }, [loadInbox]);
   const [name, setName] = useState(profile.username);
   const [editing, setEditing] = useState(false);
+  // A long nickname gets smaller letters until all of it shows. Never under 16px: iPhones zoom in on smaller fields.
+  const nameRef = useRef<HTMLInputElement>(null);
+  useLayoutEffect(() => {
+    let gone = false;
+    const fit = () => {
+      const el = nameRef.current;
+      if (!el || gone) return;
+      let size = 1.875;
+      el.style.fontSize = `${size}rem`;
+      while (el.scrollWidth > el.clientWidth && size > 1.1) { size = Math.max(1.1, size - 0.075); el.style.fontSize = `${size}rem`; }
+    };
+    fit();
+    void document.fonts?.ready.then(fit);
+    window.addEventListener('resize', fit);
+    return () => { gone = true; window.removeEventListener('resize', fit); };
+  }, [name]);
 
   const status = useAccountStore((a) => a.status);
   const connected = status === 'signedIn';
@@ -58,18 +74,17 @@ export default function MePage() {
   };
 
   return (
-    <Screen>
-      <h1 className="sr-only">Me</h1>
-      <div className="flex items-center gap-4">
+    <Screen title="Me">
+      <div className="mt-2 flex items-center gap-4">
         <button onClick={() => fileRef.current?.click()} disabled={busy} aria-label="Change your photo" className="relative shrink-0 active:scale-95">
           <Avatar value={profile.avatar} name={profile.username} size={80} frame={frameId ? itemById(frameId)?.value : undefined} className={busy ? 'opacity-50' : undefined} />
           <span aria-hidden className="absolute -bottom-0.5 -right-0.5 flex h-8 w-8 items-center justify-center rounded-full border-2 border-bg bg-accent text-onaccent"><Icon name="camera" size={16} /></span>
         </button>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { void pickPhoto(e.target.files?.[0]); e.target.value = ''; }} />
         <input
-          value={name} maxLength={16} aria-label="Nickname"
+          ref={nameRef} style={{ transitionProperty: 'none' }} value={name} maxLength={16} aria-label="Nickname"
           onChange={(e) => setName(e.target.value)} onBlur={() => void commit()}
-          className="h-cta min-w-0 flex-1 rounded-xl border-2 border-line bg-transparent px-4 text-3xl font-extrabold focus:border-accent"
+          className="h-cta min-w-0 flex-1 rounded-xl border-2 border-field bg-transparent px-4 font-extrabold focus:border-accent"
         />
       </div>
       <button onClick={() => setEditing((v) => !v)} className="mt-4 h-tap text-base font-extrabold text-accent">{editing ? 'Done' : /^[pd]:/.test(profile.avatar) ? 'Use a colour' : 'Change colour'}</button>

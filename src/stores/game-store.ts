@@ -11,7 +11,7 @@ import { persist } from 'zustand/middleware';
 import { lazyStorage } from '@/lib/storage';
 import { calculateHeat, heatPace, QueuedCard } from '@/lib/game/escalation-engine';
 import { advanceTurn, TurnState } from '@/lib/game/turn-rotation';
-import { buildCardQueue, buildBasketQueue, CardQueueConfig, BasketQueue } from '@/lib/game/card-queue-builder';
+import { buildCardQueue, buildBasketQueue, CardQueueConfig, BasketQueue, placeWilds } from '@/lib/game/card-queue-builder';
 import { deckOf, type DeckId } from '@/lib/game/decks';
 import { GAME_MODES, blendModes } from '@/lib/game/game-modes';
 import { WILD_CARD_DEFINITIONS, decrementHeatSpike, decrementCrownImmunity } from '@/lib/game/wild-cards';
@@ -27,6 +27,8 @@ export interface UndoSnapshot {
   bufferCards: QueuedCard[];
   currentCardIndex: number;
   cardsPlayed: number;
+  /** Missing in games saved before D113. */
+  cardCountTarget?: number;
   heatLevel: number;
   consecutiveSkips: number;
   heatSpikeRemaining: number;
@@ -115,6 +117,10 @@ export interface GameState {
   movePlayer: (id: string, dir: -1 | 1) => void;
   /** Adds more cards after the last one (pay as you go) and carries on playing. */
   extendQueue: (cards: QueuedCard[], buffer: QueuedCard[]) => void;
+  /** Keep going on the end screen: up to 30 more cards from the ones not dealt yet (D113). */
+  keepGoing: () => void;
+  /** Keep going was used, so this game is already counted as finished. */
+  extended: boolean;
   /** Sets the pot at game start. */
   fundPot: (coins: number) => void;
   /** Adds coins mid-game. */
@@ -135,9 +141,10 @@ const INITIAL: Pick<
   | 'gameMode' | 'skippedCount' | 'heartedCount' | 'peakHeat' | 'heatLevel'
   | 'consecutiveSkips' | 'heatSpikeRemaining' | 'preSpikeHeat' | 'turnRotation'
   | 'crownImmunityRemaining' | 'currentCardState' | 'showPassPrompt' | 'sessionPhase'
-  | 'undoSnapshot' | 'pot' | 'potStart' | 'potRefunded' | 'activeRule'
+  | 'undoSnapshot' | 'pot' | 'potStart' | 'potRefunded' | 'activeRule' | 'extended'
 > = {
   history: [],
+  extended: false,
   activeRule: null,
   cardQueue: [],
   bufferCards: [],
@@ -173,6 +180,7 @@ function snapshot(state: GameState, kind: CardAction): UndoSnapshot {
     bufferCards: state.bufferCards,
     currentCardIndex: state.currentCardIndex,
     cardsPlayed: state.cardsPlayed,
+    cardCountTarget: state.cardCountTarget,
     heatLevel: state.heatLevel,
     consecutiveSkips: state.consecutiveSkips,
     heatSpikeRemaining: state.heatSpikeRemaining,
@@ -214,14 +222,16 @@ function resolveCard(state: GameState, action: CardAction): Partial<GameState> {
   const cardQueue = [...state.cardQueue];
   const bufferCards = [...state.bufferCards];
 
-  if (action === 'trash' && bufferCards.length > 0) {
-    // The trashed card is gone for good: top the queue up from the buffer.
-    cardQueue.push(bufferCards.shift()!);
-  }
+  // A skipped or trashed card does not use up the game (D113): an undealt card takes its place. With none left,
+  // the game gets one card shorter instead, so the count on screen stays true.
+  const free = action === 'skip' || action === 'trash';
+  const spare = free ? bufferCards.shift() : undefined;
+  if (spare) cardQueue.push(spare);
+  const cardCountTarget = state.cardCountTarget - (free && !spare ? 1 : 0);
 
-  const newCardsPlayed = state.cardsPlayed + 1;
+  const newCardsPlayed = state.cardsPlayed + (free ? 0 : 1);
   const newCardIndex = state.currentCardIndex + 1;
-  const shouldEnd = newCardsPlayed >= state.cardCountTarget;
+  const shouldEnd = newCardsPlayed >= cardCountTarget;
   // No heat steering any more (D94): the stack is played in the random order it was dealt.
 
   return {
@@ -231,6 +241,7 @@ function resolveCard(state: GameState, action: CardAction): Partial<GameState> {
     peakHeat: Math.max(state.peakHeat, effectiveHeat),
     turnRotation: keepTurn ? state.turnRotation : advanceTurn(state.turnRotation),
     cardsPlayed: newCardsPlayed,
+    cardCountTarget,
     currentCardIndex: newCardIndex,
     currentCardState: 'face_down',
     consecutiveSkips,
@@ -244,6 +255,9 @@ function resolveCard(state: GameState, action: CardAction): Partial<GameState> {
     history: [...state.history.slice(-4), snapshot(state, action)],
   };
 }
+
+/** Cards that Keep going adds: 30, or all that are left when that is fewer. */
+export const moreCards = (left: number): number => Math.min(30, left);
 
 // ─── Store Creation ──────────────────────────────────────────────────────────
 
@@ -291,7 +305,17 @@ export const useGameStore = create<GameState>()(
         currentCardState: 'face_down',
         showPassPrompt: false,
         undoSnapshot: null,
+        history: [], // going back past this point would bring the shorter stack back
       })),
+      keepGoing: () => {
+        const { bufferCards, cardQueue } = get();
+        const n = moreCards(bufferCards.length);
+        if (n === 0) return;
+        const shown = cardQueue.flatMap((c) => (c.cardType === 'wild' && c.wildCardType ? [c.wildCardType] : []));
+        get().extendQueue(placeWilds(bufferCards.slice(0, n), Math.random, shown), bufferCards.slice(n));
+        // The turn already moved on with the last card, so the phone still has to be passed.
+        set({ extended: true, showPassPrompt: true });
+      },
       fundPot: (coins) => set({ pot: coins, potStart: coins, potRefunded: 0 }),
       topUpPot: (coins) => set((s) => ({ pot: round3(s.pot + coins), potStart: round3(s.potStart + coins) })),
       spendPot: (coins) => {
@@ -309,12 +333,13 @@ export const useGameStore = create<GameState>()(
       /** Swipe / "Next": heat +0.3, advances the turn. */
       dismissCard: () => set((state) => resolveCard(state, 'dismiss')),
 
-      /** "Skip": heat −0.1 (−0.5 on every 3rd skip in a row). The same player gets a new card. */
+      /** The same player gets another card, and this one counts. */
       againCard: () => set((state) => resolveCard(state, 'again')),
 
+      /** "Skip": heat −0.1 (−0.5 on every 3rd skip in a row). The same player gets a new card and it does not count. */
       skipCard: () => set((state) => resolveCard(state, 'skip')),
 
-      /** Trash: like a dismiss, and the buffer tops the queue back up. */
+      /** Trash: passes the turn like a dismiss, but does not count as a card played. */
       trashCard: () => set((state) => resolveCard(state, 'trash')),
 
       /** Heart: heat +0.5. Does not advance the turn or count as a played card. */
@@ -365,11 +390,13 @@ export const useGameStore = create<GameState>()(
         const st = get();
         const snap = st.history[st.history.length - 1];
         if (!snap) return false;
-        const card = (snap.kind === 'trash' ? snap.cardQueue : st.cardQueue)[snap.currentCardIndex];
+        // These two changed the stack itself, so the stack goes back too.
+        const swapped = snap.kind === 'trash' || snap.kind === 'skip';
+        const card = (swapped ? snap.cardQueue : st.cardQueue)[snap.currentCardIndex];
         const sorted = [...st.turnRotation.players].sort((a, b) => a.turnOrder - b.turnOrder);
         const at = snap.playerId ? sorted.findIndex((p) => p.id === snap.playerId) : -1;
         set({
-          ...(snap.kind === 'trash' ? { cardQueue: snap.cardQueue, bufferCards: snap.bufferCards } : {}),
+          ...(swapped ? { cardQueue: snap.cardQueue, bufferCards: snap.bufferCards, cardCountTarget: snap.cardCountTarget ?? st.cardCountTarget } : {}),
           currentCardIndex: snap.currentCardIndex,
           cardsPlayed: snap.cardsPlayed,
           heatLevel: snap.heatLevel,
@@ -511,6 +538,7 @@ export const useGameStore = create<GameState>()(
         potStart: state.potStart,
         potRefunded: state.potRefunded,
         activeRule: state.activeRule,
+        extended: state.extended,
       }),
     }
   )

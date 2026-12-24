@@ -174,9 +174,9 @@ describe('Game Store', () => {
   describe('trashCard', () => {
     beforeEach(setupPlayState);
 
-    it('increments cardsPlayed by 1', () => {
+    it('does not count as a card played', () => {
       useGameStore.getState().trashCard();
-      expect(useGameStore.getState().cardsPlayed).toBe(1);
+      expect(useGameStore.getState().cardsPlayed).toBe(0);
     });
 
     it('increments currentCardIndex by 1', () => {
@@ -214,8 +214,8 @@ describe('Game Store', () => {
       expect(useGameStore.getState().heatLevel).toBeCloseTo(2.3);
     });
 
-    it('sets sessionPhase to end when cardsPlayed reaches target', () => {
-      useGameStore.setState({ cardsPlayed: 19, cardCountTarget: 20 });
+    it('ends the game when it was the last card and none are left to replace it', () => {
+      useGameStore.setState({ cardsPlayed: 19, cardCountTarget: 20, bufferCards: [] });
       useGameStore.getState().trashCard();
       expect(useGameStore.getState().sessionPhase).toBe('end');
     });

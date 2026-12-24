@@ -447,11 +447,12 @@ export const WILD_REPEAT_GAP = 24;
 /**
  * Puts wild cards into a stack: rare, never the same kind twice in a row, and every kind shows once before any
  * kind repeats. Repeats come at twice the gap, so a long game gets a few more and a short game may get none.
+ * `before`: kinds this game already showed, when more cards are added to it.
  */
-export function placeWilds(cards: QueuedCard[], random: () => number = Math.random): QueuedCard[] {
+export function placeWilds(cards: QueuedCard[], random: () => number = Math.random, before: WildCardType[] = []): QueuedCard[] {
   const out: QueuedCard[] = [];
   const kinds = shuffle(WILD_CARD_TYPES, random);
-  const shown: WildCardType[] = [];
+  const shown: WildCardType[] = [...before];
   const jitter = (gap: number) => Math.round(gap * (0.75 + random() * 0.5));
   let next = jitter(WILD_GAP);
   cards.forEach((c, i) => {
@@ -479,8 +480,8 @@ export function buildStack(cfg: StackConfig, random: () => number = Math.random)
   const avoid = new Set(cfg.avoid ?? []);
   const order = [...shuffle(eligible.filter((c) => !avoid.has(c.id)), random), ...shuffle(eligible.filter((c) => avoid.has(c.id)), random)];
   const cards = order.slice(0, cfg.count);
-  // The buffer replaces trashed cards: the next unused cards, still never a repeat.
-  const buffer = order.slice(cfg.count, cfg.count + Math.ceil(cfg.count * 0.2));
+  // Everything not dealt: it replaces skipped and trashed cards and feeds Keep going, still never a repeat (D113).
+  const buffer = order.slice(cfg.count);
   const queue = placeWilds(cards, random);
   return { cards: queue, buffer, modes: [mode], asked: cfg.count, target: queue.length };
 }

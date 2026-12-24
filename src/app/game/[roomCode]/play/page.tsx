@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Avatar, Button, Icon, Splash, toast } from '@/components/ui';
+import { Avatar, Button, FitName, Icon, Splash, toast } from '@/components/ui';
 import { PlayCard } from '@/components/play/PlayCard';
 import { PassOverlay } from '@/components/play/PassOverlay';
 import { PauseSheet } from '@/components/play/PauseSheet';
@@ -14,7 +14,8 @@ import { Recap } from '@/components/play/Recap';
 import { useRoom } from '@/hooks/use-room';
 import { useRequireProfile } from '@/lib/use-profile';
 import { useWakeLock } from '@/hooks/use-wake-lock';
-import { useGameStore } from '@/stores/game-store';
+import { moreCards, useGameStore } from '@/stores/game-store';
+import { rememberSeen } from '@/lib/seen-cards';
 import { useProfileStore } from '@/stores/profile-store';
 import { getCurrentPlayer, getNextPlayer } from '@/lib/game/turn-rotation';
 import { rooms } from '@/lib/data/rooms';
@@ -67,19 +68,24 @@ export default function PlayPage() {
 
   // The undo bar makes no sense once the recap is up.
   useEffect(() => { if (ended) { useToastStore.setState({ toasts: [] }); setUndoBar(null); } }, [ended]);
+  // The pass screen covers the bar and has its own Undo, so the seconds only count once the phone is passed.
   useEffect(() => {
-    if (!undoBar) return;
+    if (!undoBar || g.showPassPrompt) return;
     const t = setTimeout(() => setUndoBar(null), st.undoSeconds * 1000);
     return () => clearTimeout(t);
-  }, [undoBar, st.undoSeconds]);
+  }, [undoBar, g.showPassPrompt, st.undoSeconds]);
+
+  // Later games deal cards this table has not had lately.
+  const shownId = g.currentCardState === 'revealed' && card?.cardType !== 'wild' ? card?.id : undefined;
+  useEffect(() => { if (shownId) rememberSeen(shownId); }, [shownId]);
 
   // Mark the room as ended once, so the lobby doesn't offer "resume".
   useEffect(() => {
     // Online rooms stay 'active' on the server through the recap; leaving the recap ends them.
     if (!ended || !room || room.online || room.status !== 'active') return;
     rooms.update(code, (r) => ({ ...r, status: 'ended' }));
-    // Runs once per game: counts it, then asks for the coins that come with a first finished game.
-    void countGame('finish', g.cardsPlayed).then(checkRewards);
+    // Runs once per game: counts it, then asks for the coins that come with a first finished game. After Keep going it is already counted.
+    if (!useGameStore.getState().extended) void countGame('finish', g.cardsPlayed).then(checkRewards);
   }, [ended, room, code, g.cardsPlayed]);
 
   // Online: only the game phone plays. It reports every move so the others can watch, and carries on from the saved game when it just took over.
@@ -100,6 +106,10 @@ export default function PlayPage() {
     return startPublisher(code, nonDrinking, () => { g.resetGame(); toast('Another phone is running the game now.', {}); router.replace(`/game/${code}`); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [online, iRun, code, nonDrinking]);
+
+  // Leaving the recap: the finished game is cleared once this page is gone. Clearing it first showed "No game running here".
+  const leaving = useRef(false);
+  useEffect(() => () => { if (leaving.current) useGameStore.getState().resetGame(); }, []);
 
   const [newIds, setNewIds] = useState<string[]>([]);
   const seenPlayers = useRef<Set<string> | null>(null);
@@ -132,13 +142,17 @@ export default function PlayPage() {
         nonDrinking={nonDrinking}
         saved={hearted.map((id) => g.cardQueue.find((c) => c.id === id)).filter((c): c is NonNullable<typeof c> => !!c)}
         mode={g.gameMode} deckName={roomPlan(room).label} played={g.cardsPlayed} skipped={g.skippedCount} hearted={g.heartedCount}
-        onHome={() => { g.resetGame(); if (room.online) void finishGame(code, 'ended'); router.replace('/'); }}
+        // Only when the cards ran out. After End game the table chose to stop.
+        more={g.cardsPlayed >= g.cardCountTarget ? moreCards(g.bufferCards.length) : 0}
+        onMore={() => { g.keepGoing(); if (!room.online) rooms.update(code, (r) => ({ ...r, status: 'active' })); }}
+        onHome={() => { if (room.online) { g.resetGame(); void finishGame(code, 'ended'); } else leaving.current = true; router.replace('/'); }}
         onAgain={() => {
-          g.resetGame();
           if (room.online) {
+            g.resetGame();
             void finishGame(code, 'lobby').then(() => router.replace(`/game/${code}${room.hostId === profile.id ? '/setup' : ''}`));
             return;
           }
+          leaving.current = true;
           rooms.update(code, (r) => ({ ...r, status: 'lobby', agreedPlayers: [] }));
           router.replace(`/game/${code}/setup`);
         }}
@@ -220,11 +234,11 @@ export default function PlayPage() {
       <h1 className="sr-only">TagAi game</h1>
       <header className="space-y-3 pb-3 [@media(max-height:700px)]:space-y-2 [@media(max-height:700px)]:pb-2">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             <Avatar value={current.avatarUrl} name={current.name} size={52} />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="text-sm font-bold text-muted">{revealed && card?.everyone ? 'Reads the card' : 'Your turn'}</p>
-              <p className="display truncate text-4xl">{current.name}</p>
+              <p className="display"><FitName name={current.name} max={2.25} min={0.75} oneLine /></p>
             </div>
           </div>
           <div className="flex shrink-0 gap-2">
@@ -275,7 +289,7 @@ export default function PlayPage() {
       </footer>
 
       <AnimatePresence>
-        {g.showPassPrompt && !ended && <PassOverlay name={current.name} avatar={current.avatarUrl} onReady={() => { g.dismissPassPrompt(); }} />}
+        {g.showPassPrompt && !ended && <PassOverlay name={current.name} avatar={current.avatarUrl} onReady={() => { g.dismissPassPrompt(); }} onUndo={undoBar ? () => { undoBar.run(); setUndoBar(null); } : undefined} />}
       </AnimatePresence>
 
       <PauseSheet

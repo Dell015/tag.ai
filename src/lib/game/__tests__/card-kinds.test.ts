@@ -66,7 +66,8 @@ describe('skip gives the same player a new card', () => {
     const s = useGameStore.getState();
     expect(s.turnRotation.currentIndex).toBe(0);
     expect(s.showPassPrompt).toBe(false);
-    expect(s.cardsPlayed).toBe(1);
+    expect(s.currentCardIndex).toBe(1);
+    expect(s.cardsPlayed).toBe(0);
   });
 });
 

@@ -6,7 +6,7 @@ import { MONTHS, monthCells } from '@/lib/calendar';
 import { isAdultBirth } from '@/lib/age';
 
 const WEEK = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-const select = 'h-11 min-w-0 rounded-lg border-2 border-line bg-panel px-2 text-base font-extrabold text-text focus:border-accent';
+const select = 'h-11 min-w-0 rounded-lg border-2 border-field bg-panel px-2 text-base font-extrabold text-text focus:border-accent';
 
 /** Asks for a birth date with a calendar. Calls onAdult or onUnderage, and keeps the date to itself. */
 export function AgeForm({ onAdult, onUnderage, busy }: { onAdult: () => void; onUnderage: () => void; busy?: boolean }) {
@@ -39,7 +39,7 @@ export function AgeForm({ onAdult, onUnderage, busy }: { onAdult: () => void; on
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="flex flex-1 flex-col">
-      <div className="mt-6 rounded-card border-2 border-line p-3">
+      <div className="mt-4 rounded-card border-2 border-line p-3">
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => step(-1)} disabled={atStart} aria-label="Previous month" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-line disabled:opacity-30"><Icon name="back" size={20} /></button>
           <select aria-label="Month" value={vm} onChange={(e) => setVm(Number(e.target.value))} className={cn(select, 'flex-1')}>
@@ -65,7 +65,7 @@ export function AgeForm({ onAdult, onUnderage, busy }: { onAdult: () => void; on
           })}
         </div>
       </div>
-      <div className="mt-3 h-16">
+      <div className="mt-3 h-14">
         {sel ? (
           <div key={`${sel.d}-${sel.m}-${sel.y}`} className="pop-in flex h-full items-center justify-between overflow-hidden rounded-card border-[3px] border-[#181310] bg-accent pl-4 text-onaccent">
             <span className="sign text-xl">{sel.d} {MONTHS[sel.m].slice(0, 3)} {sel.y}</span>
@@ -75,9 +75,10 @@ export function AgeForm({ onAdult, onUnderage, busy }: { onAdult: () => void; on
           <div className="flex h-full items-center rounded-card border-2 border-dashed border-line px-4 text-lg font-medium text-muted">Tap the day you were born.</div>
         )}
       </div>
-      <p className="mt-3 text-base text-muted">We only check your age. We don&apos;t keep your birth date.</p>
+      <p className="mt-3 text-base text-muted">We don&apos;t keep your birth date.</p>
       {error && <p role="alert" className="mt-3 text-base font-bold text-danger">{error}</p>}
-      <div className="mt-auto pt-6">
+      {/* Stays at the bottom edge while the calendar scrolls, so the way on is always in sight. */}
+      <div className="sticky bottom-0 z-10 -mb-3 mt-auto bg-bg pb-[max(env(safe-area-inset-bottom),12px)] pt-3">
         <Button size="lg" full type="submit" disabled={busy || !sel}>Continue</Button>
       </div>
     </form>

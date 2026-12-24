@@ -115,7 +115,7 @@ export function AuditLog() {
         <div className="relative min-w-0 flex-1">
           <Icon name="search" size={20} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
           <input value={typing} onChange={(e) => setTyping(e.target.value)} maxLength={80} placeholder="Search anything" aria-label="Search the log" enterKeyHint="search"
-            className="h-tap w-full rounded-xl border-2 border-line bg-transparent pl-10 pr-3 text-base placeholder:text-muted/60 focus:border-accent" />
+            className="h-tap w-full rounded-xl border-2 border-field bg-transparent pl-10 pr-3 text-base placeholder:text-muted focus:border-accent" />
         </div>
         <button onClick={openSheet} aria-label={`Filters${n ? `, ${n} on` : ''}`} className="relative flex h-tap shrink-0 items-center gap-2 rounded-xl border-2 border-line px-3 font-extrabold">
           <Icon name="sliders" size={20} />Filters

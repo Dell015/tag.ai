@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { useReducedMotionConfig } from 'framer-motion';
 import { Button, Sheet } from '@/components/ui';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/cn';
@@ -14,9 +15,10 @@ const TOOLS: { id: Exclude<Tool, 'menu'>; name: string; blurb: string }[] = [
   { id: 'wheel', name: 'Wheel', blurb: 'Your own labels' },
 ];
 
-export function useCountdown(seconds: number) {
+/** `auto` starts it at once, for a timer the player already asked for. */
+export function useCountdown(seconds: number, auto = false) {
   const [left, setLeft] = useState(seconds);
-  const [running, setRunning] = useState(false);
+  const [running, setRunning] = useState(auto);
   const done = useRef(false);
   useEffect(() => {
     if (!running) return;
@@ -101,12 +103,13 @@ function SpinTool({ labels, title, editable }: { labels: string[]; title: string
   const [pick, setPick] = useState<string | null>(null);
   const [spinning, setSpinning] = useState(false);
   const [angle, setAngle] = useState(0);
+  const reduced = useReducedMotionConfig();
   const spin = () => {
     if (list.length < 2) return;
     setSpinning(true); setPick(null); haptic('tap');
     const idx = Math.floor(Math.random() * list.length);
     setAngle((a) => a + 1440 + Math.random() * 360);
-    setTimeout(() => { setPick(list[idx]); setSpinning(false); haptic('success'); }, 1800);
+    setTimeout(() => { setPick(list[idx]); setSpinning(false); haptic('success'); }, reduced ? 300 : 1800);
   };
   return (
     <div className="text-center">
@@ -121,7 +124,7 @@ function SpinTool({ labels, title, editable }: { labels: string[]; title: string
             {list.map((l) => <li key={l}><button onClick={() => setList(list.filter((x) => x !== l))} aria-label={`Remove ${l}`} className="min-h-tap rounded-full border-2 border-line px-4 text-base font-bold">{l} x</button></li>)}
           </ul>
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); const t = draft.trim(); if (t && list.length < 12 && !list.includes(t)) setList([...list, t]); setDraft(''); }}>
-            <input value={draft} maxLength={24} onChange={(e) => setDraft(e.target.value)} placeholder="Add a dare or label" aria-label="New label" className="h-tap min-w-0 flex-1 rounded-xl border-2 border-line bg-transparent px-4 text-lg focus:border-accent" />
+            <input value={draft} maxLength={24} onChange={(e) => setDraft(e.target.value)} placeholder="Add a dare or label" aria-label="New label" className="h-tap min-w-0 flex-1 rounded-xl border-2 border-field bg-transparent px-4 text-lg focus:border-accent" />
             <Button type="submit" variant="secondary" disabled={!draft.trim()}>Add</Button>
           </form>
         </>

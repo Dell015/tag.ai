@@ -8,7 +8,9 @@ const ACCENT: Record<GameMode, [string, string]> = {
   spicy: ['#DC3023', '#FFFFFF'], chaos: ['#FF7022', '#181310'], family: ['#30BE70', '#181310'],
 };
 
-function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+type Measure = Pick<CanvasRenderingContext2D, 'font' | 'measureText'>;
+
+function wrap(ctx: Measure, text: string, maxWidth: number): string[] {
   const words = text.split(/\s+/);
   const lines: string[] = [];
   let line = '';
@@ -18,6 +20,20 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): st
   }
   if (line) lines.push(line);
   return lines;
+}
+
+/** The first `max` lines, with "..." when some were left out. */
+const clip = (lines: string[], max: number) => (lines.length <= max ? lines : [...lines.slice(0, max - 1), `${lines[max - 1].replace(/[\s.,;:!?]+$/, '')}...`]);
+
+/** Makes the text smaller until all of it fits the height. Only text too long even at the smallest size ends in "...". */
+export function fitText(ctx: Measure, text: string, font: (px: number) => string, width: number, height: number): { lines: string[]; px: number; step: number } {
+  for (let px = 64; ; px -= 4) {
+    ctx.font = font(px);
+    const step = Math.round(px * 1.16);
+    const lines = wrap(ctx, text, width);
+    const max = Math.floor(height / step);
+    if (lines.length <= max || px <= 40) return { lines: clip(lines, max), px, step };
+  }
 }
 
 /** The TagAi wordmark as an image in one colour pair, so it matches the deck colour of the night. */
@@ -49,7 +65,7 @@ export async function renderShareImage(d: ShareData): Promise<Blob | null> {
   ctx.fillStyle = fg; ctx.textBaseline = 'top';
   const logo = await logoImage(fg, fg, bg);
   if (logo) ctx.drawImage(logo, 80, 60, 373, 120); else { ctx.font = font(800, 84); ctx.fillText('TagAi', 80, 90); }
-  ctx.font = font(700, 48); wrap(ctx, d.deckName, 920).slice(0, 2).forEach((l, i) => ctx.fillText(l, 80, 214 + i * 54));
+  ctx.font = font(700, 48); clip(wrap(ctx, d.deckName, 920), 2).forEach((l, i) => ctx.fillText(l, 80, 214 + i * 54));
   ctx.font = font(800, 230);
   wrap(ctx, "That's a wrap.", 920).forEach((l, i) => ctx.fillText(l, 80, 330 + i * 220));
 
@@ -63,8 +79,8 @@ export async function renderShareImage(d: ShareData): Promise<Blob | null> {
 
   if (d.cardOfTheNight) {
     ctx.font = font(700, 40); ctx.fillText('Card of the night', 80, 1240);
-    ctx.font = font(800, 64);
-    wrap(ctx, fillDrink(d.cardOfTheNight, d.nonDrinking), 920).slice(0, 4).forEach((l, i) => ctx.fillText(l, 80, 1300 + i * 74));
+    const { lines, step } = fitText(ctx, fillDrink(d.cardOfTheNight, d.nonDrinking), (px) => font(800, px), 920, 370);
+    lines.forEach((l, i) => ctx.fillText(l, 80, 1300 + i * step));
   }
   ctx.font = font(800, 52); ctx.fillText(d.nonDrinking ? 'Take the card or take the dare.' : 'Take the card or take the shot.', 80, 1700);
   ctx.font = font(600, 40); ctx.fillText(d.nonDrinking ? 'Get home safe.' : 'Drink responsibly. Get home safe.', 80, 1800);

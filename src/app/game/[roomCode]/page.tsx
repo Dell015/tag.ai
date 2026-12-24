@@ -173,7 +173,7 @@ export default function LobbyPage() {
             onChange={(e) => setGuest(e.target.value)}
             placeholder="Player name"
             aria-label="Player name"
-            className="h-tap min-w-0 flex-1 rounded-xl border-2 border-line bg-transparent px-4 text-lg placeholder:text-muted/60 focus:border-accent"
+            className="h-tap min-w-0 flex-1 rounded-xl border-2 border-field bg-transparent px-4 text-lg placeholder:text-muted focus:border-accent"
           />
           <Button type="submit" variant="secondary" disabled={full || !guest.trim()}><Icon name="plus" size={20} />Add</Button>
         </form>

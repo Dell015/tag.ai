@@ -63,7 +63,7 @@ export default function SuggestPage() {
         <label htmlFor="suggest-text" className="mb-1.5 mt-4 flex justify-between text-base font-bold text-muted"><span>Card text</span><span>{text.length}/{MAX_LEN}</span></label>
         <textarea id="suggest-text" value={text} maxLength={MAX_LEN} rows={4} onChange={(e) => { setText(e.target.value); setError(null); }} aria-invalid={!!error}
           placeholder={kind === 'dare' ? 'Call your last ex and say hi. Or take a shot.' : 'What is the pettiest thing you have ever done?'}
-          className={cn('w-full resize-none rounded-xl border-2 bg-transparent p-4 text-lg placeholder:text-muted/50 focus:border-accent', error ? 'border-danger' : 'border-line')} />
+          className={cn('w-full resize-none rounded-xl border-2 bg-transparent p-4 text-lg placeholder:text-muted focus:border-accent', error ? 'border-danger' : 'border-field')} />
         <p className={cn('mt-1.5 text-base', error ? 'font-bold text-danger' : 'text-muted')}>{error ?? `No names, numbers or links. ${left} left today.`}</p>
         <Button size="lg" full className="mt-3" onClick={() => void submit()} disabled={busy}>{busy ? 'Sending' : 'Send card'}</Button>
       </section>

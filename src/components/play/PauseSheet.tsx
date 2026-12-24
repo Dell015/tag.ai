@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Avatar, Button, Icon, InfoTip, Sheet } from '@/components/ui';
+import { Avatar, Button, FitName, Icon, InfoTip, Sheet } from '@/components/ui';
 import { MAX_PLAYERS, type Room } from '@/lib/data/rooms';
 import { InviteCode } from '@/components/lobby/InviteCode';
 import { ROOMS_ON } from '@/lib/features';
@@ -34,32 +34,17 @@ export function PauseSheet({ open, onClose, room, players, onRemovePlayer, onEnd
   currentIndex?: number; newIds?: string[];
 }) {
   const [confirmEnd, setConfirmEnd] = useState(false);
-  const [count, setCount] = useState<number | null>(null);
   const [name, setName] = useState('');
   const [part, setPart] = useState<'players' | 'more' | null>(null);
 
   useEffect(() => { if (open) { setPart(null); setConfirmEnd(false); } }, [open]);
-  useEffect(() => {
-    if (count === null) return;
-    if (count === 0) { setCount(null); onClose(); return; }
-    const t = setTimeout(() => setCount(count - 1), 1000);
-    return () => clearTimeout(t);
-  }, [count, onClose]);
-
-  const close = () => { setConfirmEnd(false); setCount(null); onClose(); };
+  const close = () => { setConfirmEnd(false); onClose(); };
   const toggle = (p: 'players' | 'more') => setPart((cur) => (cur === p ? null : p));
 
   return (
     <Sheet open={open} onClose={close} title="Paused">
       <div className="space-y-3">
-      {count !== null ? (
-        <button onClick={() => setCount(null)} className="flex h-64 w-full flex-col items-center justify-center rounded-card border-2 border-line" aria-live="polite">
-          <span className="display text-[9rem] leading-none">{count}</span>
-          <span className="text-lg text-muted">Tap to stay paused</span>
-        </button>
-      ) : (
-        <Button size="lg" full onClick={() => setCount(3)}>Resume</Button>
-      )}
+      <Button size="lg" full onClick={close}>Resume</Button>
 
       <Fold label="Players" value={String(players.length)} open={part === 'players'} onToggle={() => toggle('players')}>
       <ul>
@@ -67,10 +52,13 @@ export function PauseSheet({ open, onClose, room, players, onRemovePlayer, onEnd
           const tag = i === currentIndex ? 'Plays now' : i === (currentIndex + 1) % players.length ? 'Plays next' : null;
           return (
           <li key={p.id} className={`flex items-center gap-2 border-b-2 border-line/60 py-2 ${i === currentIndex ? 'rounded-lg bg-accent/10' : ''}`}>
-            <span className="sign flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-line text-sm">{i + 1}</span>
-            <Avatar value={p.avatarUrl} name={p.name} size={40} />
+            {/* The seat number sits on the picture, so the name gets the room. */}
+            <span className="relative mr-1 shrink-0">
+              <Avatar value={p.avatarUrl} name={p.name} size={40} />
+              <span className="sign absolute -bottom-1 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-line bg-panel px-0.5 text-[0.65rem]">{i + 1}</span>
+            </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-lg font-bold">{p.name}</span>
+              <FitName name={p.name} max={1.125} className="font-bold leading-tight" />
               <span className="flex gap-2 text-sm font-bold">{tag && <span className="text-accent">{tag}</span>}{newIds.includes(p.id) && <span className="text-ok">New</span>}</span>
             </span>
             <button aria-label={`Move ${p.name} earlier`} disabled={i === 0} onClick={() => onMove(p.id, -1)} className="flex h-tap w-11 shrink-0 items-center justify-center text-muted disabled:opacity-25"><Icon name="chevron" size={20} className="-rotate-90" /></button>
@@ -82,7 +70,7 @@ export function PauseSheet({ open, onClose, room, players, onRemovePlayer, onEnd
       </ul>
       {players.length < MAX_PLAYERS && (
         <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (name.trim()) { onAddPlayer(name.trim()); setName(''); } }}>
-          <input value={name} maxLength={16} onChange={(e) => setName(e.target.value)} placeholder="Player name" aria-label="Player name" className="h-tap min-w-0 flex-1 rounded-xl border-2 border-line bg-transparent px-4 text-lg focus:border-accent" />
+          <input value={name} maxLength={16} onChange={(e) => setName(e.target.value)} placeholder="Player name" aria-label="Player name" className="h-tap min-w-0 flex-1 rounded-xl border-2 border-field bg-transparent px-4 text-lg focus:border-accent" />
           <Button type="submit" variant="secondary" disabled={!name.trim()}>Add</Button>
         </form>
       )}
@@ -99,16 +87,11 @@ export function PauseSheet({ open, onClose, room, players, onRemovePlayer, onEnd
       {ROOMS_ON && room?.online && <div className="mt-4"><InviteCode code={room.code} size={104} /></div>}
       </Fold>
 
-      <Button variant="secondary" size="lg" full onClick={onTools}>Open tools</Button>
-
-      {confirmEnd ? (
-        <div className="grid grid-cols-2 gap-3">
-          <Button variant="secondary" onClick={() => setConfirmEnd(false)}>Keep playing</Button>
-          <Button variant="danger" onClick={onEnd}>End game</Button>
-        </div>
-      ) : (
-        <Button variant="danger" size="lg" full onClick={() => setConfirmEnd(true)}>End game</Button>
-      )}
+      {/* Asking first: Keep playing lands exactly where End game was, so a double tap cannot end the game. Both rows keep their size. */}
+      {confirmEnd
+        ? <Button key="end" variant="danger" size="lg" full onClick={onEnd}>End game</Button>
+        : <Button key="tools" variant="secondary" size="lg" full onClick={onTools}>Open tools</Button>}
+      <Button variant={confirmEnd ? 'secondary' : 'danger'} size="lg" full onClick={() => setConfirmEnd(!confirmEnd)}>{confirmEnd ? 'Keep playing' : 'End game'}</Button>
 
       <Fold label="More" open={part === 'more'} onToggle={() => toggle('more')}>
         <h3 className="mb-2 mt-4 text-2xl">Next cards</h3>

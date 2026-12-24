@@ -63,7 +63,7 @@ export const AuthField = forwardRef<HTMLInputElement, FieldProps>(function AuthF
         <input
           id={id} ref={ref} type={isPw && shown ? 'text' : type} aria-invalid={!!error} aria-describedby={helper || error ? `${id}-h` : undefined}
           autoCapitalize="none" autoCorrect="off" spellCheck={false}
-          className={cn('h-cta w-full rounded-xl border-2 bg-transparent px-4 text-xl font-bold placeholder:font-medium placeholder:text-muted/60 focus:border-accent', isPw && 'pr-14', error ? 'border-danger' : 'border-line', className)}
+          className={cn('h-cta w-full rounded-xl border-2 bg-transparent px-4 text-xl font-bold placeholder:font-medium placeholder:text-muted focus:border-accent', isPw && 'pr-14', error ? 'border-danger' : 'border-field', className)}
           {...rest}
         />
         {isPw && (

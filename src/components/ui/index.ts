@@ -2,6 +2,7 @@ export { Button } from './Button';
 export { Avatar, AVATAR_COLORS } from './Avatar';
 export { AvatarPicker, AVATARS } from './AvatarPicker';
 export { Chip } from './Chip';
+export { FitName } from './FitName';
 export { Sheet } from './Sheet';
 export { InfoTip } from './InfoTip';
 export { Screen } from './Screen';

@@ -12,7 +12,7 @@ export const TextField = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLIn
           {counter && maxLength && <span>{String(value ?? '').length}/{maxLength}</span>}
         </label>
         <input id={id} ref={ref} value={value} maxLength={maxLength} aria-invalid={!!error} aria-describedby={error || helper ? `${id}-h` : undefined}
-          className={cn('h-tap w-full rounded-xl border-2 bg-transparent px-4 text-lg placeholder:text-muted/50 focus:border-accent', error ? 'border-danger' : 'border-line', className)} {...rest} />
+          className={cn('h-tap w-full rounded-xl border-2 bg-transparent px-4 text-lg placeholder:text-muted focus:border-accent', error ? 'border-danger' : 'border-field', className)} {...rest} />
         {(error || helper) && <p id={`${id}-h`} className={cn('mt-1.5 text-base', error ? 'font-bold text-danger' : 'text-muted')}>{error || helper}</p>}
       </div>
     );

@@ -11,6 +11,7 @@ const config: Config = {
         panel: rgb("panel"),
         raised: rgb("raised"),
         line: rgb("line"),
+        field: rgb("field"),
         text: rgb("text"),
         muted: rgb("muted"),
         accent: rgb("accent"),

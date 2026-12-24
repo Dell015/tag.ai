@@ -85,7 +85,7 @@ function JoinRoom() {
         <input id="room-code" value={code} autoFocus autoCapitalize="characters" autoComplete="off" spellCheck={false} inputMode="text" maxLength={6}
           onChange={(e) => { setCode(e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase()); setError(''); }}
           placeholder="ABC123"
-          className="sign h-16 w-full rounded-xl border-2 border-line bg-transparent px-4 text-center text-4xl tracking-[0.3em] placeholder:text-muted/40 focus:border-accent" />
+          className="sign h-16 w-full rounded-xl border-2 border-field bg-transparent px-4 text-center text-4xl tracking-[0.3em] placeholder:text-muted focus:border-accent" />
         {error && <p role="alert" className="mt-3 text-base font-semibold text-danger">{error}</p>}
         <Button size="lg" full type="submit" className="mt-5" disabled={code.length !== 6 || busy}>{busy ? 'Joining' : 'Join'}</Button>
       </form>
