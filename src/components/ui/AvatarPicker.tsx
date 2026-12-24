@@ -13,7 +13,7 @@ export function AvatarPicker({ value, onChange }: { value: string; onChange: (v:
         const on = value === a;
         return (
           <button
-            key={a} role="radio" aria-checked={on} aria-label={`Colour ${i + 1}`}
+            key={a} type="button" role="radio" aria-checked={on} aria-label={`Colour ${i + 1}`}
             onClick={() => { haptic('tap'); onChange(a); }}
             style={{ background: AVATAR_COLORS[i].bg, color: AVATAR_COLORS[i].fg }}
             className={cn('flex aspect-square items-center justify-center rounded-full transition-transform active:scale-90', on && 'ring-4 ring-text ring-offset-4 ring-offset-bg')}
