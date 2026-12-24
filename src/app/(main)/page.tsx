@@ -75,7 +75,7 @@ export default function HomePage() {
       </section>
 
       <div className="flex flex-1 items-center justify-center overflow-x-clip py-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:scale-110">
-        <Dealt className="scale-[0.8] [@media(max-height:700px)]:-my-8 sm:scale-100" />
+        <Dealt className="scale-[0.65] min-[360px]:scale-[0.74] min-[390px]:scale-[0.8] sm:scale-[0.88] lg:scale-[0.72] xl:scale-[0.93] [@media(max-height:700px)]:-my-8" />
       </div>
 
       <section aria-label="Choose a game" className="space-y-3 pb-2 lg:col-start-1 lg:row-start-2 lg:mt-8 lg:self-start">
