@@ -34,32 +34,17 @@ export function PauseSheet({ open, onClose, room, players, onRemovePlayer, onEnd
   currentIndex?: number; newIds?: string[];
 }) {
   const [confirmEnd, setConfirmEnd] = useState(false);
-  const [count, setCount] = useState<number | null>(null);
   const [name, setName] = useState('');
   const [part, setPart] = useState<'players' | 'more' | null>(null);
 
   useEffect(() => { if (open) { setPart(null); setConfirmEnd(false); } }, [open]);
-  useEffect(() => {
-    if (count === null) return;
-    if (count === 0) { setCount(null); onClose(); return; }
-    const t = setTimeout(() => setCount(count - 1), 1000);
-    return () => clearTimeout(t);
-  }, [count, onClose]);
-
-  const close = () => { setConfirmEnd(false); setCount(null); onClose(); };
+  const close = () => { setConfirmEnd(false); onClose(); };
   const toggle = (p: 'players' | 'more') => setPart((cur) => (cur === p ? null : p));
 
   return (
     <Sheet open={open} onClose={close} title="Paused">
       <div className="space-y-3">
-      {count !== null ? (
-        <button onClick={() => setCount(null)} className="flex h-64 w-full flex-col items-center justify-center rounded-card border-2 border-line" aria-live="polite">
-          <span className="display text-[9rem] leading-none">{count}</span>
-          <span className="text-lg text-muted">Tap to stay paused</span>
-        </button>
-      ) : (
-        <Button size="lg" full onClick={() => setCount(3)}>Resume</Button>
-      )}
+      <Button size="lg" full onClick={close}>Resume</Button>
 
       <Fold label="Players" value={String(players.length)} open={part === 'players'} onToggle={() => toggle('players')}>
       <ul>

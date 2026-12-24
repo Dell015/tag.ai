@@ -15,9 +15,10 @@ const TOOLS: { id: Exclude<Tool, 'menu'>; name: string; blurb: string }[] = [
   { id: 'wheel', name: 'Wheel', blurb: 'Your own labels' },
 ];
 
-export function useCountdown(seconds: number) {
+/** `auto` starts it at once, for a timer the player already asked for. */
+export function useCountdown(seconds: number, auto = false) {
   const [left, setLeft] = useState(seconds);
-  const [running, setRunning] = useState(false);
+  const [running, setRunning] = useState(auto);
   const done = useRef(false);
   useEffect(() => {
     if (!running) return;

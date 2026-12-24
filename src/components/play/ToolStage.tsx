@@ -250,7 +250,8 @@ function WheelStage({ labels = ['Truth', 'Dare'], nonDrinking, onResult, onClose
 // ─── Timer ───────────────────────────────────────────────────────────────────
 
 function TimerStage({ seconds = 30, onClose }: StageProps) {
-  const t = useCountdown(seconds);
+  // The card's button already said Start timer, so it runs right away.
+  const t = useCountdown(seconds, true);
   const R = 120; const C = 2 * Math.PI * R;
   const done = t.left === 0;
   useEffect(() => { if (t.running && t.left > 0 && t.left <= 5) haptic('tap'); }, [t.left, t.running]);
@@ -266,7 +267,7 @@ function TimerStage({ seconds = 30, onClose }: StageProps) {
         </div>
       </div>
       <Footer>
-        <Btn onClick={t.toggle}>{done ? 'Again' : t.running ? 'Pause' : t.left === seconds ? 'Start' : 'Resume'}</Btn>
+        <Btn onClick={t.toggle}>{done ? 'Again' : t.running ? 'Pause' : 'Resume'}</Btn>
         <Btn ghost onClick={onClose}>Close</Btn>
       </Footer>
     </>
