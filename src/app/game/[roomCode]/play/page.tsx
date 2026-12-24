@@ -102,6 +102,10 @@ export default function PlayPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [online, iRun, code, nonDrinking]);
 
+  // Leaving the recap: the finished game is cleared once this page is gone. Clearing it first showed "No game running here".
+  const leaving = useRef(false);
+  useEffect(() => () => { if (leaving.current) useGameStore.getState().resetGame(); }, []);
+
   const [newIds, setNewIds] = useState<string[]>([]);
   const seenPlayers = useRef<Set<string> | null>(null);
   // Someone joined while the game runs: they take a turn after everyone else, and the pause menu shows them as new.
@@ -133,13 +137,14 @@ export default function PlayPage() {
         nonDrinking={nonDrinking}
         saved={hearted.map((id) => g.cardQueue.find((c) => c.id === id)).filter((c): c is NonNullable<typeof c> => !!c)}
         mode={g.gameMode} deckName={roomPlan(room).label} played={g.cardsPlayed} skipped={g.skippedCount} hearted={g.heartedCount}
-        onHome={() => { g.resetGame(); if (room.online) void finishGame(code, 'ended'); router.replace('/'); }}
+        onHome={() => { if (room.online) { g.resetGame(); void finishGame(code, 'ended'); } else leaving.current = true; router.replace('/'); }}
         onAgain={() => {
-          g.resetGame();
           if (room.online) {
+            g.resetGame();
             void finishGame(code, 'lobby').then(() => router.replace(`/game/${code}${room.hostId === profile.id ? '/setup' : ''}`));
             return;
           }
+          leaving.current = true;
           rooms.update(code, (r) => ({ ...r, status: 'lobby', agreedPlayers: [] }));
           router.replace(`/game/${code}/setup`);
         }}
