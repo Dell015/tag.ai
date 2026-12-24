@@ -250,7 +250,7 @@ Sources used when deciding the above: thefountaininstitute.com "7 signs a UI has
 
 ## 9. Environment and deployment
 
-- Vercel project `tag-ai` (team "del's projects"), live address `https://tag-ai.vercel.app`. A push to `main` deploys. **Only the owner commits and pushes.**
+- Vercel project `tag-ai` (team "del's projects"), live address `https://tag-ai-omega.vercel.app`. **Not** `tag-ai.vercel.app`: that one belongs to someone else (a marketing site called Tagsai). A push to `main` deploys. **Only the owner commits and pushes.**
 - Supabase project `mqdwmrokvtvtexaecqdv` (free plan). Database changes are new migrations, shown to the owner and approved before they run.
 - Email: the Edge Function `notify-payment` mails the owner through Resend when a buyer says they paid.
 - Payments: `docs/PAYMONGO_SETUP.md`. Secrets for server functions live in Supabase, Edge Functions, Secrets, and only the owner types them.

@@ -14,11 +14,10 @@ import { BrandIntro } from "@/components/brand/BrandIntro";
 import { SwRegister } from "@/components/ui/SwRegister";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { ErrorLog } from "@/components/ErrorLog";
-
-const SITE = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+import { SITE_URL } from "@/lib/app-url";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE),
+  metadataBase: new URL(SITE_URL),
   title: { default: "TagAi, the barkada drinking game", template: "%s | TagAi" },
   description:
     "Take the card or take the shot. A drinking game built for Filipino barkadas.",

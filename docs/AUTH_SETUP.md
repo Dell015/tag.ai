@@ -5,7 +5,7 @@ Project `mqdwmrokvtvtexaecqdv`. How players sign in today: **email and password*
 ## How it is set now
 - Authentication, Providers, Email: on, **Confirm email off** (no email can reach players yet).
 - Authentication, Providers, Google: on. The app asks Supabase whether to show the button.
-- Authentication, URL Configuration: Site URL is the Vercel address. `http://localhost:3000` is in the redirect list for testing.
+- Authentication, URL Configuration: **Site URL** is `https://tag-ai-omega.vercel.app`, plain, with nothing after it. **Redirect URLs** has `https://tag-ai-omega.vercel.app/**` and, for testing, `http://localhost:3000`. The `/**` belongs only in the second list.
 
 ## When the domain and Resend are ready
 
@@ -25,7 +25,7 @@ The screens for this are built and switched off. In this order:
 
 Stops programs from making accounts and guessing passwords. Most players never see it. **The order matters: if Supabase asks for it before the app sends it, nobody can sign in.**
 
-1. dash.cloudflare.com, Turnstile, Add widget. Hostnames: your domain and `tag-ai.vercel.app`. Mode: Managed.
+1. dash.cloudflare.com, Turnstile, Add widget. Hostnames: your domain and `tag-ai-omega.vercel.app`. Mode: Managed.
 2. Vercel: `NEXT_PUBLIC_TURNSTILE_SITE_KEY` = the **site key** (it is public). Redeploy, then check that you can still sign in.
 3. Wait a day, so phones that have TagAi open get the new version.
 4. Supabase, Authentication, Bot and Abuse Protection: turn on CAPTCHA, pick Turnstile, paste the **secret key** there. It goes nowhere else.

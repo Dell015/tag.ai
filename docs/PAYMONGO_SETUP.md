@@ -10,7 +10,7 @@ You need a PayMongo account that is approved for live payments (they ask for you
 |---|---|---|
 | Secret key (`sk_test_` or `sk_live_`) | Supabase, Edge Functions, Secrets: `PAYMONGO_SECRET_KEY` | in the code, in Vercel, in chat |
 | Webhook secret (`whsk_`) | Supabase, Edge Functions, Secrets: `PAYMONGO_WEBHOOK_SECRET` | in the code, in Vercel, in chat |
-| App address, for example `https://tag-ai.vercel.app` | Supabase, Edge Functions, Secrets: `APP_URL` | |
+| App address, for example `https://tag-ai-omega.vercel.app` | Supabase, Edge Functions, Secrets: `APP_URL` | |
 | The switch, `test` or `on` | Vercel, Environment Variables: `NEXT_PUBLIC_PAYMONGO` | |
 
 You type the two secrets yourself. Claude does not need to see them.
