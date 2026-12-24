@@ -12,6 +12,7 @@
   --panel: 36 30 25;
   --raised: 52 44 37;
   --line: 86 75 64;
+  --field: 132 118 103; /* borders of things you type in: at least 3 to 1 on the page and on panels */
   --text: 244 241 236;
   --muted: 176 166 154;
   --accent: 255 199 44;
@@ -134,7 +135,7 @@ h1, h2, h3, .display {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }
-[data-contrast="high"] { --line: 190 180 168; --muted: 224 217 208; }
+[data-contrast="high"] { --line: 190 180 168; --field: 190 180 168; --muted: 224 217 208; }
 .card-text { font-size: calc(var(--card-size, 1) * 1em); }
 [data-text="large"] { --card-scale: 1.12; }
 [data-text="xlarge"] { --card-scale: 1.25; }

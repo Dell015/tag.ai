@@ -69,7 +69,7 @@ export default function MePage() {
         <input
           value={name} maxLength={16} aria-label="Nickname"
           onChange={(e) => setName(e.target.value)} onBlur={() => void commit()}
-          className="h-cta min-w-0 flex-1 rounded-xl border-2 border-line bg-transparent px-4 text-3xl font-extrabold focus:border-accent"
+          className="h-cta min-w-0 flex-1 rounded-xl border-2 border-field bg-transparent px-4 font-extrabold focus:border-accent"
         />
       </div>
       <button onClick={() => setEditing((v) => !v)} className="mt-4 h-tap text-base font-extrabold text-accent">{editing ? 'Done' : /^[pd]:/.test(profile.avatar) ? 'Use a colour' : 'Change colour'}</button>

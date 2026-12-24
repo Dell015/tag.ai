@@ -85,7 +85,7 @@ export function PauseSheet({ open, onClose, room, players, onRemovePlayer, onEnd
       </ul>
       {players.length < MAX_PLAYERS && (
         <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (name.trim()) { onAddPlayer(name.trim()); setName(''); } }}>
-          <input value={name} maxLength={16} onChange={(e) => setName(e.target.value)} placeholder="Player name" aria-label="Player name" className="h-tap min-w-0 flex-1 rounded-xl border-2 border-line bg-transparent px-4 text-lg focus:border-accent" />
+          <input value={name} maxLength={16} onChange={(e) => setName(e.target.value)} placeholder="Player name" aria-label="Player name" className="h-tap min-w-0 flex-1 rounded-xl border-2 border-field bg-transparent px-4 text-lg focus:border-accent" />
           <Button type="submit" variant="secondary" disabled={!name.trim()}>Add</Button>
         </form>
       )}

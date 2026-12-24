@@ -123,7 +123,7 @@ function SpinTool({ labels, title, editable }: { labels: string[]; title: string
             {list.map((l) => <li key={l}><button onClick={() => setList(list.filter((x) => x !== l))} aria-label={`Remove ${l}`} className="min-h-tap rounded-full border-2 border-line px-4 text-base font-bold">{l} x</button></li>)}
           </ul>
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); const t = draft.trim(); if (t && list.length < 12 && !list.includes(t)) setList([...list, t]); setDraft(''); }}>
-            <input value={draft} maxLength={24} onChange={(e) => setDraft(e.target.value)} placeholder="Add a dare or label" aria-label="New label" className="h-tap min-w-0 flex-1 rounded-xl border-2 border-line bg-transparent px-4 text-lg focus:border-accent" />
+            <input value={draft} maxLength={24} onChange={(e) => setDraft(e.target.value)} placeholder="Add a dare or label" aria-label="New label" className="h-tap min-w-0 flex-1 rounded-xl border-2 border-field bg-transparent px-4 text-lg focus:border-accent" />
             <Button type="submit" variant="secondary" disabled={!draft.trim()}>Add</Button>
           </form>
         </>

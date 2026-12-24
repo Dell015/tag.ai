@@ -160,7 +160,7 @@ function ReviewCards() {
         </div>
         <label htmlFor="remove-reason" className="mb-1.5 mt-4 block text-base font-bold text-muted">Reason (optional)</label>
         <textarea id="remove-reason" value={reason} maxLength={280} rows={3} onChange={(e) => setReason(e.target.value)} placeholder="Say what is wrong, or how to fix it."
-          className="w-full resize-none rounded-xl border-2 border-line bg-transparent p-3 text-lg placeholder:text-muted/50 focus:border-accent" />
+          className="w-full resize-none rounded-xl border-2 border-field bg-transparent p-3 text-lg placeholder:text-muted focus:border-accent" />
         <div className="mt-4 space-y-3 pb-2">
           <Button size="lg" variant="danger" full disabled={busy} onClick={() => void confirmRemove()}>Remove card</Button>
           <Button full variant="secondary" onClick={() => setAsking(false)}>Cancel</Button>

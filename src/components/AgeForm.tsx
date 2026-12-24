@@ -6,7 +6,7 @@ import { MONTHS, monthCells } from '@/lib/calendar';
 import { isAdultBirth } from '@/lib/age';
 
 const WEEK = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-const select = 'h-11 min-w-0 rounded-lg border-2 border-line bg-panel px-2 text-base font-extrabold text-text focus:border-accent';
+const select = 'h-11 min-w-0 rounded-lg border-2 border-field bg-panel px-2 text-base font-extrabold text-text focus:border-accent';
 
 /** Asks for a birth date with a calendar. Calls onAdult or onUnderage, and keeps the date to itself. */
 export function AgeForm({ onAdult, onUnderage, busy }: { onAdult: () => void; onUnderage: () => void; busy?: boolean }) {
