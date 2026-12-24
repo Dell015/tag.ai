@@ -104,7 +104,7 @@ export function PlayCard({ card, revealed, onReveal, onDone, onRule, nonDrinking
         if (info.offset.x > SWIPE) { haptic('success'); onDone(); }
         else if (info.offset.x < -SWIPE) { haptic('success'); onDone(); }
       }}
-      className={cn('relative flex h-full w-full flex-col overflow-hidden rounded-card no-select', wild ? 'wild-glow bg-text text-bg' : 'bg-accent text-onaccent')}
+      className={cn('relative flex h-full w-full flex-col overflow-hidden rounded-card no-select', wild ? 'wild-card bg-text text-bg' : 'bg-accent text-onaccent')}
     >
  <span aria-hidden className="pointer-events-none absolute inset-2.5 rounded-lg border-2 border-current opacity-20" />
       {wild && <div aria-hidden className="h-5 w-full shrink-0" style={{ background: 'repeating-linear-gradient(135deg, rgb(var(--accent)) 0 14px, rgb(var(--bg)) 14px 28px)' }} />}
