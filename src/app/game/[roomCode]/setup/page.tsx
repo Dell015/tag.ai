@@ -4,18 +4,19 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { DeckPile } from '@/components/setup/DeckPile';
 import { DeckStrip } from '@/components/setup/DeckStrip';
-import { Avatar, Button, Icon, InfoTip, Screen, Sheet, Splash, toast } from '@/components/ui';
+import { Avatar, Button, Icon, InfoTip, SegmentedControl, Screen, Sheet, Splash, toast } from '@/components/ui';
 import { useRoom } from '@/hooks/use-room';
 import { useRequireProfile } from '@/lib/use-profile';
 import { startGameOnline } from '@/lib/data/game-sync';
 import { rooms, skipTopics, type RoomConfig } from '@/lib/data/rooms';
-import { MIN_OWN_CARDS, enoughPlayers, startGame, tableCards } from '@/lib/data/start-game';
+import { MIN_OWN_CARDS, enoughPlayers, gameCards, startGame, tableCards } from '@/lib/data/start-game';
 import { availableSources } from '@/lib/data/game-source';
 import { picksPool } from '@/lib/data/game-pool';
 import { DECK_BY_ID, FREE_CARDS, deckPool, deckPrice, decksFor, isPlayable, deckItemId, newCards, ownsDeck, type DeckId } from '@/lib/game/decks';
 import { useProfileStore } from '@/stores/profile-store';
 import { useShopStore } from '@/stores/shop-store';
 import { useGameStore } from '@/stores/game-store';
+import { useSettingsStore, type GameLength } from '@/stores/settings-store';
 import { countGame } from '@/lib/supabase/progress';
 import { useLibrary } from '@/lib/use-library';
 import { TopicPicker } from '@/components/TopicPicker';
@@ -39,6 +40,8 @@ export default function SetupPage() {
   const { status, room } = useRoom(code);
   const trashed = useProfileStore((s) => s.trashedCardIds);
   const owned = useShopStore((s) => s.owned);
+  const length = useSettingsStore((s) => s.gameLength);
+  const setSetting = useSettingsStore((s) => s.set);
   const starting = useRef(false);
   const [busy, setBusy] = useState(false);
   /** Online: the account whose phone runs the game. Defaults to the host. */
@@ -93,7 +96,7 @@ export default function SetupPage() {
       return;
     }
     const before = useGameStore.getState();
-    const left = before.sessionPhase === 'play' && before.cardQueue.length > 0 ? before.cardsPlayed : null;
+    const left = before.sessionPhase === 'play' && before.cardQueue.length > 0 && !before.extended ? before.cardsPlayed : null;
     if (!startGame(room, trashed)) { starting.current = false; return; }
     // Starting a new game means the one before was left without a recap.
     void (async () => { if (left !== null) await countGame('quit', left); await countGame('start'); })();
@@ -103,10 +106,17 @@ export default function SetupPage() {
   const blocked = !enoughPlayers(room) ? 'Add a player' : poolSize === 0 ? 'Pick a deck' : poolSize < MIN_OWN_CARDS ? 'Pick more cards' : null;
   const picked = picks.decks.filter((x) => x !== 'chaos').length + picks.sources.length;
   const everything = picks.decks.includes('chaos');
+  const dealt = gameCards(poolSize, length);
+  const count = poolSize === 0 ? 'No decks picked'
+    : `${dealt < poolSize ? `${dealt} of ${poolSize}` : poolSize === 1 ? '1' : `All ${poolSize}`} ${poolSize === 1 ? 'card' : 'cards'}${dealt > WILD_GAP * 1.25 ? ', plus wild cards' : ''}`;
   const footer = isHost ? (
     <>
+      <p className="-mt-1 mb-2 text-base font-semibold text-muted" aria-live="polite">{count}</p>
       <div className="mb-3 flex min-h-tap items-center justify-between gap-3">
-        <span className="text-base font-semibold text-muted" aria-live="polite">{poolSize > 0 ? `${poolSize} ${poolSize === 1 ? 'card' : 'cards'}${poolSize > WILD_GAP * 1.25 ? ', plus wild cards' : ''}` : 'No decks picked'}</span>
+        <div className="min-w-0 max-w-[14rem] flex-1">
+          <SegmentedControl<`${GameLength}`> label="Cards in this game" value={`${length}`} onChange={(v) => setSetting('gameLength', v === 'all' ? 'all' : v === '60' ? 60 : 30)}
+            options={[{ id: '30', label: '30' }, { id: '60', label: '60' }, { id: 'all', label: 'All' }]} />
+        </div>
         <button onClick={() => { haptic('tap'); set({ nonDrinkingMode: !cfg.nonDrinkingMode }); }} role="switch" aria-checked={cfg.nonDrinkingMode}
           className={cn('flex min-h-tap shrink-0 items-center gap-2 rounded-xl border-2 px-3 text-base font-extrabold transition-colors', cfg.nonDrinkingMode ? 'border-ok bg-ok/15' : 'border-line')}>
           Non-drinking
@@ -211,6 +221,7 @@ export default function SetupPage() {
         <ul className="space-y-4 pb-4 text-lg">
           <li><b>Free cards.</b> <span className="text-muted">{FREE_CARDS} in every deck. Tap Unlock all for the rest.</span></li>
           <li><b>Shuffle everything.</b> <span className="text-muted">Mixes every card you can play.</span></li>
+          <li><b>30, 60 or all.</b> <span className="text-muted">Cards in this game. Skipped cards don&apos;t count, and you can keep going at the end.</span></li>
           <li><b>No repeats.</b> <span className="text-muted">Cards come in random order, once each.</span></li>
           <li><b>Non-drinking.</b> <span className="text-muted">Every drink becomes a dare.</span></li>
           <li><b>Your cards.</b> <span className="text-muted">Liked cards and <Link href="/stacks" className="font-bold text-accent underline underline-offset-4">decks you make</Link> show up here too.</span></li>

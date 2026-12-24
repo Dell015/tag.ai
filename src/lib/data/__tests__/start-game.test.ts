@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { buildLibrary, enoughPlayers, playOrder, startGame, tableCards } from '../start-game';
 import { picksPool } from '../game-pool';
 import { useGameStore } from '@/stores/game-store';
+import { useSettingsStore } from '@/stores/settings-store';
 import { DEFAULT_CONFIG, type Room } from '../rooms';
 
 const p = (id: string, order: number) => ({ id, userId: id, displayName: id, avatarUrl: 'c0', turnOrder: order, agreedToRules: false });
@@ -33,9 +34,15 @@ describe('tableCards', () => {
     const pool = picksPool({ decks: [...decks], sources: [] }, buildLibrary(), []);
     const trashed = [pool[0].id, pool[1].id];
     const promised = tableCards(pool, r, trashed);
-    expect(startGame(r, trashed, { keepStatus: true })).toBe(true);
-    const dealt = useGameStore.getState().cardQueue.filter((c) => c.cardType !== 'wild');
-    expect(dealt).toHaveLength(promised);
+    for (const length of ['all', 60, 30] as const) {
+      useSettingsStore.setState({ gameLength: length });
+      expect(startGame(r, trashed, { keepStatus: true })).toBe(true);
+      const { cardQueue, bufferCards } = useGameStore.getState();
+      const dealt = cardQueue.filter((c) => c.cardType !== 'wild');
+      expect(dealt).toHaveLength(length === 'all' ? promised : length);
+      // The rest waits for skips and Keep going, and no card is in both.
+      expect(new Set([...dealt, ...bufferCards].map((c) => c.id)).size).toBe(promised);
+    }
   });
 
   it('two players get fewer cards than six, because some cards need a bigger table', () => {

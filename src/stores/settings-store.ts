@@ -30,6 +30,8 @@ export interface Settings {
   undoSeconds: 3 | 5 | 8;
   confirmTrash: boolean;
   leftHanded: boolean;
+  /** Cards in one game, wild cards on top. Chosen on Pick decks and remembered (D113). */
+  gameLength: GameLength;
   // Display
   textSize: TextSize;
   motion: MotionPref;
@@ -40,6 +42,8 @@ export interface Settings {
   // Developer
   testPurchases: boolean;
 }
+
+export type GameLength = 30 | 60 | 'all';
 
 export const DEFAULT_SETTINGS: Settings = {
   defaultDeck: 'barkada',
@@ -57,6 +61,7 @@ export const DEFAULT_SETTINGS: Settings = {
   undoSeconds: 5,
   confirmTrash: false,
   leftHanded: false,
+  gameLength: 30,
   textSize: 'normal',
   motion: 'system',
   highContrast: false,

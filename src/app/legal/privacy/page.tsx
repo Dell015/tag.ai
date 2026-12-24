@@ -9,7 +9,7 @@ const Mail = () => <a href={`mailto:${CONTACT_EMAIL}?subject=TagAi%20privacy`} c
 
 export default function Page() {
   return (
-    <LegalPage title="Privacy" updated="23 December 2026" sections={[
+    <LegalPage title="Privacy" updated="24 December 2026" sections={[
       ['Who we are', <p key="a">TagAi is a drinking game app made in the Philippines. For anything about your data, email <Mail />.</p>],
       ['What we keep when you have an account', <ul key="b" className="list-disc space-y-1 pl-5">
         <li>Your email address and, if you use one, your password (stored scrambled, we cannot read it). If you sign in with Google, we get your email from Google.</li>
@@ -24,7 +24,7 @@ export default function Page() {
       </ul>],
       ['What we count', <p key="c1">We count how many people sign up, how many games start and finish, how many cards were played before a game ended, and how many decks are unlocked. These are totals for each day. They do not say who played, who was at the table or which cards came up.</p>],
       ['When the app breaks', <p key="c2">If TagAi crashes, it sends us the error message, the screen it happened on, the app version and the kind of phone (for example iPhone 18, Safari). It does not send your name, email, game or cards. We delete these reports after 60 days without the same crash.</p>],
-      ['What stays on your phone', <p key="c">Your settings, the game in progress and the names of the people you add are kept on your phone only. Those names are never sent to us. The app itself is also saved on your phone, so it opens without internet.</p>],
+      ['What stays on your phone', <p key="c">Your settings, the game in progress and the names of the people you add are kept on your phone only. Those names are never sent to us. Your phone also remembers which cards it showed, so new games repeat fewer. The app itself is also saved on your phone, so it opens without internet.</p>],
       ['What we do not do', <ul key="d" className="list-disc space-y-1 pl-5">
         <li>No ads and no ad tracking.</li>
         <li>We do not sell or rent your data to anyone.</li>

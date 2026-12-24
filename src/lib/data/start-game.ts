@@ -8,6 +8,8 @@ import { useGameStore } from '@/stores/game-store';
 import { useProfileStore } from '@/stores/profile-store';
 import { isPotValid, gameBasket, basketCost, basketCards } from '@/lib/game/pot';
 import { basketNames, type Basket } from '@/lib/game/decks';
+import { useSettingsStore, type GameLength } from '@/stores/settings-store';
+import { holdBack, seenCards } from '@/lib/seen-cards';
 import { buildBasketQueue, buildPoolQueue, eligibleCards, modeForBasket } from '@/lib/game/card-queue-builder';
 
 /** A stack needs at least this many cards to be played. */
@@ -68,6 +70,9 @@ export function tableCards(pool: ReturnType<typeof buildLibrary>, room: Room, tr
   return Math.min(eligibleCards({ pool, ...tableRules(room, trashedCardIds) }).length, MAX_CARDS);
 }
 
+/** How many of the table's cards one game deals. `all` plays every one (D113). */
+export const gameCards = (available: number, length: GameLength): number => (length === 'all' ? available : Math.min(available, length));
+
 /**
  * Builds the card queue on the host's phone from the basket, sets turn order, and flips the room
  * to `active`. Gameplay is local-first (CLAUDE.md section 3), so nothing else needs the network.
@@ -85,10 +90,11 @@ export function startGame(room: Room, trashedCardIds: string[], opts2: { keepSta
   // Seat order from the lobby is the order they play.
   const players = playOrder(room);
   const opts = tableRules(room, trashedCardIds);
-  const queue = plan.picks
-    ? buildPoolQueue({ pool: plan.pool, count: plan.cards, ...opts })
-    : plan.source
-    ? buildPoolQueue({ pool: sourceCards(plan.source), count: plan.cards, ...opts })
+  const pool = plan.source ? sourceCards(plan.source) : plan.pool;
+  const ids = free ? eligibleCards({ pool, ...opts }).map((c) => c.id) : [];
+  const count = gameCards(Math.min(ids.length, MAX_CARDS), useSettingsStore.getState().gameLength);
+  const queue = free
+    ? buildPoolQueue({ pool, count, avoid: holdBack(ids, count, seenCards()), ...opts })
     : buildBasketQueue({ basket, ...opts }, buildLibrary());
   if (queue.cards.length === 0) return false;
 

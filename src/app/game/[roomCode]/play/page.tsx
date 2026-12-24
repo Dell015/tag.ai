@@ -14,7 +14,8 @@ import { Recap } from '@/components/play/Recap';
 import { useRoom } from '@/hooks/use-room';
 import { useRequireProfile } from '@/lib/use-profile';
 import { useWakeLock } from '@/hooks/use-wake-lock';
-import { useGameStore } from '@/stores/game-store';
+import { moreCards, useGameStore } from '@/stores/game-store';
+import { rememberSeen } from '@/lib/seen-cards';
 import { useProfileStore } from '@/stores/profile-store';
 import { getCurrentPlayer, getNextPlayer } from '@/lib/game/turn-rotation';
 import { rooms } from '@/lib/data/rooms';
@@ -74,13 +75,17 @@ export default function PlayPage() {
     return () => clearTimeout(t);
   }, [undoBar, g.showPassPrompt, st.undoSeconds]);
 
+  // Later games deal cards this table has not had lately.
+  const shownId = g.currentCardState === 'revealed' && card?.cardType !== 'wild' ? card?.id : undefined;
+  useEffect(() => { if (shownId) rememberSeen(shownId); }, [shownId]);
+
   // Mark the room as ended once, so the lobby doesn't offer "resume".
   useEffect(() => {
     // Online rooms stay 'active' on the server through the recap; leaving the recap ends them.
     if (!ended || !room || room.online || room.status !== 'active') return;
     rooms.update(code, (r) => ({ ...r, status: 'ended' }));
-    // Runs once per game: counts it, then asks for the coins that come with a first finished game.
-    void countGame('finish', g.cardsPlayed).then(checkRewards);
+    // Runs once per game: counts it, then asks for the coins that come with a first finished game. After Keep going it is already counted.
+    if (!useGameStore.getState().extended) void countGame('finish', g.cardsPlayed).then(checkRewards);
   }, [ended, room, code, g.cardsPlayed]);
 
   // Online: only the game phone plays. It reports every move so the others can watch, and carries on from the saved game when it just took over.
@@ -137,6 +142,9 @@ export default function PlayPage() {
         nonDrinking={nonDrinking}
         saved={hearted.map((id) => g.cardQueue.find((c) => c.id === id)).filter((c): c is NonNullable<typeof c> => !!c)}
         mode={g.gameMode} deckName={roomPlan(room).label} played={g.cardsPlayed} skipped={g.skippedCount} hearted={g.heartedCount}
+        // Only when the cards ran out. After End game the table chose to stop.
+        more={g.cardsPlayed >= g.cardCountTarget ? moreCards(g.bufferCards.length) : 0}
+        onMore={() => { g.keepGoing(); if (!room.online) rooms.update(code, (r) => ({ ...r, status: 'active' })); }}
         onHome={() => { if (room.online) { g.resetGame(); void finishGame(code, 'ended'); } else leaving.current = true; router.replace('/'); }}
         onAgain={() => {
           if (room.online) {

@@ -8,8 +8,8 @@ import { renderShareImage, shareImage } from '@/lib/share-image';
 import type { QueuedCard } from '@/lib/game/escalation-engine';
 import type { GameMode } from '@/types/game';
 
-export function Recap({ mode, deckName, played, skipped, hearted, saved, nonDrinking, onAgain, onHome }: {
-  mode: GameMode; deckName: string; played: number; skipped: number; hearted: number; saved: QueuedCard[]; nonDrinking: boolean; onAgain: () => void; onHome: () => void;
+export function Recap({ mode, deckName, played, skipped, hearted, saved, nonDrinking, more = 0, onMore, onAgain, onHome }: {
+  mode: GameMode; deckName: string; played: number; skipped: number; hearted: number; saved: QueuedCard[]; nonDrinking: boolean; /** Cards Keep going would add. 0 hides it. */ more?: number; onMore?: () => void; onAgain: () => void; onHome: () => void;
 }) {
   useEffect(() => { try { window.localStorage.setItem('tagai-games-finished', '1'); } catch { /* ignore */ } }, []);
   const stats = [
@@ -59,7 +59,13 @@ export function Recap({ mode, deckName, played, skipped, hearted, saved, nonDrin
 
       <p className="mt-8 text-muted">Ingat! Get home safe.</p>
       <div className="mt-auto space-y-3 pt-8">
-        <Button size="lg" full onClick={onAgain}>Play again</Button>
+        {more > 0 && (
+          <>
+            <Button size="lg" full onClick={onMore}>Keep going</Button>
+            <p className="pb-1 text-center text-base text-muted">{more} more {more === 1 ? 'card' : 'cards'} from the same decks.</p>
+          </>
+        )}
+        <Button size="lg" full variant={more > 0 ? 'secondary' : undefined} onClick={onAgain}>Play again</Button>
         <div className="grid grid-cols-2 gap-3">
           <Button variant="secondary" onClick={share}>Share recap</Button>
           <Button variant="secondary" onClick={() => { askAfterGame(); onHome(); }}>Go home</Button>
